@@ -290,7 +290,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
                  continue;
               }
               
-              const { error } = await supabase.from('artists').insert([artistData as any]);
+              const { error } = await (supabase.from('artists') as any).insert([artistData as any]);
               if (error) {
                  console.error("Insert error for", artistData.name, "-> Code:", error.code, "Msg:", error.message, "Details:", error.details, "Hint:", error.hint);
                  failCount++;

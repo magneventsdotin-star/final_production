@@ -44,13 +44,13 @@ const servicesSchema = [
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://www.magnevents.in'
+        item: 'https://magnevents.in'
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Services',
-        item: 'https://www.magnevents.in/services'
+        item: 'https://magnevents.in/services'
       }
     ]
   },
@@ -62,7 +62,7 @@ const servicesSchema = [
     provider: {
       '@type': 'EntertainmentBusiness',
       name: 'Magnevents',
-      url: 'https://www.magnevents.in'
+      url: 'https://magnevents.in'
     },
     areaServed: {
       '@type': 'Country',

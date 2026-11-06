@@ -166,8 +166,8 @@ export default function CreateFormPage() {
       };
 
       // 1. Create form
-      const { data: formData, error: formError } = await supabase
-        .from('custom_forms')
+      const { data: formData, error: formError } = await (supabase
+        .from('custom_forms') as any)
         .insert([{ 
           title, 
           description,
@@ -191,9 +191,9 @@ export default function CreateFormPage() {
         order_index: i
       }));
 
-      const { error: fieldsError } = await supabase
-        .from('custom_form_fields')
-        .insert(dbFields);
+      const { error: fieldsError } = await (supabase
+        .from('custom_form_fields') as any)
+        .insert(dbFields as any);
 
       if (fieldsError) throw fieldsError;
 

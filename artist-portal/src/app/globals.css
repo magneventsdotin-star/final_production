@@ -1,0 +1,121 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-gold: #E8B943;
+  --color-wine: #7E3044;
+  --color-obsidian: #0A0A0A;
+  --color-card-bg: rgba(18, 18, 22, 0.75);
+  --color-card-border: rgba(232, 185, 67, 0.16);
+  --color-verified: #10B981;
+
+  --font-cinzel: 'Cinzel', serif;
+  --font-outfit: 'Outfit', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #0A0A0A;
+  color: #F5F0E9;
+  font-family: var(--font-outfit), sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(126, 48, 68, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(232, 185, 67, 0.12) 0%, transparent 45%),
+    linear-gradient(180deg, #0A0A0A 0%, #111114 100%);
+  background-attachment: fixed;
+}
+
+/* Luxury Glassmorphism Card */
+.glass-panel {
+  background: rgba(18, 18, 22, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(232, 185, 67, 0.15);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+}
+
+.glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-panel-hover:hover {
+  border-color: rgba(232, 185, 67, 0.38);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75), 0 0 25px rgba(232, 185, 67, 0.15);
+  transform: translateY(-2px);
+}
+
+.glass-input {
+  background: rgba(26, 26, 32, 0.85);
+  border: 1px solid rgba(232, 185, 67, 0.2);
+  color: #F5F0E9;
+  outline: none;
+  transition: all 0.2s ease;
+}
+.glass-input:focus {
+  border-color: #E8B943;
+  box-shadow: 0 0 14px rgba(232, 185, 67, 0.28);
+}
+
+/* Gold Gradient Text */
+.gold-gradient-text {
+  background: linear-gradient(135deg, #FFF1CA 0%, #E8B943 50%, #C79822 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.wine-gradient-text {
+  background: linear-gradient(135deg, #FF8EA7 0%, #B84763 50%, #7E3044 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Gold Button Glow */
+.gold-btn {
+  background: linear-gradient(135deg, #F3CA59 0%, #E8B943 50%, #C79822 100%);
+  color: #12100A;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 18px rgba(232, 185, 67, 0.35);
+  transition: all 0.25s ease;
+}
+.gold-btn:hover {
+  background: linear-gradient(135deg, #FFE082 0%, #F3CA59 50%, #D8A52C 100%);
+  box-shadow: 0 6px 26px rgba(232, 185, 67, 0.55);
+  transform: translateY(-1px);
+}
+
+.wine-btn {
+  background: linear-gradient(135deg, #9E3C56 0%, #7E3044 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 18px rgba(126, 48, 68, 0.4);
+  transition: all 0.25s ease;
+}
+.wine-btn:hover {
+  background: linear-gradient(135deg, #B54763 0%, #8F374E 100%);
+  box-shadow: 0 6px 24px rgba(126, 48, 68, 0.6);
+  transform: translateY(-1px);
+}
+
+/* Custom Luxury Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0A0A0A;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(232, 185, 67, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 185, 67, 0.5);
+}
+

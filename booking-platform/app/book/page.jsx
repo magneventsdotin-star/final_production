@@ -35,7 +35,7 @@ export default function BookPage() {
   };
 
   const copyToClipboard = () => {
-    const url = typeof window !== 'undefined' ? window.location.href : 'https://www.magnevents.in/book';
+    const url = typeof window !== 'undefined' ? window.location.href : 'https://magnevents.in/book';
     navigator.clipboard.writeText(url).then(() => {
       alert('Link copied to clipboard!');
     }).catch(err => {

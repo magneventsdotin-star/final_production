@@ -14,6 +14,13 @@ import {
 export const metadata = {
   title: 'Dashboard & Event Hub | Magnevents',
   description: 'Manage your live artist bookings, track event inquiries, explore artist journeys, and connect with top musical talent across India on Magnevents.',
+  robots: {
+    index: false,
+    follow: false,
+  },
+  alternates: {
+    canonical: '/dashboard',
+  },
 };
 
 export default function DashboardPage() {

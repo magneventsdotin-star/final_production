@@ -31,12 +31,22 @@ export async function generateMetadata({ params }) {
       title: displayTitle,
       description: metaDescription,
       url: `/${parsed.slug}`,
+      siteName: 'Magnevents',
+      images: [
+        {
+          url: '/og-image.jpg',
+          width: 1200,
+          height: 630,
+          alt: `${parsed.formattedTitle} - Magnevents`
+        }
+      ],
       type: 'website'
     },
     twitter: {
       card: 'summary_large_image',
       title: displayTitle,
-      description: metaDescription
+      description: metaDescription,
+      images: ['/og-image.jpg']
     }
   };
 }
@@ -77,7 +87,7 @@ export default async function LocationServicePage({ params }) {
       "@type": "CollectionPage",
       "name": `Best ${parsed.formattedTitle}`,
       "description": `Book verified ${parsed.formattedTitle} for your next event.`,
-      "url": `https://www.magnevents.in/${parsed.slug}`
+      "url": `https://magnevents.in/${parsed.slug}`
     },
     {
       "@context": "https://schema.org",
@@ -87,7 +97,7 @@ export default async function LocationServicePage({ params }) {
       "provider": {
         "@type": "EntertainmentBusiness",
         "name": "Magnevents",
-        "url": "https://www.magnevents.in"
+        "url": "https://magnevents.in"
       },
       "areaServed": parsed.parsedCity === 'All Cities' ? 'India' : parsed.parsedCity,
       "offers": {
@@ -117,21 +127,21 @@ export default async function LocationServicePage({ params }) {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://www.magnevents.in"
+          "item": "https://magnevents.in"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": parsed.parsedCity === 'All Cities' ? 'Artists' : parsed.parsedCity,
           "item": parsed.parsedCity === 'All Cities' 
-            ? "https://www.magnevents.in/artists"
-            : `https://www.magnevents.in/city/${parsed.parsedCity.toLowerCase().replace(/ /g, '-')}`
+            ? "https://magnevents.in/artists"
+            : `https://magnevents.in/city/${parsed.parsedCity.toLowerCase().replace(/ /g, '-')}`
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": `Book ${parsed.parsedCategory} in ${parsed.parsedCity}`,
-          "item": `https://www.magnevents.in/${parsed.slug}`
+          "item": `https://magnevents.in/${parsed.slug}`
         }
       ]
     }

@@ -1,73 +1,121 @@
 "use client";
 
-import React, { useState, useEffect } from 'react'
-import Link from 'next/link'
-import BrandMark from '@/app/components/common/BrandMark'
-import { NAV_LINKS } from '@/app/constants'
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import Link from 'next/link';
+import BrandMark from '@/app/components/common/BrandMark';
+import { NAV_LINKS } from '@/app/constants';
+
+const ARTIST_CATEGORY_ICONS = {
+  'all': '✨',
+  'singer': '🎤',
+  'music band': '🎸',
+  'dj': '🎧',
+  'musician': '🎹',
+  'comedian': '🎭',
+  'celebrity': '⭐',
+  'dancer': '💃',
+  'speaker': '🎙️'
+};
 
 export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpenContactModal }) {
-  const [showiOSGuide, setShowiOSGuide] = useState(false)
-  const [isInstallable, setIsInstallable] = useState(false)
-  const [expandedCategory, setExpandedCategory] = useState(false)
+  const [mounted, setMounted] = useState(false);
+  const [showiOSGuide, setShowiOSGuide] = useState(false);
+  const [isInstallable, setIsInstallable] = useState(false);
+  // Default to expanded so mobile users immediately see all artist options
+  const [expandedCategory, setExpandedCategory] = useState(true);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.deferredPrompt) {
-      setIsInstallable(true)
+      setIsInstallable(true);
     }
 
     const handleInstallable = () => {
-      setIsInstallable(true)
-    }
+      setIsInstallable(true);
+    };
 
-    window.addEventListener('pwa-installable', handleInstallable)
-    return () => window.removeEventListener('pwa-installable', handleInstallable)
-  }, [])
+    window.addEventListener('pwa-installable', handleInstallable);
+    return () => window.removeEventListener('pwa-installable', handleInstallable);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
       document.body.classList.add('modal-open');
+      document.documentElement.classList.add('modal-open');
     } else {
       document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('modal-open');
     }
     return () => {
       document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('modal-open');
     };
   }, [isOpen]);
 
+  // Handle ESC key to close
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   function isLinkActive(path) {
-    return pathname === path
+    return pathname === path;
   }
 
   const handleInstallClick = async () => {
-
     if (typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches) {
-      alert("Magnevents is already running as an installed App! 🎉")
-      return
+      alert("Magnevents is already running as an installed App! 🎉");
+      return;
     }
 
-    const promptEvent = window.deferredPrompt
+    const promptEvent = window.deferredPrompt;
     if (promptEvent) {
-      promptEvent.prompt()
-      const { outcome } = await promptEvent.userChoice
+      promptEvent.prompt();
+      const { outcome } = await promptEvent.userChoice;
       if (outcome === 'accepted') {
-        window.deferredPrompt = null
-        setIsInstallable(false)
+        window.deferredPrompt = null;
+        setIsInstallable(false);
       }
     } else {
-
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       if (isIOS) {
-        setShowiOSGuide(true)
-        setTimeout(() => setShowiOSGuide(false), 8000)
+        setShowiOSGuide(true);
+        setTimeout(() => setShowiOSGuide(false), 8000);
       } else {
-        alert("PWA Install Ready! Simply click the '+' or 'Install App' option in your browser's address bar to install Magnevents. 📲")
+        alert("PWA Install Ready! Simply click the '+' or 'Install App' option in your browser's address bar to install Magnevents. 📲");
       }
     }
-  }
+  };
 
-  return (
-    <>
-      <aside className={`lux-mobile-panel ${isOpen ? 'open' : ''} ${isLight ? 'is-light' : 'is-dark'}`}>
+  if (!mounted) return null;
+
+  const panelContent = (
+    <div className={`lux-mobile-portal-wrapper ${isOpen ? 'is-active' : ''}`}>
+      {/* 1. Full-Screen Backdrop */}
+      <div 
+        className={`lux-mobile-backdrop ${isOpen ? 'open' : ''}`}
+        aria-label="Close menu" 
+        onClick={onClose} 
+      />
+
+      {/* 2. Slide-out Drawer */}
+      <aside 
+        className={`lux-mobile-panel ${isOpen ? 'open' : ''} ${isLight ? 'is-light' : 'is-dark'}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation Menu"
+      >
+        {/* Drawer Header */}
         <div className="lux-mobile-panel-head">
           <Link href="/" onClick={onClose} aria-label="Magnevents Home" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
             <BrandMark size="sm" light={false} />
@@ -85,13 +133,14 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
           </button>
         </div>
 
+        {/* Navigation Links & Options */}
         <nav className="lux-mobile-links-container">
           {NAV_LINKS.map(link => {
             const isCategory = link.label.toLowerCase() === 'artists';
 
             if (isCategory) {
               return (
-                <div key={link.label}>
+                <div key={link.label} className="lux-mobile-category-block">
                   <button
                     type="button"
                     className={`lux-mobile-link ${expandedCategory ? 'is-active' : ''}`}
@@ -109,7 +158,20 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
                       WebkitTapHighlightColor: 'transparent'
                     }}
                   >
-                    <span>{link.label}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      <span>🎭</span>
+                      <span>{link.label}</span>
+                      <span style={{ 
+                        fontSize: '10px', 
+                        padding: '2px 7px', 
+                        borderRadius: '999px', 
+                        background: 'rgba(232, 185, 67, 0.2)', 
+                        color: 'var(--color-marigold, #E8B943)', 
+                        fontWeight: '700' 
+                      }}>
+                        OPTIONS
+                      </span>
+                    </span>
                     <span style={{ fontSize: '11px', transition: 'transform 0.3s ease', transform: expandedCategory ? 'rotate(180deg)' : 'rotate(0deg)', opacity: 0.7 }}>
                       ▼
                     </span>
@@ -121,21 +183,33 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
                         href="/artists"
                         onClick={onClose}
                         style={{
-                          fontWeight: 'bold',
+                          fontWeight: '800',
                           color: 'var(--color-marigold, #E8B943)',
                           borderBottom: '1px dashed rgba(232, 185, 67, 0.25)',
                           paddingBottom: '8px',
                           marginBottom: '4px',
-                          display: 'block'
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px'
                         }}
                       >
-                        All Categories 📑
+                        <span>📑</span>
+                        <span>All Artist Categories</span>
                       </Link>
-                      {link.children.map(child => (
-                        <Link key={child.path} href={child.path} onClick={onClose}>
-                          {child.label}
-                        </Link>
-                      ))}
+                      {link.children?.map(child => {
+                        const icon = ARTIST_CATEGORY_ICONS[child.label.toLowerCase()] || '🎵';
+                        return (
+                          <Link 
+                            key={child.path} 
+                            href={child.path} 
+                            onClick={onClose}
+                            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                          >
+                            <span>{icon}</span>
+                            <span>{child.label}</span>
+                          </Link>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -158,10 +232,10 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
                       }
                     }}
                   >
-                    {link.label}
+                    <span>{link.label}</span>
                   </Link>
                 </div>
-                {/* AI Search link right after Artists in mobile menu */}
+                {/* AI Search link right after Home in mobile menu */}
                 {link.label.toLowerCase() === 'home' && (
                   <div>
                     <Link
@@ -170,7 +244,8 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
                       onClick={onClose}
                       style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                     >
-                      <span>AI Search</span>
+                      <span style={{ fontSize: '16px' }}>✨</span>
+                      <span>AI Artist Search</span>
                       <span style={{ 
                         fontSize: '11px', 
                         padding: '2px 8px', 
@@ -189,28 +264,59 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
           })}
         </nav>
 
-        <div className="lux-mobile-actions" style={{ marginTop: '28px', display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative' }}>
+        {/* Action CTAs & Artist Portal Access */}
+        <div className="lux-mobile-actions" style={{ marginTop: 'auto', paddingTop: '20px', display: 'flex', flexDirection: 'column', gap: '10px', position: 'relative' }}>
           <button
             onClick={() => {
-              onOpenContactModal('contact');
+              onOpenContactModal('booking');
               onClose();
             }}
             className="lux-mobile-cta primary"
             style={{
-              background: 'var(--color-coral, #E45F60)',
+              background: 'linear-gradient(135deg, #E45F60, #C23B3C)',
               color: '#ffffff',
               fontWeight: '700',
               border: 'none',
               borderRadius: '12px',
-              padding: '14px 20px',
-              fontSize: '15px',
+              padding: '13px 20px',
+              fontSize: '14.5px',
               letterSpacing: '0.02em',
               boxShadow: '0 8px 24px rgba(228, 95, 96, 0.35)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px'
+            }}
+          >
+            <span>🪔</span>
+            <span>Book Verified Artists</span>
+          </button>
+
+          <a
+            href="http://localhost:3001/login"
+            onClick={onClose}
+            className="lux-mobile-cta secondary"
+            style={{
+              background: 'rgba(232, 185, 67, 0.12)',
+              color: 'var(--color-marigold, #E8B943)',
+              fontWeight: '700',
+              border: '1px solid rgba(232, 185, 67, 0.4)',
+              borderRadius: '12px',
+              padding: '12px 20px',
+              fontSize: '13.5px',
+              textAlign: 'center',
+              textDecoration: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
               cursor: 'pointer'
             }}
           >
-            Contact Us
-          </button>
+            <span>💎</span>
+            <span>Artist Portal &amp; Bidding</span>
+          </a>
 
           <button
             onClick={() => {
@@ -226,12 +332,12 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
               fontWeight: '600',
               border: '1px solid rgba(216, 196, 183, 0.3)',
               borderRadius: '12px',
-              padding: '12px 20px',
-              fontSize: '14px',
+              padding: '11px 20px',
+              fontSize: '13px',
               cursor: 'pointer'
             }}
           >
-            Are you an Artist?
+            Are you an Artist? Register
           </button>
 
           {showiOSGuide && (
@@ -240,12 +346,13 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
             </div>
           )}
 
-          <div style={{ textAlign: 'center', marginTop: '32px', fontSize: '12px', color: '#8a8f98', letterSpacing: '0.05em' }}>
-            v1.1.0
+          <div style={{ textAlign: 'center', marginTop: '12px', fontSize: '11px', color: '#8a8f98', letterSpacing: '0.05em' }}>
+            Magnevents v3.0 • Verified Live Ops
           </div>
         </div>
       </aside>
-      {isOpen && <button type="button" className="lux-mobile-backdrop" aria-label="Close menu" onClick={onClose} />}
-    </>
-  )
+    </div>
+  );
+
+  return createPortal(panelContent, document.body);
 }

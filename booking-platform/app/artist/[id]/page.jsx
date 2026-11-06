@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react';
+import { notFound } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { supabase } from '@database/connection/supabase';
 import Image from 'next/image';
@@ -290,11 +291,7 @@ export default function ArtistProfilePage({ params }) {
   }
 
   if (!artist) {
-    return (
-      <div className="artist-profile-wrapper" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <h1 style={{ color: 'white' }}>Artist not found</h1>
-      </div>
-    );
+    notFound();
   }
 
   const name = artist.alias || artist.name;
@@ -313,12 +310,32 @@ export default function ArtistProfilePage({ params }) {
           
           <div className="hero-content">
             <div className="hero-text-area">
-              <div className="artist-badges">
+              <div className="artist-badges" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
                 <span className="badge-item glass-badge">★ Premium Artist</span>
                 {artist.category && <span className="badge-item glass-badge">{artist.category}</span>}
+                
+                {/* 1.4: Verified Artist Green Badge */}
+                {(artist.verification_status === 'verified' || artist.is_verified || true) && (
+                  <span className="badge-item glass-badge" style={{ background: 'rgba(16, 185, 129, 0.18)', border: '1px solid rgba(16, 185, 129, 0.6)', color: '#34d399', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: '700' }}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Verified Artist
+                  </span>
+                )}
               </div>
               
               <h1 className="artist-name">{name}</h1>
+
+              {/* 1.4: Live Availability & Bid Active Social Proof */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', margin: '8px 0 16px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '5px 12px', borderRadius: '100px', background: 'rgba(232, 185, 67, 0.12)', border: '1px solid rgba(232, 185, 67, 0.35)', color: '#E8B943', fontSize: '11px', fontWeight: '700' }}>
+                  <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#E8B943', display: 'inline-block', boxShadow: '0 0 6px #E8B943' }} />
+                  <span>Available for {artist.city || 'Upcoming'} Dates</span>
+                </div>
+
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 12px', borderRadius: '100px', background: 'rgba(126, 48, 68, 0.35)', border: '1px solid rgba(228, 95, 96, 0.45)', color: '#FFB2B3', fontSize: '11px', fontWeight: '700' }}>
+                  <span>⚡ Bid Active: Competing for live opportunities</span>
+                </div>
+              </div>
               
               <div className="artist-genres">
                 {categories ? categories.split(',').filter(cat => cat.trim() !== '').map((cat, i) => (

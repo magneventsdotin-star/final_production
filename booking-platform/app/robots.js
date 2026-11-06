@@ -1,5 +1,5 @@
 export default function robots() {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in').replace(/\/+$/, '');
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://magnevents.in').replace(/\/+$/, '');
   
   return {
     rules: [
@@ -9,10 +9,18 @@ export default function robots() {
         disallow: [
           '/api/', 
           '/admin/', 
-          '/dashboard/',
           '/private/', 
           '/preview/',
-          '/thank-you',
+        ],
+      },
+      {
+        userAgent: ['Googlebot', 'Googlebot-Image', 'Bingbot'],
+        allow: '/',
+        disallow: [
+          '/api/',
+          '/admin/',
+          '/private/',
+          '/preview/',
         ],
       },
     ],

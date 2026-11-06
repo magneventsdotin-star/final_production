@@ -26,7 +26,12 @@ import {
   Globe,
   FileText,
   Target,
-  Sparkles
+  Sparkles,
+  Compass,
+  Radio,
+  Wallet,
+  ShieldCheck,
+  Gavel
 } from 'lucide-react';
 
 export const navSections = [
@@ -49,6 +54,15 @@ export const navSections = [
         ]
       },
       { name: 'Emails', href: '/dashboard/emails', icon: Mail },
+    ]
+  },
+  {
+    title: 'Marketplace & Live Ops (v3.0)',
+    items: [
+      { name: 'Artist Verification', href: '/dashboard/artist-verification', icon: ShieldCheck },
+      { name: 'Client Demands', href: '/dashboard/client-demands', icon: Compass },
+      { name: 'Live Event Tracker', href: '/dashboard/live-events', icon: Radio },
+      { name: 'Artist Payouts', href: '/dashboard/artist-payouts', icon: Wallet },
     ]
   },
   {

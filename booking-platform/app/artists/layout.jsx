@@ -32,7 +32,7 @@ export default function ArtistsLayout({ children }) {
       "@type": "CollectionPage",
       "name": "Verified Live Artists & Performers in India",
       "description": "Browse and book verified live singers, bands, DJs, comedians, and instrumentalists across India with direct booking and transparent pricing.",
-      "url": "https://www.magnevents.in/artists"
+      "url": "https://magnevents.in/artists"
     },
     {
       "@context": "https://schema.org",
@@ -42,13 +42,13 @@ export default function ArtistsLayout({ children }) {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://www.magnevents.in"
+          "item": "https://magnevents.in"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Artists",
-          "item": "https://www.magnevents.in/artists"
+          "item": "https://magnevents.in/artists"
         }
       ]
     }

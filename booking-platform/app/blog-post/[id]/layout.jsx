@@ -20,6 +20,11 @@ export async function generateMetadata({ params }) {
       title = `${data.title} | Magnevents`;
       description = data.subtitle || description;
       image = data.image_url || image;
+    } else {
+      return {
+        title: 'Article Not Found | Magnevents',
+        robots: { index: false, follow: false },
+      };
     }
   }
 
@@ -81,12 +86,12 @@ export default async function BlogLayout({ children, params }) {
       "name": "Magnevents",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://www.magnevents.in/logo.webp"
+        "url": "https://magnevents.in/logo.webp"
       }
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `https://www.magnevents.in/blog-post/${id}`
+      "@id": `https://magnevents.in/blog-post/${id}`
     }
   };
 

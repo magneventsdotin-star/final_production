@@ -29,13 +29,13 @@ const breadcrumbSchema = {
       '@type': 'ListItem',
       position: 1,
       name: 'Home',
-      item: 'https://www.magnevents.in'
+      item: 'https://magnevents.in'
     },
     {
       '@type': 'ListItem',
       position: 2,
       name: 'Why Choose Us',
-      item: 'https://www.magnevents.in/why-choose'
+      item: 'https://magnevents.in/why-choose'
     }
   ]
 };

@@ -18,12 +18,12 @@ export const metadata = {
     "smart live band booking Delhi Mumbai Bangalore"
   ],
   alternates: {
-    canonical: "https://www.magnevents.in/ai-search"
+    canonical: "/ai-search"
   },
   openGraph: {
     title: "Magnevents AI Event & Artist Search — Instant Musician Matching",
     description: "Describe your event in natural language. Our AI recommends verified live performers, custom setlists, and direct pricing with 0% agency markup.",
-    url: "https://www.magnevents.in/ai-search",
+    url: "/ai-search",
     siteName: "Magnevents",
     images: [
       {
@@ -51,7 +51,7 @@ export default function AISearchLayout({ children }) {
       {
         "@type": "WebApplication",
         "name": "Magnevents AI Event & Artist Matcher",
-        "url": "https://www.magnevents.in/ai-search",
+        "url": "https://magnevents.in/ai-search",
         "applicationCategory": "EntertainmentApplication",
         "operatingSystem": "All",
         "browserRequirements": "Requires JavaScript. Requires HTML5.",
@@ -64,12 +64,12 @@ export default function AISearchLayout({ children }) {
       },
       {
         "@type": "WebSite",
-        "@id": "https://www.magnevents.in/#website",
-        "url": "https://www.magnevents.in",
+        "@id": "https://magnevents.in/#website",
+        "url": "https://magnevents.in",
         "name": "Magnevents",
         "potentialAction": {
           "@type": "SearchAction",
-          "target": "https://www.magnevents.in/ai-search?q={search_term_string}",
+          "target": "https://magnevents.in/ai-search?q={search_term_string}",
           "query-input": "required name=search_term_string"
         }
       },
@@ -80,13 +80,13 @@ export default function AISearchLayout({ children }) {
             "@type": "ListItem",
             "position": 1,
             "name": "Home",
-            "item": "https://www.magnevents.in"
+            "item": "https://magnevents.in"
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "AI Event & Artist Search",
-            "item": "https://www.magnevents.in/ai-search"
+            "item": "https://magnevents.in/ai-search"
           }
         ]
       },

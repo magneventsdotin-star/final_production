@@ -406,8 +406,64 @@ export default function HeroSection() {
             Book Verified Artists for House Parties &amp; Events
           </h1>
 
-
-
+          {/* QUICK TALENT CATEGORY OPTIONS STRIP (MOBILE ONLY) */}
+          <div className="hp-mob-category-options-wrap" style={{ margin: '4px 0 10px', padding: '0 4px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', padding: '0 4px' }}>
+              <span style={{ fontSize: '11px', fontWeight: '800', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#E8B943', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <span>✨</span>
+                <span>Select Artist Category</span>
+              </span>
+              <Link href="/artists" style={{ fontSize: '11px', fontWeight: '700', color: '#D8C4B7', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                <span>All Options</span>
+                <span style={{ color: '#E8B943' }}>➔</span>
+              </Link>
+            </div>
+            <div 
+              className="hp-mob-category-scroll" 
+              style={{ 
+                display: 'flex', 
+                gap: '8px', 
+                overflowX: 'auto', 
+                scrollbarWidth: 'none', 
+                msOverflowStyle: 'none',
+                WebkitOverflowScrolling: 'touch',
+                paddingBottom: '2px'
+              }}
+            >
+              {[
+                { label: 'Singers', icon: '🎤', path: '/artists?category=Singer' },
+                { label: 'Live Bands', icon: '🎸', path: '/artists?category=Band' },
+                { label: 'DJs & EDM', icon: '🎧', path: '/artists?category=Dj' },
+                { label: 'Musicians', icon: '🎹', path: '/artists?category=Musician' },
+                { label: 'Comedians', icon: '🎭', path: '/artists?category=Comedian' },
+                { label: 'Celebrity MC', icon: '⭐', path: '/artists?category=Celebrity' },
+              ].map((cat) => (
+                <Link
+                  key={cat.label}
+                  href={cat.path}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '7px 12px',
+                    borderRadius: '999px',
+                    background: 'rgba(33, 27, 29, 0.88)',
+                    border: '1px solid rgba(232, 185, 67, 0.3)',
+                    color: '#F5F0E9',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    whiteSpace: 'nowrap',
+                    textDecoration: 'none',
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.4)',
+                    flexShrink: 0
+                  }}
+                >
+                  <span style={{ fontSize: '13px' }}>{cat.icon}</span>
+                  <span>{cat.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
 
           {/* 10 LUXURY EVENT SHOWCASE CARDS (MAIN MOBILE CENTERPIECE) */}
           <div className="hp-mob-section">

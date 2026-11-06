@@ -113,6 +113,8 @@ export default function SEOLandingHero({
   // Quick 1-step phone modal for pricing tier check availability
   const [tierModalOpen, setTierModalOpen] = useState(false);
   const [activeTier, setActiveTier] = useState(null);
+  const [quickName, setQuickName] = useState("");
+  const [quickDate, setQuickDate] = useState("");
   const [quickPhone, setQuickPhone] = useState("");
   const [quickPhoneError, setQuickPhoneError] = useState("");
   const [quickSubmitting, setQuickSubmitting] = useState(false);
@@ -462,11 +464,13 @@ export default function SEOLandingHero({
     return () => window.removeEventListener('open-artist-booking', handleOpenArtistBooking);
   }, []);
 
-  // Select a tier and open 1-step quick phone modal
+  // Select a tier and open luxury availability modal
   const handleSelectTier = (tier) => {
     setActiveTier(tier);
     setSelectedBudget(`${tier.title} (${tier.price})`);
     setQuickPhone(phone || "");
+    setQuickName(name || "");
+    setQuickDate(eventDate || "");
     setQuickPhoneError("");
     setQuickSubmitted(false);
     setTierModalOpen(true);
@@ -485,9 +489,12 @@ export default function SEOLandingHero({
       return;
     }
 
+    setQuickSubmitting(true);
+
     bookingService.submitInstantRequest({
-      name: name.trim() || 'Event Host',
+      name: quickName.trim() || name.trim() || 'Event Host',
       phone: quickPhone,
+      date: quickDate || eventDate || '',
       eventType: `${activeTier?.title || category} Booking`,
       budget: activeTier?.price || 'TBD',
       selectedPlan: activeTier ? {
@@ -502,8 +509,8 @@ export default function SEOLandingHero({
       formName: `Pricing Tier Quick Check - ${activeTier?.title || 'Package'} in ${city}`,
       formLink: typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}#pricing` : '',
       formType: 'booking',
-      message: '',
-      internalNotes: `Package Inquiry for ${activeTier?.title} (${activeTier?.price}) in ${city}. Features: ${activeTier?.features?.join(', ')}. Checking live artist availability.`
+      message: `Inquiry for ${activeTier?.title} in ${city}. Host: ${quickName.trim() || 'Event Host'}. Date: ${quickDate || 'Flexible'}.`,
+      internalNotes: `Package Inquiry for ${activeTier?.title} (${activeTier?.price}) in ${city}. Phone: ${quickPhone}. Date: ${quickDate || 'TBD'}. Verified Lead.`
     });
 
     setQuickSubmitted(true);
@@ -1656,7 +1663,7 @@ export default function SEOLandingHero({
 
 
       {/* ==========================================================================
-         7. Quick Tier Availability Modal (1-Step Phone Only Form)
+         7. Quick Tier Availability Modal (Ultra-Luxury Redesigned Form)
          ========================================================================== */}
       <AnimatePresence>
         {tierModalOpen && activeTier && (
@@ -1675,12 +1682,16 @@ export default function SEOLandingHero({
           >
             <motion.div
               className="seo-tier-modal-card"
-              initial={{ scale: 0.92, opacity: 0, y: 20 }}
+              initial={{ scale: 0.94, opacity: 0, y: 16 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.92, opacity: 0, y: 20 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              exit={{ scale: 0.94, opacity: 0, y: 16 }}
+              transition={{ type: "spring", damping: 26, stiffness: 340 }}
               onClick={(e) => e.stopPropagation()}
             >
+              {/* Luxury Ambient Radiant Glow */}
+              <div className="seo-tier-card-glow" aria-hidden="true" />
+
+              {/* Circular Luxury Close Button */}
               <button
                 type="button"
                 className="seo-tier-modal-close"
@@ -1691,100 +1702,206 @@ export default function SEOLandingHero({
               </button>
 
               {!quickSubmitted ? (
-                <form onSubmit={handleQuickTierSubmit}>
+                <form onSubmit={handleQuickTierSubmit} className="seo-tier-form-inner">
+                  {/* Top Live Radar Pill */}
                   <div className="seo-tier-modal-tag">
-                    <span>⚡ INSTANT AVAILABILITY CHECK</span>
+                    <span className="seo-tier-radar-dot" />
+                    <span>LIVE ARTIST RADAR • {city.toUpperCase()}</span>
                   </div>
 
+                  {/* Title & Value Proposition */}
                   <h3 className="seo-tier-modal-title">
-                    Check Live Availability
+                    Check Live Availability &amp; Pricing
                   </h3>
                   <p className="seo-tier-modal-sub">
-                    Direct artist pricing with 0% middleman fees. Enter your phone number to receive instant quote & live availability in {city}.
+                    Direct artist fee with <strong style={{ color: 'var(--color-marigold, #E8B943)' }}>0% middleman fees</strong>. Enter your details to receive instant WhatsApp quote &amp; video audition reels in {city}.
                   </p>
 
+                  {/* Selected Tier Luxury Showcase Card */}
                   <div className="seo-tier-selected-box">
                     <div className="seo-tier-selected-left">
+                      <div className="seo-tier-selected-header">
+                        <span className="seo-tier-cat-icon">
+                          {isDJ ? '🎧' : isBand ? '🎸' : isComedian ? '🎭' : '🎤'}
+                        </span>
+                        <span className="seo-tier-package-label">SELECTED TIER</span>
+                      </div>
                       <h5>{activeTier.title}</h5>
-                      <span>📍 {city} • {category}</span>
+                      <div className="seo-tier-selected-meta">
+                        <span className="seo-tier-loc-pill">📍 {city}</span>
+                        <span className="seo-tier-dot">•</span>
+                        <span>{category}</span>
+                        <span className="seo-tier-dot">•</span>
+                        <span style={{ color: '#10b981', fontWeight: 700 }}>✓ Verified Artist</span>
+                      </div>
                     </div>
-                    <div className="seo-tier-selected-price">
-                      {activeTier.price}
+                    <div className="seo-tier-selected-price-col">
+                      <span className="seo-tier-price-micro">STARTING FROM</span>
+                      <div className="seo-tier-selected-price">
+                        {activeTier.price}
+                      </div>
+                      <span className="seo-tier-price-badge">BEST VALUE</span>
                     </div>
                   </div>
 
-                  <label className="seo-tier-phone-label" htmlFor="seo-quick-phone">
-                    Your Mobile Number (For Instant WhatsApp Quotes) *
-                  </label>
-
-                  <div className="seo-tier-phone-wrap">
-                    <div className="seo-tier-phone-flag">
-                      <span>🇮🇳</span>
-                      <span>+91</span>
+                  {/* Host Name & Event Date (Optional Grid) */}
+                  <div className="seo-tier-inputs-row">
+                    <div className="seo-tier-input-group">
+                      <label className="seo-tier-field-label" htmlFor="seo-quick-name">
+                        Host Name <span className="seo-tier-opt">(Optional)</span>
+                      </label>
+                      <div className="seo-tier-field-wrap">
+                        <span className="seo-tier-field-icon">👤</span>
+                        <input
+                          id="seo-quick-name"
+                          type="text"
+                          value={quickName}
+                          onChange={(e) => setQuickName(e.target.value)}
+                          placeholder="e.g. Rahul Verma"
+                          className="seo-tier-field-input"
+                          autoComplete="name"
+                        />
+                      </div>
                     </div>
-                    <input
-                      ref={quickPhoneRef}
-                      id="seo-quick-phone"
-                      type="tel"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      value={quickPhone}
-                      onChange={(e) => {
-                        const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
-                        setQuickPhone(digits);
-                        if (quickPhoneError) setQuickPhoneError("");
-                      }}
-                      placeholder="e.g. 9876543210"
-                      className="seo-tier-phone-input"
-                      maxLength={10}
-                      autoFocus
-                    />
+
+                    <div className="seo-tier-input-group">
+                      <label className="seo-tier-field-label" htmlFor="seo-quick-date">
+                        Event Date <span className="seo-tier-opt">(Optional)</span>
+                      </label>
+                      <div className="seo-tier-field-wrap">
+                        <span className="seo-tier-field-icon">📅</span>
+                        <input
+                          id="seo-quick-date"
+                          type="date"
+                          min={getMinDate()}
+                          value={quickDate}
+                          onChange={(e) => setQuickDate(e.target.value)}
+                          className="seo-tier-field-input seo-tier-date-input"
+                        />
+                      </div>
+                    </div>
                   </div>
 
-                  {quickPhoneError && (
-                    <span className="seo-tier-phone-err">{quickPhoneError}</span>
-                  )}
+                  {/* Required Phone Number */}
+                  <div className="seo-tier-input-group" style={{ marginTop: '14px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                      <label className="seo-tier-phone-label" htmlFor="seo-quick-phone">
+                        Your Mobile Number (For Instant WhatsApp Quotes) <span style={{ color: '#E45F60' }}>*</span>
+                      </label>
+                      <span style={{ fontSize: '11px', color: '#10b981', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                        <span>💬</span> WhatsApp Ready
+                      </span>
+                    </div>
 
+                    <div className={`seo-tier-phone-wrap ${quickPhoneError ? 'has-error' : ''}`}>
+                      <div className="seo-tier-phone-flag">
+                        <span>🇮🇳</span>
+                        <span>+91</span>
+                      </div>
+                      <input
+                        ref={quickPhoneRef}
+                        id="seo-quick-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        value={quickPhone}
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                          setQuickPhone(digits);
+                          if (quickPhoneError) setQuickPhoneError("");
+                        }}
+                        placeholder="e.g. 98765 43210"
+                        className="seo-tier-phone-input"
+                        maxLength={10}
+                        required
+                        autoFocus
+                      />
+                      {quickPhone && quickPhone.length === 10 && (
+                        <span className="seo-tier-valid-badge">✓</span>
+                      )}
+                    </div>
+
+                    {quickPhoneError && (
+                      <span className="seo-tier-phone-err">{quickPhoneError}</span>
+                    )}
+                  </div>
+
+                  {/* Luxury Submit Button */}
                   <button
                     type="submit"
                     disabled={quickSubmitting}
                     className="seo-tier-submit-btn"
                   >
+                    <span className="seo-tier-btn-shimmer" aria-hidden="true" />
                     {quickSubmitting ? (
-                      <span>⏳ Checking Live Availability...</span>
+                      <span className="seo-tier-btn-content">
+                        <span className="seo-tier-spinner" />
+                        <span>Checking Live Availability...</span>
+                      </span>
                     ) : (
-                      <>
-                        <span>Check Availability & Send Quotes</span>
-                        <span>→</span>
-                      </>
+                      <span className="seo-tier-btn-content">
+                        <span>Check Availability &amp; Send Quotes</span>
+                        <span className="seo-tier-btn-arrow">➔</span>
+                      </span>
                     )}
                   </button>
 
+                  {/* Trust Emblems Note */}
                   <div className="seo-tier-guarantee-note">
-                    <span>🔒 100% Free Service</span>
-                    <span>•</span>
-                    <span>⚡ Reply in 6 Mins</span>
-                    <span>•</span>
-                    <span>🛡️ Direct Artist Fees</span>
+                    <div className="seo-tier-trust-chip">
+                      <span>🔒</span>
+                      <span>100% Free Service</span>
+                    </div>
+                    <div className="seo-tier-trust-chip">
+                      <span>⚡</span>
+                      <span>Reply in &lt;6 Mins</span>
+                    </div>
+                    <div className="seo-tier-trust-chip">
+                      <span>🛡️</span>
+                      <span>Direct Artist Fees</span>
+                    </div>
                   </div>
                 </form>
               ) : (
                 <div className="seo-tier-success-box">
-                  <div className="seo-tier-success-icon">✓</div>
-                  <h3 className="seo-tier-modal-title" style={{ color: '#10b981' }}>
+                  <div className="seo-tier-success-ring">
+                    <div className="seo-tier-success-icon">✓</div>
+                  </div>
+
+                  <span className="seo-tier-success-badge">REQUEST RECEIVED</span>
+                  <h3 className="seo-tier-success-title">
                     Availability Request Sent!
                   </h3>
-                  <p className="seo-tier-modal-sub">
-                    We received your check for <strong>{activeTier.title}</strong> ({activeTier.price}) in <strong>{city}</strong>. Our artist coordinator will WhatsApp verified singer availability and video clips to <strong>{quickPhone}</strong> within 6 minutes.
+
+                  <div className="seo-tier-success-summary-card">
+                    <div className="seo-tier-success-row">
+                      <span>Package:</span>
+                      <strong>{activeTier.title}</strong>
+                    </div>
+                    <div className="seo-tier-success-row">
+                      <span>City / Category:</span>
+                      <strong>{city} • {category}</strong>
+                    </div>
+                    <div className="seo-tier-success-row">
+                      <span>Budget:</span>
+                      <strong style={{ color: 'var(--color-marigold, #E8B943)' }}>{activeTier.price}</strong>
+                    </div>
+                    <div className="seo-tier-success-row">
+                      <span>Sent to:</span>
+                      <strong style={{ color: '#10b981' }}>+91 {quickPhone}</strong>
+                    </div>
+                  </div>
+
+                  <p className="seo-tier-success-desc">
+                    Our artist concierge is reviewing live calendars right now. Verified demo video reels and final quote will be shared on WhatsApp within <strong>6 minutes</strong>.
                   </p>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '20px' }}>
+                  <div className="seo-tier-success-actions">
                     <a
-                      href={`https://wa.me/918076515257?text=${encodeURIComponent(`Hi Magnevents, I just requested availability for ${activeTier.title} (${activeTier.price}) in ${city}. Please share available artists.`)}`}
+                      href={`https://wa.me/918076515257?text=${encodeURIComponent(`Hi Magnevents, I just checked availability for ${activeTier.title} (${activeTier.price}) in ${city}. Please share available verified artists.`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="seo-btn-whatsapp"
-                      style={{ width: '100%', justifyContent: 'center' }}
+                      className="seo-tier-whatsapp-cta"
                     >
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.513 2.262 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.437 0 9.857-4.403 9.86-9.809.001-2.618-1.01-5.08-2.858-6.93C16.528 2.015 14.07 1.006 11.453 1.006c-5.434 0-9.852 4.403-9.855 9.81-.001 2.062.54 4.079 1.566 5.86l-.99 3.613 3.712-.977zm11.304-6.816c-.302-.15-1.788-.882-2.066-.983-.277-.101-.478-.15-.678.15-.2.3-.775.983-.95 1.185-.175.201-.35.227-.652.076-.302-.15-1.274-.469-2.427-1.498-.897-.8-1.502-1.788-1.678-2.09-.175-.302-.019-.465.132-.615.136-.135.302-.35.454-.526.15-.176.2-.302.302-.503.101-.2.05-.376-.026-.526-.075-.15-.678-1.636-.93-2.243-.244-.59-.493-.51-.678-.518-.176-.008-.377-.01-.578-.01-.2 0-.527.075-.803.376-.277.301-1.055 1.031-1.055 2.516 0 1.485 1.079 2.921 1.229 3.122.15.2 2.125 3.245 5.148 4.549.719.311 1.28.497 1.717.637.722.23 1.38.197 1.901.12.58-.087 1.788-.73 2.04-1.435.252-.703.252-1.306.176-1.435-.076-.13-.277-.201-.578-.352z"/>
@@ -1795,18 +1912,9 @@ export default function SEOLandingHero({
                     <button
                       type="button"
                       onClick={() => setTierModalOpen(false)}
-                      style={{
-                        background: 'transparent',
-                        border: '1px solid rgba(255,255,255,0.2)',
-                        color: '#cbd5e1',
-                        padding: '12px 20px',
-                        borderRadius: '12px',
-                        cursor: 'pointer',
-                        fontSize: '13px',
-                        fontWeight: 600
-                      }}
+                      className="seo-tier-done-btn"
                     >
-                      Done / Close
+                      Done / Close Window
                     </button>
                   </div>
                 </div>

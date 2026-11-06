@@ -4,6 +4,13 @@ import { Clock, ArrowLeft, Music, Mail } from 'lucide-react';
 export const metadata = {
   title: 'Booking Requests & Status | Magnevents',
   description: 'Track your event booking requests, artist responses, and confirmation updates on Magnevents.',
+  robots: {
+    index: false,
+    follow: false,
+  },
+  alternates: {
+    canonical: '/dashboard/requests',
+  },
 };
 
 export default function BookingRequestsPage() {

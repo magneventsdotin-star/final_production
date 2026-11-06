@@ -62,7 +62,7 @@ export default function AdminProfileDashboard() {
           console.warn('Warning fetching artists (Likely missing created_by column):', artistsRes.error.message || artistsRes.error);
         }
 
-        const adminData = profileRes.data;
+        const adminData: any = profileRes.data;
         
         const phoneCounts = new Map<string, number>();
         if (allArtistsRes.data) {

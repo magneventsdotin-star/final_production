@@ -7,6 +7,13 @@ export async function generateMetadata({ params }) {
   
   const data = await findArtistBySlugOrId(supabase, id, 'name, alias, bio, artist_images(image_url)');
 
+  if (!data) {
+    return {
+      title: 'Artist Not Found | Magnevents',
+      robots: { index: false, follow: false },
+    };
+  }
+
   const name = data?.alias || data?.name || 'Live Artist';
   const description = data?.bio ? data.bio.substring(0, 160) : `Book ${name} for your next event. Hire premium live entertainment and musicians for weddings, corporate events, and private parties via Magnevents.`;
   const image = data?.artist_images?.[0]?.image_url || '/icon-512.png';
@@ -56,7 +63,7 @@ export default async function ArtistLayout({ children, params }) {
       "description": bio,
       "image": image,
       "jobTitle": data?.category || "Live Performer",
-      "url": `https://www.magnevents.in/artist/${id}`,
+      "url": `https://magnevents.in/artist/${id}`,
       "address": {
         "@type": "PostalAddress",
         "addressLocality": data?.city || "Delhi NCR",
@@ -80,19 +87,19 @@ export default async function ArtistLayout({ children, params }) {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://www.magnevents.in"
+          "item": "https://magnevents.in"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Artists",
-          "item": "https://www.magnevents.in/artists"
+          "item": "https://magnevents.in/artists"
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": name,
-          "item": `https://www.magnevents.in/artist/${id}`
+          "item": `https://magnevents.in/artist/${id}`
         }
       ]
     }

@@ -4,7 +4,7 @@ import { defaultBlogs } from '@/app/blog-post/data';
 export const revalidate = 86400; // Cache at Edge for 24 hours
 
 export default async function sitemap() {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in').replace(/\/+$/, '');
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://magnevents.in').replace(/\/+$/, '');
   const now = new Date().toISOString();
 
   // 1. Core High-Priority Platform Routes

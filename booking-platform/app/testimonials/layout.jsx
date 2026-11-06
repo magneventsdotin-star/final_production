@@ -29,13 +29,13 @@ const testimonialsSchema = {
       '@type': 'ListItem',
       position: 1,
       name: 'Home',
-      item: 'https://www.magnevents.in'
+      item: 'https://magnevents.in'
     },
     {
       '@type': 'ListItem',
       position: 2,
       name: 'Client Reviews & Testimonials',
-      item: 'https://www.magnevents.in/testimonials'
+      item: 'https://magnevents.in/testimonials'
     }
   ]
 };

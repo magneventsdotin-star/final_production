@@ -14,8 +14,8 @@ export default function MobileHomePage() {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Magnevents",
-    "url": "https://www.magnevents.in",
-    "logo": "https://www.magnevents.in/logo.webp",
+    "url": "https://magnevents.in",
+    "logo": "https://magnevents.in/logo.webp",
     "sameAs": [
       "https://www.instagram.com/magnevents.in?igsh=MXY2NmtjMm82bTFnaA==",
       "https://facebook.com/magnevents"

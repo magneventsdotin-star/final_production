@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: authSearchError.message }, { status: 500 });
     }
 
-    const ghostUser = users.find(u => u.email?.toLowerCase() === email.toLowerCase());
+    const ghostUser = (users as any[] || []).find((u: any) => u.email?.toLowerCase() === email.toLowerCase());
 
     if (ghostUser) {
       const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(ghostUser.id);

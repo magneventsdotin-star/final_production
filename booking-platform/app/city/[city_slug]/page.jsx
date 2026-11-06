@@ -106,7 +106,7 @@ export default async function CityLandingPage({ params }) {
       "@type": "WebPage",
       "name": city.seo_title || `Hire Singers in ${city.name}`,
       "description": city.meta_description || `Book live singers in ${city.name}`,
-      "url": `https://www.magnevents.in/city/${city.slug}`,
+      "url": `https://magnevents.in/city/${city.slug}`,
     },
     {
       "@context": "https://schema.org",
@@ -116,7 +116,7 @@ export default async function CityLandingPage({ params }) {
       "provider": {
         "@type": "EntertainmentBusiness",
         "name": "Magnevents",
-        "url": "https://www.magnevents.in"
+        "url": "https://magnevents.in"
       },
       "areaServed": {
         "@type": "City",
@@ -137,13 +137,13 @@ export default async function CityLandingPage({ params }) {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://www.magnevents.in"
+          "item": "https://magnevents.in"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": city.name,
-          "item": `https://www.magnevents.in/city/${city.slug}`
+          "item": `https://magnevents.in/city/${city.slug}`
         }
       ]
     }

@@ -1,24 +1,31 @@
-import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server';
 
 export function middleware(request) {
-  const userAgent = request.headers.get('user-agent') || ''
-  
-  // Basic mobile check
-  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent)
+  const host = request.headers.get('host') || '';
+  const pathname = request.nextUrl.pathname;
+  const search = request.nextUrl.search;
 
-  // Disable mobile rewrite for now to show desktop view everywhere
-  /*
-  if (isMobile && request.nextUrl.pathname === '/') {
-    // Rewrite to mobile home instead of redirecting so the URL remains `/`
-    const url = request.nextUrl.clone()
-    url.pathname = '/mobile-home'
-    return NextResponse.rewrite(url)
+  // 1. Enforce Canonical Apex Domain (Permanent 301 Redirect www -> non-www)
+  if (host.startsWith('www.')) {
+    const apexHost = host.replace(/^www\./, '');
+    const targetUrl = `https://${apexHost}${pathname}${search}`;
+    return NextResponse.redirect(targetUrl, 301);
   }
-  */
 
-  return NextResponse.next()
+  // 2. Normalize accidental double slashes in URLs to prevent duplicate indexing
+  if (pathname.length > 1 && pathname.includes('//')) {
+    const cleanPath = pathname.replace(/\/+/g, '/');
+    const targetUrl = new URL(`${cleanPath}${search}`, request.url);
+    return NextResponse.redirect(targetUrl, 301);
+  }
+
+  // 3. Allow all verified crawlers & regular traffic without restrictions
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: '/',
-}
+  // Run on all request paths except _next/static, _next/image, favicon, and static files
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|icon.png|icon-512.png|apple-icon.png|site.webmanifest|assets|sw.js).*)',
+  ],
+};

@@ -85,13 +85,21 @@ const ArtistCard = forwardRef(({ artist, onBook }, ref) => {
           <div className="modern-overlay-gradient"></div>
         </div>
         <div className="modern-info-overlay">
-          <h3 className="modern-artist-name">{artist.name}</h3>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
+            <h3 className="modern-artist-name" style={{ margin: 0 }}>{artist.name}</h3>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', background: 'rgba(16, 185, 129, 0.22)', border: '1px solid rgba(16, 185, 129, 0.5)', color: '#34d399', fontSize: '10px', fontWeight: '800', padding: '2px 7px', borderRadius: '100px', flexShrink: 0 }}>
+              ✓ Verified
+            </span>
+          </div>
 
           <div className="modern-badges-container">
-            {allTags.slice(0, 3).map((tag, idx) => (
+            <span className="modern-tag-pill" style={{ background: 'rgba(232, 185, 67, 0.15)', borderColor: 'rgba(232, 185, 67, 0.4)', color: '#E8B943' }}>
+              ⚡ Bid Active
+            </span>
+            {allTags.slice(0, 2).map((tag, idx) => (
               <span key={`tag-${idx}`} className="modern-tag-pill">{tag}</span>
             ))}
-            {allTags.length > 3 && <span className="modern-tag-pill">+{allTags.length - 3}</span>}
+            {allTags.length > 2 && <span className="modern-tag-pill">+{allTags.length - 2}</span>}
           </div>
           
           <div className="modern-location-row">

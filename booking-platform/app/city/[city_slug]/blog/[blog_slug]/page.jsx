@@ -129,7 +129,7 @@ export default async function CityBlogPage({ params }) {
       "@type": "BlogPosting",
       "mainEntityOfPage": {
         "@type": "WebPage",
-        "@id": `https://www.magnevents.in/city/${city_slug}/blog/${blog.slug}`
+        "@id": `https://magnevents.in/city/${city_slug}/blog/${blog.slug}`
       },
       "headline": blog.seo_title || blog.title,
       "description": blog.meta_description,
@@ -139,7 +139,7 @@ export default async function CityBlogPage({ params }) {
       "author": {
         "@type": "Organization",
         "name": "Magnevents",
-        "url": "https://www.magnevents.in"
+        "url": "https://magnevents.in"
       }
     },
     {
@@ -150,19 +150,19 @@ export default async function CityBlogPage({ params }) {
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://www.magnevents.in"
+          "item": "https://magnevents.in"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": cityName,
-          "item": `https://www.magnevents.in/city/${city_slug}`
+          "item": `https://magnevents.in/city/${city_slug}`
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": blog.title,
-          "item": `https://www.magnevents.in/city/${city_slug}/blog/${blog.slug}`
+          "item": `https://magnevents.in/city/${city_slug}/blog/${blog.slug}`
         }
       ]
     }

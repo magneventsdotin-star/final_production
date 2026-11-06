@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@database/connection/supabase-admin';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { CalendarCheck, Search, Download, Loader2, ChevronLeft, ChevronRight, Info, X, MapPin, Phone, Mail, Calendar, Clock, DollarSign, User, Mic2, CheckCircle2, XCircle, AlertCircle, Filter, FileSpreadsheet, Eye, Trash2, Plus, ArrowUpDown, SortAsc, SortDesc, ChevronUp, ChevronDown, Star, Trophy, ArrowLeft } from 'lucide-react';
+import { CalendarCheck, Search, Download, Loader2, ChevronLeft, ChevronRight, Info, X, MapPin, Phone, Mail, Calendar, Clock, DollarSign, User, Mic2, CheckCircle2, XCircle, AlertCircle, Filter, FileSpreadsheet, Eye, Trash2, Plus, ArrowUpDown, SortAsc, SortDesc, ChevronUp, ChevronDown, Star, Trophy, ArrowLeft, Compass } from 'lucide-react';
+import { marketplaceStore } from '@database/marketplace-api';
 import {
   Dialog,
   DialogContent,
@@ -56,6 +57,58 @@ export default function BookingsPage() {
   const [exportEndDate, setExportEndDate] = useState('');
   const [exportSingleDate, setExportSingleDate] = useState('');
   const [exportFilterType, setExportFilterType] = useState('all');
+
+  // Broadcast as Opportunity Modal State
+  const [broadcastModalOpen, setBroadcastModalOpen] = useState(false);
+  const [broadcastDate, setBroadcastDate] = useState('');
+  const [broadcastCity, setBroadcastCity] = useState('');
+  const [broadcastBudgetMin, setBroadcastBudgetMin] = useState(50000);
+  const [broadcastBudgetMax, setBroadcastBudgetMax] = useState(120000);
+  const [broadcastCategory, setBroadcastCategory] = useState('Singer');
+  const [broadcastRequirements, setBroadcastRequirements] = useState('');
+  const [broadcastMinRating, setBroadcastMinRating] = useState(4.5);
+  const [broadcastDeadlineHours, setBroadcastDeadlineHours] = useState(48);
+  const [isBroadcasting, setIsBroadcasting] = useState(false);
+
+  const openBroadcastForBooking = (booking: any) => {
+    setSelectedBooking(booking);
+    setBroadcastDate(booking.event_date ? new Date(booking.event_date).toISOString().split('T')[0] : '2026-12-15');
+    setBroadcastCity(booking.city || booking.artists?.city || 'Delhi');
+    setBroadcastCategory(booking.artists?.category || 'Singer');
+    setBroadcastBudgetMin(booking.budget ? Math.round(Number(booking.budget) * 0.8) : 50000);
+    setBroadcastBudgetMax(booking.budget ? Math.round(Number(booking.budget) * 1.2) : 120000);
+    setBroadcastRequirements(booking.notes || `Performance for ${booking.event_type || 'Private Gala'}`);
+    setBroadcastModalOpen(true);
+  };
+
+  const handleBroadcastSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsBroadcasting(true);
+    try {
+      const deadline = new Date(Date.now() + broadcastDeadlineHours * 3600 * 1000).toISOString();
+      await marketplaceStore.createClientDemand({
+        booking_id: selectedBooking?.id,
+        event_date: broadcastDate,
+        event_type: selectedBooking?.event_type || 'Client Event',
+        city: broadcastCity,
+        venue: selectedBooking?.venue || `${broadcastCity} Event Venue`,
+        category_needed: broadcastCategory,
+        budget_min: Number(broadcastBudgetMin),
+        budget_max: Number(broadcastBudgetMax),
+        client_requirements: broadcastRequirements,
+        bid_deadline: deadline,
+        client_name: selectedBooking?.client_name || selectedBooking?.name || 'Client',
+        client_phone: selectedBooking?.phone || selectedBooking?.client_phone || '',
+        client_email: selectedBooking?.email || selectedBooking?.client_email || ''
+      });
+      toast({ title: 'Demand Broadcasted!', description: `Broadcast sent to matching verified ${broadcastCategory}s within 50km.` });
+      setBroadcastModalOpen(false);
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message || 'Failed to broadcast' });
+    } finally {
+      setIsBroadcasting(false);
+    }
+  };
   
   const ITEMS_PER_PAGE = 10;
   const { toast } = useToast();
@@ -861,21 +914,35 @@ export default function BookingsPage() {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => setDetailOpen(false)}
-                    className="px-6 py-2.5 text-sm font-bold text-slate-500 uppercase tracking-wider hover:text-slate-700 transition-colors"
+                    onClick={() => {
+                      setDetailOpen(false);
+                      openBroadcastForBooking(selectedBooking);
+                    }}
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 uppercase tracking-wider transition-all shadow-md flex items-center gap-2"
                   >
-                    Close
+                    <Compass size={16} />
+                    Broadcast as Opportunity
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteBooking(selectedBooking.id)}
-                    className="px-6 py-2.5 rounded-xl text-sm font-bold text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 uppercase tracking-wider transition-all"
-                  >
-                    Delete
-                  </button>
+
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setDetailOpen(false)}
+                      className="px-6 py-2.5 text-sm font-bold text-slate-500 uppercase tracking-wider hover:text-slate-700 transition-colors"
+                    >
+                      Close
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteBooking(selectedBooking.id)}
+                      className="px-6 py-2.5 rounded-xl text-sm font-bold text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 uppercase tracking-wider transition-all"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               </div>
             </>
@@ -896,6 +963,128 @@ export default function BookingsPage() {
           fetchStats();
         }}
       />
+
+      {/* Broadcast Opportunity Modal */}
+      <Dialog open={broadcastModalOpen} onOpenChange={setBroadcastModalOpen}>
+        <DialogContent className="max-w-xl w-full p-6 sm:p-8 rounded-[24px] bg-white border border-slate-100 shadow-2xl">
+          <div className="flex items-center gap-3 border-b pb-4 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+              <Compass size={22} />
+            </div>
+            <div>
+              <DialogTitle className="text-xl font-black text-slate-900">Broadcast as Opportunity</DialogTitle>
+              <DialogDescription className="text-slate-500 text-xs">
+                Broadcast client inquiry #{selectedBooking?.id?.slice(0, 8)} to matching verified artists.
+              </DialogDescription>
+            </div>
+          </div>
+
+          <form onSubmit={handleBroadcastSubmit} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1 uppercase">Event Date *</label>
+                <input
+                  type="date"
+                  required
+                  value={broadcastDate}
+                  onChange={(e) => setBroadcastDate(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1 uppercase">City *</label>
+                <input
+                  type="text"
+                  required
+                  value={broadcastCity}
+                  onChange={(e) => setBroadcastCity(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1 uppercase">Budget Min (₹)</label>
+                <input
+                  type="number"
+                  step="5000"
+                  value={broadcastBudgetMin}
+                  onChange={(e) => setBroadcastBudgetMin(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1 uppercase">Budget Max (₹)</label>
+                <input
+                  type="number"
+                  step="5000"
+                  value={broadcastBudgetMax}
+                  onChange={(e) => setBroadcastBudgetMax(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1 uppercase">Category Needed *</label>
+                <select
+                  value={broadcastCategory}
+                  onChange={(e) => setBroadcastCategory(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+                >
+                  <option value="Singer">Singer</option>
+                  <option value="DJ">DJ</option>
+                  <option value="Band">Band</option>
+                  <option value="Comedian">Comedian</option>
+                  <option value="Anchor">Anchor</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1 uppercase">Bid Deadline</label>
+                <select
+                  value={broadcastDeadlineHours}
+                  onChange={(e) => setBroadcastDeadlineHours(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+                >
+                  <option value={24}>24 Hours</option>
+                  <option value={48}>48 Hours (Standard)</option>
+                  <option value={72}>72 Hours</option>
+                  <option value={120}>5 Days</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1 uppercase">Requirements & Event Notes</label>
+              <textarea
+                rows={3}
+                value={broadcastRequirements}
+                onChange={(e) => setBroadcastRequirements(e.target.value)}
+                className="w-full p-3 rounded-xl border border-slate-200 text-xs font-medium"
+              />
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setBroadcastModalOpen(false)}
+                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isBroadcasting}
+                className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2"
+              >
+                <Compass size={16} />
+                {isBroadcasting ? 'Broadcasting...' : 'Broadcast to Matching Artists'}
+              </button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Export Modal */}
       <Dialog open={exportModalOpen} onOpenChange={(open) => { setExportModalOpen(open); if(!open) setExportMode('select'); }}>

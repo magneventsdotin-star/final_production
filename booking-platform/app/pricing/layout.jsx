@@ -30,13 +30,13 @@ const pricingSchema = [
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://www.magnevents.in'
+        item: 'https://magnevents.in'
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Pricing & Packages',
-        item: 'https://www.magnevents.in/pricing'
+        item: 'https://magnevents.in/pricing'
       }
     ]
   },
@@ -48,7 +48,7 @@ const pricingSchema = [
     provider: {
       '@type': 'EntertainmentBusiness',
       name: 'Magnevents',
-      url: 'https://www.magnevents.in'
+      url: 'https://magnevents.in'
     },
     offers: {
       '@type': 'AggregateOffer',

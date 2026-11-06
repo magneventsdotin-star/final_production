@@ -27,7 +27,7 @@ export const viewport = {
 };
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://magnevents.in'),
   title: 'Book a Singer for House Party, DJs, Live Bands & Private Events | Magnevents',
   description: 'Book verified live singers for house parties, DJs near you, live bands in Pune & Delhi-NCR, house gigs, weddings, and corporate events across India. Transparent direct pricing with 0% agency fees.',
   keywords: [
@@ -103,7 +103,7 @@ export const metadata = {
       'max-snippet': -1,
     },
   },
-  authors: [{ name: 'Magnevents Team', url: 'https://www.magnevents.in' }],
+  authors: [{ name: 'Magnevents Team', url: 'https://magnevents.in' }],
   category: 'Entertainment & Live Events',
   openGraph: {
     title: 'Book a Singer for House Party in Delhi-NCR, Weddings & Events | Magnevents',
@@ -181,10 +181,10 @@ export default function RootLayout({ children }) {
               "@context": "https://schema.org",
               "@type": "WebSite",
               "name": "Magnevents",
-              "url": "https://www.magnevents.in",
+              "url": "https://magnevents.in",
               "potentialAction": {
                 "@type": "SearchAction",
-                "target": "https://www.magnevents.in/artists?search={search_term_string}",
+                "target": "https://magnevents.in/artists?search={search_term_string}",
                 "query-input": "required name=search_term_string"
               }
             })
@@ -197,9 +197,9 @@ export default function RootLayout({ children }) {
               "@context": "https://schema.org",
               "@type": "EntertainmentBusiness",
               "name": "Magnevents",
-              "image": "https://www.magnevents.in/icon-512.png",
-              "logo": "https://www.magnevents.in/icon-512.png",
-              "url": "https://www.magnevents.in",
+              "image": "https://magnevents.in/icon-512.png",
+              "logo": "https://magnevents.in/icon-512.png",
+              "url": "https://magnevents.in",
               "telephone": "+91-8076515257",
               "email": "magneventsdotin@gmail.com",
               "priceRange": "₹₹",
