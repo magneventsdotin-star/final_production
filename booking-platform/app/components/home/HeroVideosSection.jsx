@@ -8,9 +8,68 @@ import '@/app/styles/components/HeroVideos.css';
 // Module-level in-memory cache to prevent repeated network calls on route changes
 let cachedHeroVideos = null;
 
+const FALLBACK_VIDEOS = [
+  {
+    id: 'vid-house-party',
+    title: 'Live Singer for House Parties',
+    url: '/videos/house_party_acoustic.mp4',
+    thumbnail: '/posters/house_party_original.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'vid-birthday-party',
+    title: 'Live Music for Birthday Parties',
+    url: '/videos/birthday_party_singer.mp4',
+    thumbnail: '/posters/birthday_party_original.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'vid-terrace-sundowner',
+    title: 'Rooftop Terrace Sundowner Jam',
+    url: '/videos/terrace_sundowner_jam.mp4',
+    thumbnail: '/posters/terrace_sundowner_original.webp',
+    orientation: 'landscape',
+  },
+  {
+    id: 'vid-wedding-band',
+    title: 'Royal Sangeet & Wedding Band',
+    url: '/videos/terrace_sundowner_jam.mp4',
+    thumbnail: '/posters/wedding_band_original.webp',
+    orientation: 'landscape',
+  },
+  {
+    id: 'vid-farmhouse-cocktail',
+    title: 'Live Band for Farmhouse Events',
+    url: '/videos/house_party_acoustic.mp4',
+    thumbnail: '/posters/farmhouse_cocktail_original.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'vid-ghazal-sufi',
+    title: 'Intimate Candlelight Ghazal & Sufi',
+    url: '/videos/house_party_acoustic.mp4',
+    thumbnail: '/posters/ghazal_sufi_original.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'vid-club-dj',
+    title: 'Club & Sundowner DJ Night',
+    url: '/videos/birthday_party_singer.mp4',
+    thumbnail: '/posters/club_dj_original.webp',
+    orientation: 'landscape',
+  },
+  {
+    id: 'vid-bhajan-chowki',
+    title: 'Devotional Bhajan & Chowki Concert',
+    url: '/videos/house_party_acoustic.mp4',
+    thumbnail: '/posters/bhajan_bhakti_original.webp',
+    orientation: 'portrait',
+  }
+];
+
 export default function HeroVideosSection() {
-  const [videos, setVideos] = useState(cachedHeroVideos || []);
-  const [loading, setLoading] = useState(!cachedHeroVideos);
+  const [videos, setVideos] = useState(cachedHeroVideos || FALLBACK_VIDEOS);
+  const [loading, setLoading] = useState(!cachedHeroVideos && videos.length === 0);
   const [error, setError] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const scrollRef = useRef(null);
@@ -23,8 +82,6 @@ export default function HeroVideosSection() {
       return;
     }
 
-    setLoading(true);
-    setError(false);
     try {
       const response = await fetch('/api/hero-videos');
       
@@ -33,12 +90,14 @@ export default function HeroVideosSection() {
       }
       
       const data = await response.json();
-      const sliced = Array.isArray(data) ? data.slice(0, 8) : [];
-      cachedHeroVideos = sliced;
-      setVideos(sliced);
+      const list = Array.isArray(data) && data.length > 0 ? data.slice(0, 8) : FALLBACK_VIDEOS;
+      cachedHeroVideos = list;
+      setVideos(list);
     } catch (err) {
-      console.error(err);
-      setError(true);
+      console.warn('Hero videos fetch error, using curated fallback videos:', err);
+      cachedHeroVideos = FALLBACK_VIDEOS;
+      setVideos(FALLBACK_VIDEOS);
+      setError(false);
     } finally {
       setLoading(false);
     }
