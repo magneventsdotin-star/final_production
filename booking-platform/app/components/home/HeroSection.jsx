@@ -318,6 +318,10 @@ export default function HeroSection() {
           {/* RIGHT: INTERACTIVE LIVE SOUNDCHECK PASS CARD (DESKTOP) */}
           <div className="hp-sw-artist-showcase-card">
             <div className="hp-sw-card-img-wrap" style={{ height: '470px' }}>
+              <div className="hp-diwali-card-ribbon">
+                <span className="hp-diwali-diya">🪔</span>
+                <span>Diwali Festive Season • Live Passes</span>
+              </div>
               {HERO_SPOTLIGHT_SLIDES.map((slideSrc, sIdx) => (
                 <div
                   key={typeof slideSrc === 'string' ? slideSrc : sIdx}
@@ -343,15 +347,15 @@ export default function HeroSection() {
             </div>
 
             {/* Achievement Footer Bar (Slim, Compact Live Status) */}
-            <div className="hp-sw-card-footer" style={{ background: '#1E1B23', padding: '9px 16px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div className="hp-sw-card-footer" style={{ background: '#1E1B23', padding: '10px 18px', borderTop: '1px solid rgba(232, 185, 67, 0.25)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '9px', width: '100%' }}>
-                <span style={{ display: 'inline-flex', width: '8px', height: '8px', borderRadius: '50%', background: '#10B981', boxShadow: '0 0 8px #10B981', flexShrink: 0 }} />
+                <span style={{ display: 'inline-flex', width: '8px', height: '8px', borderRadius: '50%', background: '#10B981', boxShadow: '0 0 10px #10B981', flexShrink: 0 }} />
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <span style={{ color: '#F5F0E9', fontSize: '12.5px', fontWeight: '800', letterSpacing: '0.02em' }}>
                     Artists Soundchecking Now
                   </span>
-                  <span style={{ color: '#D8C4B7', fontSize: '11px', fontWeight: '500', opacity: 0.85 }}>
-                    • Available for Tonight&apos;s House Parties &amp; Events
+                  <span style={{ color: '#E8B943', fontSize: '11px', fontWeight: '700' }}>
+                    • Available for Tonight&apos;s Festive Celebrations &amp; Events
                   </span>
                 </div>
               </div>

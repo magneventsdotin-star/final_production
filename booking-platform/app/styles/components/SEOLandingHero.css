@@ -1229,14 +1229,16 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  background: linear-gradient(180deg, #181419 0%, #0F0D11 100%) !important;
-  border: 1px solid rgba(232, 185, 67, 0.38) !important;
+  background: 
+    linear-gradient(180deg, #1C171E 0%, #100D12 100%) padding-box,
+    linear-gradient(135deg, #FFD700 0%, #FF8C00 25%, #E8B943 50%, #7E3044 75%, #FFD700 100%) border-box !important;
+  border: 2px solid transparent !important;
   border-radius: 24px;
   padding: 28px 24px 22px;
   box-shadow: 
     0 30px 80px rgba(0, 0, 0, 0.95),
-    0 0 50px rgba(232, 185, 67, 0.14),
-    inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+    0 0 50px rgba(232, 185, 67, 0.32),
+    inset 0 1px 1px rgba(255, 215, 0, 0.35) !important;
   color: var(--color-ivory, #F5F0E9);
   touch-action: auto;
   overflow: hidden;
@@ -3916,14 +3918,16 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  background: radial-gradient(circle at 50% 0%, rgba(126, 48, 68, 0.25) 0%, rgba(41, 39, 42, 0.98) 70%, #1c1a1d 100%);
-  border: 1.5px solid rgba(216, 196, 183, 0.22);
+  background: 
+    radial-gradient(circle at 50% 0%, rgba(126, 48, 68, 0.25) 0%, rgba(41, 39, 42, 0.98) 70%, #1c1a1d 100%) padding-box,
+    linear-gradient(135deg, #FFD700 0%, #FF8C00 25%, #E8B943 50%, #7E3044 75%, #FFD700 100%) border-box !important;
+  border: 2px solid transparent !important;
   border-radius: 24px;
   padding: 26px 22px 20px;
   box-shadow: 
     0 25px 60px rgba(0, 0, 0, 0.95),
-    0 0 40px rgba(126, 48, 68, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    0 0 45px rgba(232, 185, 67, 0.32),
+    inset 0 1px 0 rgba(255, 215, 0, 0.25);
   color: var(--color-ivory, #F5F0E9);
   touch-action: auto;
 }

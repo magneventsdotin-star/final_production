@@ -55,12 +55,12 @@
   flex: 0 0 85%;
   scroll-snap-align: center;
   background: var(--color-charcoal, #29272A);
-  border: 1px solid rgba(216, 196, 183, 0.18);
-  border-radius: 14px;
+  border: 1.5px solid rgba(232, 185, 67, 0.28);
+  border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 12px rgba(232, 185, 67, 0.08);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
   display: flex;
   flex-direction: column;
 }
@@ -72,9 +72,12 @@
 }
 
 .hero-video-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(232, 185, 67, 0.45);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 20px rgba(228, 95, 96, 0.15);
+  transform: translateY(-5px);
+  border-color: #FFD700;
+  box-shadow: 
+    0 16px 36px rgba(0, 0, 0, 0.65), 
+    0 0 28px rgba(232, 185, 67, 0.42),
+    inset 0 1px 1px rgba(255, 215, 0, 0.35);
 }
 
 .hero-video-wrapper {
@@ -118,8 +121,10 @@
 }
 
 .hero-video-card:hover .hero-video-overlay-play {
-  transform: translate(-50%, -50%) scale(1.1);
-  background: rgba(255, 255, 255, 0.25);
+  transform: translate(-50%, -50%) scale(1.12);
+  background: rgba(232, 185, 67, 0.32);
+  border-color: #FFD700;
+  box-shadow: 0 0 24px rgba(232, 185, 67, 0.65);
 }
 
 .hero-video-info {
