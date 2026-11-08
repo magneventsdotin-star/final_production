@@ -9,6 +9,9 @@
     "start": "next start -p 3001",
     "lint": "next lint"
   },
+  "engines": {
+    "node": ">=18.17.0 <=22.x"
+  },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1068.0",
     "@aws-sdk/s3-request-presigner": "^3.1068.0",
