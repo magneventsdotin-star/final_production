@@ -5,15 +5,10 @@ import { useArtistAuth } from '@/contexts/ArtistAuthContext';
 import { marketplaceStore } from '@database/marketplace-api';
 import { toast } from 'sonner';
 import {
-  Settings,
   Bell,
   Calendar,
-  Building,
   Save,
-  CheckCircle2,
-  Plus,
-  Trash2,
-  Sparkles
+  Plus
 } from 'lucide-react';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -87,94 +82,90 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
+    <div className="space-y-6 max-w-4xl mx-auto text-[#F5F0E9]">
       {/* Header */}
-      <div className="border-b border-white/10 pb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 text-gold text-xs font-semibold uppercase tracking-wider mb-2">
-          <Settings className="w-3.5 h-3.5" />
-          System Preferences
-        </div>
-        <h1 className="font-cinzel text-3xl font-bold text-white">
-          Settings & Gig Availability Calendar
+      <div className="border-b border-white/[0.08] pb-5">
+        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+          Settings & Availability
         </h1>
-        <p className="text-xs sm:text-sm text-[#F5F0E9]/70 mt-1">
-          Configure real-time demand alerts, WhatsApp push pings, and your weekly gig availability.
+        <p className="text-xs text-[#D8C4B7]/60 mt-1">
+          Configure notification dispatch channels and your weekly performance calendar
         </p>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-6">
+      <form onSubmit={handleSave} className="space-y-5">
         {/* Notification Preferences */}
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-4">
-          <h2 className="font-cinzel text-lg font-bold text-white border-b border-white/10 pb-3 flex items-center gap-2">
-            <Bell className="w-5 h-5 text-gold" />
-            1. Real-Time Opportunity Alerts
+        <div className="flat-card p-6 sm:p-7 space-y-4">
+          <h2 className="text-sm font-semibold text-white uppercase tracking-wider border-b border-white/[0.08] pb-2.5 flex items-center gap-2">
+            <Bell className="w-4 h-4 text-coral" />
+            <span>Opportunity & Notification Alerts</span>
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="p-3.5 rounded-xl bg-[#171518] border border-white/[0.06] flex items-center justify-between">
               <div>
-                <div className="text-xs font-bold text-white">WhatsApp Broadcast Alerts</div>
-                <div className="text-[11px] text-[#F5F0E9]/50">Receive instant gig alerts matching your category within 50km</div>
+                <div className="text-xs font-semibold text-white">WhatsApp Broadcast Alerts</div>
+                <div className="text-[11px] text-[#D8C4B7]/60">Instant gig alerts matching your category within 50km</div>
               </div>
               <input
                 type="checkbox"
                 checked={whatsappNotif}
                 onChange={(e) => setWhatsappNotif(e.target.checked)}
-                className="w-5 h-5 accent-[#E8B943]"
+                className="w-4 h-4 accent-[#E45F60]"
               />
             </div>
 
-            <div className="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-[#171518] border border-white/[0.06] flex items-center justify-between">
               <div>
-                <div className="text-xs font-bold text-white">Email Digest & Awards</div>
-                <div className="text-[11px] text-[#F5F0E9]/50">Winning bid confirmations and client contracts via official email</div>
+                <div className="text-xs font-semibold text-white">Email Digest & Contracts</div>
+                <div className="text-[11px] text-[#D8C4B7]/60">Winning proposals and client contracts via official email</div>
               </div>
               <input
                 type="checkbox"
                 checked={emailNotif}
                 onChange={(e) => setEmailNotif(e.target.checked)}
-                className="w-5 h-5 accent-[#E8B943]"
+                className="w-4 h-4 accent-[#E45F60]"
               />
             </div>
 
-            <div className="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-[#171518] border border-white/[0.06] flex items-center justify-between">
               <div>
-                <div className="text-xs font-bold text-white">SMS Critical Notifications</div>
-                <div className="text-[11px] text-[#F5F0E9]/50">Urgent schedule changes and settlement payout dispatches</div>
+                <div className="text-xs font-semibold text-white">SMS Urgent Alerts</div>
+                <div className="text-[11px] text-[#D8C4B7]/60">Time-critical schedule changes and settlement disbursements</div>
               </div>
               <input
                 type="checkbox"
                 checked={smsNotif}
                 onChange={(e) => setSmsNotif(e.target.checked)}
-                className="w-5 h-5 accent-[#E8B943]"
+                className="w-4 h-4 accent-[#E45F60]"
               />
             </div>
 
-            <div className="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-[#171518] border border-white/[0.06] flex items-center justify-between">
               <div>
-                <div className="text-xs font-bold text-white">Live Beacon Status Check</div>
-                <div className="text-[11px] text-[#F5F0E9]/50">Geofence arrival verification reminders on event day</div>
+                <div className="text-xs font-semibold text-white">Live GPS Reminders</div>
+                <div className="text-[11px] text-[#D8C4B7]/60">Venue arrival check-in reminders on event day</div>
               </div>
               <input
                 type="checkbox"
                 checked={pushNotif}
                 onChange={(e) => setPushNotif(e.target.checked)}
-                className="w-5 h-5 accent-[#E8B943]"
+                className="w-4 h-4 accent-[#E45F60]"
               />
             </div>
           </div>
         </div>
 
         {/* Availability Calendar */}
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
-          <h2 className="font-cinzel text-lg font-bold text-white border-b border-white/10 pb-3 flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-gold" />
-            2. Availability Calendar & Blackout Dates
+        <div className="flat-card p-6 sm:p-7 space-y-5">
+          <h2 className="text-sm font-semibold text-white uppercase tracking-wider border-b border-white/[0.08] pb-2.5 flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-coral" />
+            <span>Weekly Availability & Blackout Dates</span>
           </h2>
 
           <div>
-            <label className="block text-xs font-semibold text-gold/90 mb-2 uppercase">
-              Recurring Available Performance Days
+            <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-2">
+              Available Performance Days
             </label>
             <div className="flex flex-wrap gap-2">
               {DAYS.map(day => {
@@ -184,10 +175,10 @@ export default function SettingsPage() {
                     key={day}
                     type="button"
                     onClick={() => toggleDay(day)}
-                    className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                       active
-                        ? 'bg-gold text-black font-bold shadow-gold-sm'
-                        : 'bg-white/5 border border-white/10 text-white/60 hover:border-gold/30'
+                        ? 'bg-coral text-white shadow-xs'
+                        : 'bg-[#171518] border border-white/[0.08] text-[#D8C4B7]/70 hover:bg-[#252327] hover:text-white'
                     }`}
                   >
                     {active ? `✓ ${day}` : day}
@@ -198,22 +189,22 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gold/90 mb-2 uppercase">
+            <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-2">
               Blackout Dates (Unavailable For Bookings)
             </label>
-            <div className="flex gap-2 max-w-md mb-3">
+            <div className="flex gap-2 max-w-sm mb-3">
               <input
                 type="date"
                 value={newDate}
                 onChange={(e) => setNewDate(e.target.value)}
-                className="glass-input flex-1 px-3 py-2 rounded-xl text-xs"
+                className="flex-1 px-3 py-1.5 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral outline-none"
               />
               <button
                 type="button"
                 onClick={addBlackoutDate}
-                className="px-4 py-2 rounded-xl bg-gold/20 hover:bg-gold/30 border border-gold/40 text-gold text-xs font-bold flex items-center gap-1"
+                className="btn-neutral py-1.5 px-3 text-xs font-semibold flex items-center gap-1"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5" />
                 Add Date
               </button>
             </div>
@@ -222,13 +213,13 @@ export default function SettingsPage() {
               {blackoutDates.map(date => (
                 <span
                   key={date}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-mono text-rose-300"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#171518] border border-white/[0.08] text-xs font-mono text-[#F5F0E9]"
                 >
                   <span>{date}</span>
                   <button
                     type="button"
                     onClick={() => removeBlackoutDate(date)}
-                    className="text-rose-400 hover:text-white"
+                    className="text-[#D8C4B7]/50 hover:text-coral transition-colors"
                   >
                     ✕
                   </button>
@@ -239,18 +230,17 @@ export default function SettingsPage() {
         </div>
 
         {/* Save button */}
-        <div className="flex justify-end pt-4">
+        <div className="flex justify-end pt-2">
           <button
             type="submit"
             disabled={isSaving}
-            className="gold-btn px-8 py-3 rounded-xl text-xs font-bold flex items-center gap-2"
+            className="btn-coral py-2.5 px-6 text-xs font-semibold flex items-center gap-2"
           >
-            <Save className="w-4 h-4" />
-            {isSaving ? 'Saving...' : 'Save All Preferences'}
+            <Save className="w-3.5 h-3.5" />
+            <span>{isSaving ? 'Saving...' : 'Save All Preferences'}</span>
           </button>
         </div>
       </form>
     </div>
   );
 }
-

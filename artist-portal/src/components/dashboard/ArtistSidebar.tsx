@@ -13,149 +13,157 @@ import {
   UserCheck,
   Settings,
   LogOut,
+  Plus,
   ShieldCheck,
-  AlertTriangle,
-  Clock,
-  Sparkles,
   ExternalLink
 } from 'lucide-react';
 
-const NAV_ITEMS = [
-  { name: 'Dashboard Overview', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Client Opportunities', href: '/dashboard/opportunities', icon: Compass, badge: 'HOT' },
-  { name: 'My Bids', href: '/dashboard/bids', icon: Gavel },
-  { name: 'Live Event Tracker', href: '/dashboard/events', icon: Radio, pulse: true },
-  { name: 'Earnings & Payouts', href: '/dashboard/earnings', icon: Wallet },
-  { name: 'Artist Profile', href: '/dashboard/profile', icon: UserCheck },
-  { name: 'Settings & Calendar', href: '/dashboard/settings', icon: Settings },
+const NAV_SECTIONS = [
+  {
+    title: 'MARKETPLACE',
+    items: [
+      { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+      { name: 'Client Demands', href: '/dashboard/opportunities', icon: Compass, badge: 'HOT' },
+      { name: 'My Bids', href: '/dashboard/bids', icon: Gavel },
+    ]
+  },
+  {
+    title: 'OPERATIONS',
+    items: [
+      { name: 'Live Event Tracker', href: '/dashboard/events', icon: Radio, pulse: true },
+      { name: 'Earnings & Payouts', href: '/dashboard/earnings', icon: Wallet },
+      { name: 'Artist Profile', href: '/dashboard/profile', icon: UserCheck },
+      { name: 'Settings & Calendar', href: '/dashboard/settings', icon: Settings },
+    ]
+  }
 ];
 
 export function ArtistSidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
   const { artist, logout } = useArtistAuth();
 
-  const isVerified = artist?.verification_status === 'verified';
-  const isPending = artist?.verification_status === 'pending_verification';
-  const isChangesReq = artist?.verification_status === 'changes_requested';
+  const getInitials = (name?: string) => {
+    if (!name) return 'AP';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  };
+
+  const displayName = artist?.stage_name || artist?.full_name || 'Artist Account';
+  const displayEmail = artist?.email || 'artist@magnevents.com';
+  const initials = getInitials(displayName);
 
   return (
-    <aside className="w-64 h-full flex flex-col justify-between bg-[#0E0E12] border-r border-[#E8B943]/15 text-[#F5F0E9] select-none">
-      {/* Brand Header */}
-      <div>
-        <div className="p-6 border-b border-white/10">
-          <Link href="/dashboard" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold to-gold-700 flex items-center justify-center shadow-gold">
-              <span className="font-cinzel text-xl font-black text-black">M</span>
+    <aside className="w-64 h-full flex flex-col justify-between bg-[#1B191C] border-r border-white/[0.08] text-[#F5F0E9] select-none">
+      <div className="flex-1 overflow-y-auto">
+        {/* Brand Header */}
+        <div className="p-4 pb-3">
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-coral flex items-center justify-center text-white font-bold text-sm shadow-xs">
+              M
             </div>
-            <div>
-              <div className="font-cinzel font-bold text-base gold-gradient-text tracking-wide">
-                MAGNEVENTS
-              </div>
-              <div className="text-[10px] uppercase tracking-widest text-[#F5F0E9]/50 font-semibold">
-                Artist Portal v3.0
-              </div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm text-white tracking-tight">
+                Magnevents
+              </span>
+              <span className="text-[10px] font-semibold text-[#D8C4B7]/50 uppercase tracking-wider">
+                Artist
+              </span>
             </div>
           </Link>
 
-          {/* Artist mini badge card */}
-          <div className="mt-5 p-3 rounded-xl bg-black/40 border border-white/10 flex items-center gap-3">
-            <div className="relative w-10 h-10 rounded-full overflow-hidden border border-gold/40 shrink-0">
-              <img
-                src={artist?.portfolio_links?.media?.[0] || 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&q=80&w=400'}
-                alt={artist?.stage_name || 'Artist'}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="truncate flex-1">
-              <div className="text-xs font-bold text-white truncate">
-                {artist?.stage_name || artist?.full_name || 'Verified Artist'}
-              </div>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                {isVerified && (
-                  <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-bold">
-                    <ShieldCheck className="w-3 h-3" />
-                    Verified
-                  </span>
-                )}
-                {isPending && (
-                  <span className="inline-flex items-center gap-1 text-[10px] text-amber-400 font-bold">
-                    <Clock className="w-3 h-3" />
-                    In Review
-                  </span>
-                )}
-                {isChangesReq && (
-                  <span className="inline-flex items-center gap-1 text-[10px] text-rose-400 font-bold">
-                    <AlertTriangle className="w-3 h-3" />
-                    Action Req
-                  </span>
-                )}
-              </div>
-            </div>
+          {/* Primary CTA (Inspired by "+ New payment link" in reference) */}
+          <div className="mt-4">
+            <Link
+              href="/dashboard/opportunities"
+              onClick={onClose}
+              className="w-full py-2.5 px-3.5 rounded-lg bg-coral hover:bg-[#d64f50] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Explore Demands</span>
+            </Link>
           </div>
         </div>
 
-        {/* Navigation items */}
-        <nav className="p-4 space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
+        {/* Navigation Sections */}
+        <nav className="px-3 py-2 space-y-5">
+          {NAV_SECTIONS.map((section) => (
+            <div key={section.title}>
+              <div className="px-2.5 mb-1.5 text-[10px] font-semibold tracking-wider text-[#D8C4B7]/45 uppercase">
+                {section.title}
+              </div>
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onClose}
-                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-gold/20 to-gold/5 text-gold border border-gold/30 font-bold shadow-sm'
-                    : 'text-[#F5F0E9]/75 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-gold' : 'text-[#F5F0E9]/60'}`} />
-                  <span>{item.name}</span>
-                </div>
+              <div className="space-y-0.5">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href;
 
-                {item.badge && (
-                  <span className="px-1.5 py-0.5 text-[9px] font-black rounded-md bg-gold text-black uppercase tracking-wider">
-                    {item.badge}
-                  </span>
-                )}
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={onClose}
+                      className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#38262B] text-[#E45F60] border border-[#E45F60]/40 font-semibold shadow-xs'
+                          : 'text-[#D8C4B7]/75 hover:bg-white/[0.04] hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Icon className={`w-4 h-4 ${isActive ? 'text-[#E45F60]' : 'text-[#D8C4B7]/60'}`} />
+                        <span>{item.name}</span>
+                      </div>
 
-                {item.pulse && (
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+                      {item.badge && (
+                        <span className="px-1.5 py-0.2 text-[9px] font-bold rounded bg-coral/20 text-coral">
+                          {item.badge}
+                        </span>
+                      )}
+
+                      {item.pulse && (
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
       </div>
 
-      {/* Bottom Footer Actions */}
-      <div className="p-4 border-t border-white/10 space-y-2">
-        <a
-          href="http://localhost:3000"
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-[#F5F0E9]/60 hover:text-gold hover:bg-white/5 transition-all"
-        >
-          <span>View Public Platform</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </a>
+      {/* User Profile at Bottom (Matching UPI Gateway Reference footer) */}
+      <div className="p-3 border-t border-white/[0.08]">
+        <div className="flex items-center justify-between gap-2.5 p-1.5 rounded-lg hover:bg-white/[0.03] transition-colors">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#7E3044] text-[#F5F0E9] font-bold text-xs flex items-center justify-center shrink-0">
+              {initials}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-white truncate">
+                {displayName}
+              </div>
+              <div className="text-[11px] text-[#D8C4B7]/60 truncate">
+                {displayEmail}
+              </div>
+            </div>
+          </div>
 
-        <button
-          type="button"
-          onClick={() => logout()}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-400/80 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Sign Out</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => logout()}
+            title="Sign Out"
+            className="p-1.5 text-[#D8C4B7]/50 hover:text-coral transition-colors rounded-md hover:bg-white/[0.04] shrink-0"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </aside>
   );
 }
-

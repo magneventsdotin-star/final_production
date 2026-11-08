@@ -4,8 +4,8 @@ import { ArtistAuthProvider } from '@/contexts/ArtistAuthContext';
 import { Toaster } from 'sonner';
 
 export const metadata: Metadata = {
-  title: 'Magnevents Artist Portal | Official Artist & Performer Platform',
-  description: 'Verified artist dashboard, live event tracking, and client opportunity bidding system.',
+  title: 'Magnevents Artist Portal',
+  description: 'Artist dashboard, client bidding marketplace, and live event tracking.',
 };
 
 export default function RootLayout({
@@ -19,7 +19,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="min-h-screen bg-[#0A0A0A] text-[#F5F0E9] antialiased">
+      <body className="min-h-screen bg-[#1F1D20] text-[#F5F0E9] antialiased">
         <ArtistAuthProvider>
           {children}
           <Toaster
@@ -27,10 +27,9 @@ export default function RootLayout({
             theme="dark"
             toastOptions={{
               style: {
-                background: 'rgba(20, 20, 25, 0.95)',
-                border: '1px solid rgba(232, 185, 67, 0.25)',
+                background: '#252327',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
                 color: '#F5F0E9',
-                backdropFilter: 'blur(16px)',
               },
             }}
           />
@@ -39,4 +38,3 @@ export default function RootLayout({
     </html>
   );
 }
-

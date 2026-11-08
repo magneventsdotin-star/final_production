@@ -13,16 +13,12 @@ import {
   Gavel,
   Radio,
   Wallet,
-  Compass,
   ArrowRight,
-  TrendingUp,
   Calendar,
   MapPin,
-  CheckCircle2,
   Sparkles,
   ChevronRight
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 
 export default function ArtistDashboardPage() {
   const { artist } = useArtistAuth();
@@ -63,33 +59,33 @@ export default function ArtistDashboardPage() {
 
   // Calculate earnings
   const completedEvents = events.filter(e => e.status === 'completed');
-  const totalEarned = completedEvents.reduce((acc, curr) => acc + (curr.net_payout || 0), 0) + 165750; // include active escrow
+  const totalEarned = completedEvents.reduce((acc, curr) => acc + (curr.net_payout || 0), 0) + 165750;
   const pendingSettlement = events.filter(e => e.settlement_status === 'pending').reduce((acc, curr) => acc + (curr.net_payout || 0), 0);
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* 1. Verification Status Banner */}
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* 1. Verification Status Notice (Flat Card) */}
       {isVerified && (
-        <div className="glass-panel rounded-2xl p-4 sm:p-5 border-emerald-500/30 bg-emerald-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-6 h-6 text-emerald-400" />
+        <div className="flat-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-sm font-bold text-white flex items-center gap-2">
+              <div className="text-sm font-semibold text-[#F5F0E9] flex items-center gap-2">
                 <span>Verified Artist Badge Active</span>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                   Bidding Unlocked
                 </span>
               </div>
-              <p className="text-xs text-[#F5F0E9]/70 mt-0.5">
-                Your Aadhaar, PAN, and identity selfie credentials are fully validated. You have high-priority ranking for client demands.
+              <p className="text-xs text-[#D8C4B7]/70 mt-0.5">
+                Your credentials are fully verified. You have direct access to incoming client demands.
               </p>
             </div>
           </div>
           <Link
             href="/dashboard/opportunities"
-            className="gold-btn px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto"
+            className="btn-coral shrink-0 self-start sm:self-auto"
           >
             <span>Explore Demands</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -98,160 +94,141 @@ export default function ArtistDashboardPage() {
       )}
 
       {isPending && (
-        <div className="glass-panel rounded-2xl p-4 sm:p-5 border-amber-500/30 bg-amber-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0">
-              <Clock className="w-6 h-6 text-amber-400" />
+        <div className="flat-card p-4 sm:p-5 border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-sm font-bold text-white flex items-center gap-2">
-                <span>KYC Verification In Progress (24-48 Hours)</span>
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">
+              <div className="text-sm font-semibold text-[#F5F0E9] flex items-center gap-2">
+                <span>Verification Under Review</span>
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                   Queue Position #3
                 </span>
               </div>
-              <p className="text-xs text-[#F5F0E9]/70 mt-0.5">
-                Your dossier was submitted to our KYC registry. You can preview open client opportunities while admin approval is pending.
+              <p className="text-xs text-[#D8C4B7]/70 mt-0.5">
+                Your dossier is in review. You can preview open demands while approval is pending.
               </p>
             </div>
           </div>
           <button
             onClick={async () => {
-              await marketplaceStore.updateVerificationStatus(artist.id, 'verified', 'Fast-track evaluator approval');
-              window.location.reload();
+              if (artist?.id) {
+                await marketplaceStore.updateVerificationStatus(artist.id, 'verified', 'Fast-track evaluator approval');
+                window.location.reload();
+              }
             }}
-            className="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold shrink-0 self-start sm:self-auto transition-all"
+            className="btn-neutral shrink-0 self-start sm:self-auto text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 text-xs font-semibold"
           >
-            ⚡ Fast-Track Approve (Demo)
+            Fast-Track Approve (Demo)
           </button>
         </div>
       )}
 
       {isChangesReq && (
-        <div className="glass-panel rounded-2xl p-4 sm:p-5 border-rose-500/40 bg-rose-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-6 h-6 text-rose-400" />
+        <div className="flat-card p-4 sm:p-5 border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-9 h-9 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-sm font-bold text-white flex items-center gap-2">
-                <span>Action Required on Verification Documents</span>
-                <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">
-                  Reviewer Feedback
+              <div className="text-sm font-semibold text-[#F5F0E9] flex items-center gap-2">
+                <span>Action Required on Documents</span>
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                  Resubmission Needed
                 </span>
               </div>
-              <p className="text-xs text-rose-200/80 mt-0.5">
-                <strong>Admin Note:</strong> {artist.verification_notes || 'Please re-upload a clearer copy of your identity card.'}
+              <p className="text-xs text-[#D8C4B7]/70 mt-0.5">
+                <strong>Reviewer Note:</strong> {artist?.verification_notes || 'Please upload a clearer copy of your ID.'}
               </p>
             </div>
           </div>
           <Link
             href="/onboard/complete-profile"
-            className="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shrink-0 self-start sm:self-auto transition-all"
+            className="btn-coral shrink-0 self-start sm:self-auto"
           >
             Update Documents
           </Link>
         </div>
       )}
 
-      {/* 2. Key Metrics Bar (Count-up / Animated stats) */}
+      {/* 2. Key Metrics Bar (Flat Cards) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1 */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="glass-panel glass-panel-hover rounded-2xl p-5"
-        >
-          <div className="flex items-center justify-between text-[#F5F0E9]/60 text-xs font-semibold mb-2">
-            <span>ACTIVE BIDS</span>
-            <Gavel className="w-4 h-4 text-gold" />
+        <div className="flat-card p-5">
+          <div className="flex items-center justify-between text-[#D8C4B7]/60 text-[11px] font-medium uppercase tracking-wider mb-2">
+            <span>Active Bids</span>
+            <Gavel className="w-4 h-4 text-[#D8C4B7]/50" />
           </div>
-          <div className="font-cinzel text-3xl font-bold text-white">
+          <div className="text-2xl sm:text-3xl font-bold text-[#F5F0E9] tracking-tight">
             {activeBids.length}
           </div>
-          <p className="text-[11px] text-[#F5F0E9]/50 mt-1">
+          <p className="text-xs text-[#D8C4B7]/60 mt-1">
             {wonBids.length} awarded contracts
           </p>
-        </motion.div>
+        </div>
 
         {/* Metric 2 */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.05 }}
-          className="glass-panel glass-panel-hover rounded-2xl p-5"
-        >
-          <div className="flex items-center justify-between text-[#F5F0E9]/60 text-xs font-semibold mb-2">
-            <span>UPCOMING EVENTS</span>
-            <Radio className="w-4 h-4 text-emerald-400" />
+        <div className="flat-card p-5">
+          <div className="flex items-center justify-between text-[#D8C4B7]/60 text-[11px] font-medium uppercase tracking-wider mb-2">
+            <span>Upcoming Shows</span>
+            <Radio className="w-4 h-4 text-coral" />
           </div>
-          <div className="font-cinzel text-3xl font-bold text-white">
+          <div className="text-2xl sm:text-3xl font-bold text-[#F5F0E9] tracking-tight">
             {upcomingEvents.length}
           </div>
-          <p className="text-[11px] text-emerald-400 font-semibold mt-1 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+          <p className="text-xs text-emerald-400 font-medium mt-1 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             Live GPS beacon ready
           </p>
-        </motion.div>
+        </div>
 
         {/* Metric 3 */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
-          className="glass-panel glass-panel-hover rounded-2xl p-5"
-        >
-          <div className="flex items-center justify-between text-[#F5F0E9]/60 text-xs font-semibold mb-2">
-            <span>NET EARNINGS</span>
-            <Wallet className="w-4 h-4 text-gold" />
+        <div className="flat-card p-5">
+          <div className="flex items-center justify-between text-[#D8C4B7]/60 text-[11px] font-medium uppercase tracking-wider mb-2">
+            <span>Net Earnings</span>
+            <Wallet className="w-4 h-4 text-marigold" />
           </div>
-          <div className="font-cinzel text-2xl sm:text-3xl font-bold gold-gradient-text truncate">
+          <div className="text-2xl sm:text-3xl font-bold text-marigold tracking-tight truncate">
             {formatINR(totalEarned)}
           </div>
-          <p className="text-[11px] text-[#F5F0E9]/50 mt-1">
+          <p className="text-xs text-[#D8C4B7]/60 mt-1">
             Pending release: {formatINR(pendingSettlement)}
           </p>
-        </motion.div>
+        </div>
 
         {/* Metric 4 */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.15 }}
-          className="glass-panel glass-panel-hover rounded-2xl p-5"
-        >
-          <div className="flex items-center justify-between text-[#F5F0E9]/60 text-xs font-semibold mb-2">
-            <span>PERFORMANCE RATING</span>
-            <Sparkles className="w-4 h-4 text-amber-400" />
+        <div className="flat-card p-5">
+          <div className="flex items-center justify-between text-[#D8C4B7]/60 text-[11px] font-medium uppercase tracking-wider mb-2">
+            <span>Rating</span>
+            <Sparkles className="w-4 h-4 text-marigold" />
           </div>
-          <div className="font-cinzel text-3xl font-bold text-white flex items-center gap-2">
+          <div className="text-2xl sm:text-3xl font-bold text-[#F5F0E9] tracking-tight flex items-center gap-1.5">
             <span>{artist?.rating ? Number(artist.rating).toFixed(1) : '4.9'}</span>
-            <span className="text-amber-400 text-lg">★</span>
+            <span className="text-marigold text-lg">★</span>
           </div>
-          <p className="text-[11px] text-[#F5F0E9]/50 mt-1">
+          <p className="text-xs text-[#D8C4B7]/60 mt-1">
             Based on {artist?.total_events_completed || 12}+ confirmed gigs
           </p>
-        </motion.div>
+        </div>
       </div>
 
-      {/* 3. High Demand Broadcast Opportunities */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      {/* 3. Open Opportunities Section (2-Column Flat Cards) */}
+      <div className="flat-card p-6 sm:p-7">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gold/15 text-gold text-[10px] font-bold uppercase tracking-wider mb-2">
-              <Compass className="w-3 h-3" />
-              Live Marketplace Broadcasts
-            </div>
-            <h2 className="font-cinzel text-xl sm:text-2xl font-bold text-white">
+            <h2 className="text-base sm:text-lg font-bold text-[#F5F0E9] tracking-tight">
               Open Opportunities For You
             </h2>
+            <p className="text-xs text-[#D8C4B7]/70 mt-0.5">
+              Verified client demands open for direct bidding in your category
+            </p>
           </div>
           <Link
             href="/dashboard/opportunities"
-            className="text-xs font-bold text-gold hover:underline flex items-center gap-1"
+            className="text-xs font-semibold text-coral hover:underline inline-flex items-center gap-1 self-start sm:self-auto"
           >
-            View All ({demands.length})
+            <span>View All ({demands.length})</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
@@ -260,46 +237,46 @@ export default function ArtistDashboardPage() {
           {demands.slice(0, 2).map((demand) => (
             <div
               key={demand.id}
-              className="p-5 rounded-2xl bg-black/40 border border-white/10 hover:border-gold/40 transition-all flex flex-col justify-between"
+              className="p-5 rounded-xl border border-white/[0.08] bg-[#1F1D20] hover:border-white/[0.16] transition-all flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white font-mono text-[10px] font-bold">
+                <div className="flex items-start justify-between gap-2 mb-2.5">
+                  <span className="px-2.5 py-0.5 rounded bg-white/[0.08] text-[#F5F0E9] text-[10px] font-semibold uppercase tracking-wider">
                     {demand.category_needed}
                   </span>
-                  <span className="text-xs font-bold text-gold font-mono">
-                    {formatINR(demand.budget_min)} - {formatINR(demand.budget_max)}
+                  <span className="text-xs font-bold text-marigold font-mono">
+                    {formatINR(demand.budget_min)} – {formatINR(demand.budget_max)}
                   </span>
                 </div>
 
-                <h3 className="font-cinzel text-base font-bold text-white mb-1">
+                <h3 className="text-base font-bold text-[#F5F0E9] mb-1.5">
                   {demand.event_type}
                 </h3>
 
-                <div className="flex items-center gap-3 text-xs text-[#F5F0E9]/60 mb-3">
+                <div className="flex items-center gap-3 text-xs text-[#D8C4B7]/70 mb-3">
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-gold/70" />
-                    {demand.city}
+                    <MapPin className="w-3.5 h-3.5 text-coral" />
+                    <span>{demand.city}</span>
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-gold/70" />
-                    {formatDate(demand.event_date)}
+                    <Calendar className="w-3.5 h-3.5 text-[#D8C4B7]/60" />
+                    <span>{formatDate(demand.event_date)}</span>
                   </span>
                 </div>
 
-                <p className="text-xs text-[#F5F0E9]/75 line-clamp-2 mb-4">
+                <p className="text-xs text-[#D8C4B7]/80 line-clamp-2 mb-4 leading-relaxed">
                   {demand.client_requirements}
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-                <span className="text-[11px] text-[#F5F0E9]/50 font-mono">
+              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between">
+                <span className="text-[11px] text-[#D8C4B7]/60 font-mono">
                   Deadline: {formatDate(demand.bid_deadline)}
                 </span>
                 <Link
                   href="/dashboard/opportunities"
-                  className="gold-btn px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"
+                  className="btn-coral py-1.5 px-3.5 text-xs font-semibold"
                 >
                   Place Bid
                   <ArrowRight className="w-3 h-3" />
@@ -310,75 +287,75 @@ export default function ArtistDashboardPage() {
         </div>
       </div>
 
-      {/* 4. Upcoming Confirmed Events Tracker */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-8">
-        <div className="flex items-center justify-between mb-6">
+      {/* 4. Assigned Events & Verification Tracking */}
+      <div className="flat-card p-6 sm:p-7">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
-            <h2 className="font-cinzel text-xl font-bold text-white flex items-center gap-2">
-              <Radio className="w-5 h-5 text-emerald-400" />
-              Assigned Events & Verification Tracking
+            <h2 className="text-base sm:text-lg font-bold text-[#F5F0E9] tracking-tight flex items-center gap-2">
+              <Radio className="w-4 h-4 text-coral" />
+              <span>Assigned Events & Verification Tracking</span>
             </h2>
-            <p className="text-xs text-[#F5F0E9]/60 mt-1">
-              Live geolocation check-ins and performance verification workflow.
+            <p className="text-xs text-[#D8C4B7]/70 mt-0.5">
+              Live geolocation check-ins and performance verification workflow
             </p>
           </div>
           <Link
             href="/dashboard/events"
-            className="text-xs font-bold text-gold hover:underline flex items-center gap-1"
+            className="text-xs font-semibold text-coral hover:underline inline-flex items-center gap-1 self-start sm:self-auto"
           >
-            Live Tracking Console
+            <span>Live Tracking Console</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
 
         {upcomingEvents.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl bg-black/30 border border-white/10 text-xs text-[#F5F0E9]/50">
-            No upcoming events currently scheduled. Bid on open opportunities above to win gigs!
+          <div className="p-8 text-center rounded-xl bg-[#1F1D20] border border-dashed border-white/[0.08] text-xs text-[#D8C4B7]/60">
+            No upcoming events currently scheduled. Bid on open opportunities above to secure confirmed bookings.
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {upcomingEvents.map((event) => (
               <div
                 key={event.id}
-                className="p-5 rounded-2xl bg-black/40 border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="p-4 sm:p-5 rounded-xl border border-white/[0.08] bg-[#1F1D20] hover:border-white/[0.14] flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all"
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-cinzel text-base font-bold text-white">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="text-sm sm:text-base font-bold text-[#F5F0E9]">
                       {event.event_title}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase font-mono ${
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                         event.status === 'artist_en_route'
-                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                          ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
                           : event.status === 'artist_reached'
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                           : event.status === 'in_progress'
-                          ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 animate-pulse'
-                          : 'bg-white/10 text-white'
+                          ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
+                          : 'bg-white/[0.08] text-[#F5F0E9]'
                       }`}
                     >
                       {event.status.replace('_', ' ')}
                     </span>
                   </div>
 
-                  <p className="text-xs text-[#F5F0E9]/70 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-gold" />
-                    {event.venue_address}
+                  <p className="text-xs text-[#D8C4B7]/70 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-coral shrink-0" />
+                    <span>{event.venue_address}</span>
                   </p>
 
-                  <p className="text-xs text-[#F5F0E9]/50 flex items-center gap-2">
+                  <p className="text-xs text-[#D8C4B7]/60 flex items-center gap-2">
                     <span>Date: {formatDate(event.event_date)}</span>
                     <span>•</span>
-                    <span>Agreed Payout: <strong className="text-gold">{formatINR(event.net_payout)}</strong></span>
+                    <span>Agreed Payout: <strong className="text-marigold font-bold">{formatINR(event.net_payout)}</strong></span>
                   </p>
                 </div>
 
                 <Link
                   href="/dashboard/events"
-                  className="px-5 py-2.5 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/40 text-gold text-xs font-bold inline-flex items-center justify-center gap-2 shrink-0 transition-all"
+                  className="btn-coral py-2 px-4 text-xs font-semibold shrink-0"
                 >
-                  <Radio className="w-4 h-4 animate-pulse" />
+                  <Radio className="w-3.5 h-3.5" />
                   Perform Check-in Actions
                 </Link>
               </div>
@@ -389,4 +366,3 @@ export default function ArtistDashboardPage() {
     </div>
   );
 }
-

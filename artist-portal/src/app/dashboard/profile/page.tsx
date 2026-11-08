@@ -5,15 +5,9 @@ import { useArtistAuth } from '@/contexts/ArtistAuthContext';
 import { marketplaceStore } from '@database/marketplace-api';
 import { toast } from 'sonner';
 import {
-  UserCheck,
   Lock,
   ShieldCheck,
-  Sparkles,
-  Save,
-  Upload,
-  ExternalLink,
-  MapPin,
-  DollarSign
+  Save
 } from 'lucide-react';
 
 export default function ArtistProfilePage() {
@@ -72,47 +66,43 @@ export default function ArtistProfilePage() {
   };
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
+    <div className="space-y-6 max-w-4xl mx-auto text-[#F5F0E9]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 text-gold text-xs font-semibold uppercase tracking-wider mb-2">
-            <UserCheck className="w-3.5 h-3.5" />
-            Profile Management
-          </div>
-          <h1 className="font-cinzel text-3xl font-bold text-white">
-            Artist Brand & Performance Profile
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            Artist Profile
           </h1>
-          <p className="text-xs sm:text-sm text-[#F5F0E9]/70 mt-1">
-            Keep your bio, commercial rates, and audio/video portfolio updated for prospective clients.
+          <p className="text-xs text-[#D8C4B7]/60 mt-1">
+            Manage your stage identity, commercial pricing, and portfolio links
           </p>
         </div>
 
         {isVerified && (
-          <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-center gap-2 shrink-0 self-start sm:self-auto font-bold">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Identity Verified Profile</span>
+          <div className="p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-1.5 shrink-0 self-start sm:self-auto font-medium">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span>Identity Verified</span>
           </div>
         )}
       </div>
 
-      <form onSubmit={handleSave} className="space-y-6">
+      <form onSubmit={handleSave} className="space-y-5">
         {/* Core Identity Panel */}
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
-          <h2 className="font-cinzel text-lg font-bold text-white border-b border-white/10 pb-3">
-            1. Verified Credentials & Identity
+        <div className="flat-card p-6 sm:p-7 space-y-4">
+          <h2 className="text-sm font-semibold text-white uppercase tracking-wider border-b border-white/[0.08] pb-2.5">
+            Identity & Credentials
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Locked Legal Name if Verified */}
+            {/* Legal Name */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-gold/90 uppercase">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider">
                   Full Legal Name
                 </label>
                 {isVerified && (
-                  <span className="text-[10px] text-amber-300 flex items-center gap-1 font-semibold">
-                    <Lock className="w-3 h-3" /> Locked (Verified)
+                  <span className="text-[10px] text-amber-400 flex items-center gap-1 font-medium">
+                    <Lock className="w-3 h-3" /> Locked (KYC)
                   </span>
                 )}
               </div>
@@ -120,28 +110,23 @@ export default function ArtistProfilePage() {
                 type="text"
                 disabled={isVerified}
                 value={fullName}
-                className={`w-full px-4 py-3 rounded-xl text-xs font-medium ${
+                className={`w-full px-3 py-2 rounded-lg text-xs font-medium border border-white/[0.08] ${
                   isVerified
-                    ? 'bg-black/50 border border-white/10 text-white/50 cursor-not-allowed'
-                    : 'glass-input'
+                    ? 'bg-[#171518] text-[#D8C4B7]/50 cursor-not-allowed'
+                    : 'bg-[#171518] text-white'
                 }`}
               />
-              {isVerified && (
-                <p className="text-[10px] text-[#F5F0E9]/40 mt-1">
-                  Legal name is tied to your Aadhaar/PAN KYC. Contact operations to update.
-                </p>
-              )}
             </div>
 
-            {/* Locked Category if Verified */}
+            {/* Category */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-gold/90 uppercase">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider">
                   Primary Category
                 </label>
                 {isVerified && (
-                  <span className="text-[10px] text-amber-300 flex items-center gap-1 font-semibold">
-                    <Lock className="w-3 h-3" /> Locked (Verified)
+                  <span className="text-[10px] text-amber-400 flex items-center gap-1 font-medium">
+                    <Lock className="w-3 h-3" /> Locked (KYC)
                   </span>
                 )}
               </div>
@@ -149,17 +134,17 @@ export default function ArtistProfilePage() {
                 type="text"
                 disabled={isVerified}
                 value={category}
-                className={`w-full px-4 py-3 rounded-xl text-xs font-medium ${
+                className={`w-full px-3 py-2 rounded-lg text-xs font-medium border border-white/[0.08] ${
                   isVerified
-                    ? 'bg-black/50 border border-white/10 text-white/50 cursor-not-allowed'
-                    : 'glass-input'
+                    ? 'bg-[#171518] text-[#D8C4B7]/50 cursor-not-allowed'
+                    : 'bg-[#171518] text-white'
                 }`}
               />
             </div>
 
-            {/* Editable Stage Name */}
+            {/* Stage Name */}
             <div>
-              <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
+              <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
                 Stage Name / Artist Alias *
               </label>
               <input
@@ -167,75 +152,75 @@ export default function ArtistProfilePage() {
                 required
                 value={stageName}
                 onChange={(e) => setStageName(e.target.value)}
-                className="glass-input w-full px-4 py-3 rounded-xl text-xs"
+                className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral outline-none"
               />
             </div>
 
             {/* Experience */}
             <div>
-              <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
-                Years of Professional Experience
+              <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
+                Years of Experience
               </label>
               <input
                 type="number"
                 value={experienceYears}
                 onChange={(e) => setExperienceYears(Number(e.target.value))}
-                className="glass-input w-full px-4 py-3 rounded-xl text-xs"
+                className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral outline-none"
               />
             </div>
 
             {/* Bio */}
             <div className="sm:col-span-2">
-              <div className="flex justify-between items-center mb-1.5">
-                <label className="text-xs font-semibold text-gold/90 uppercase">
-                  Bio (500 chars limit)
+              <div className="flex justify-between items-center mb-1">
+                <label className="text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider">
+                  Short Bio
                 </label>
-                <span className="text-[11px] text-white/50">{bio.length}/500</span>
+                <span className="text-[10px] text-[#D8C4B7]/50">{bio.length}/500</span>
               </div>
               <textarea
-                rows={4}
+                rows={3}
                 maxLength={500}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                className="glass-input w-full p-4 rounded-xl text-xs"
+                className="w-full p-2.5 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral outline-none"
               />
             </div>
           </div>
         </div>
 
         {/* Location & Commercial Rates */}
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
-          <h2 className="font-cinzel text-lg font-bold text-white border-b border-white/10 pb-3">
-            2. Location & Commercial Pricing
+        <div className="flat-card p-6 sm:p-7 space-y-4">
+          <h2 className="text-sm font-semibold text-white uppercase tracking-wider border-b border-white/[0.08] pb-2.5">
+            Location & Standard Pricing
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
+              <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
                 Base City
               </label>
               <input
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="glass-input w-full px-4 py-3 rounded-xl text-xs"
+                className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
+              <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
                 State
               </label>
               <input
                 type="text"
                 value={state}
                 onChange={(e) => setState(e.target.value)}
-                className="glass-input w-full px-4 py-3 rounded-xl text-xs"
+                className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
+              <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
                 Min Performance Rate (INR)
               </label>
               <input
@@ -243,12 +228,12 @@ export default function ArtistProfilePage() {
                 step="5000"
                 value={baseMin}
                 onChange={(e) => setBaseMin(Number(e.target.value))}
-                className="glass-input w-full px-4 py-3 rounded-xl text-xs"
+                className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs font-mono text-marigold focus:border-coral outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
+              <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
                 Max Performance Rate (INR)
               </label>
               <input
@@ -256,70 +241,72 @@ export default function ArtistProfilePage() {
                 step="5000"
                 value={baseMax}
                 onChange={(e) => setBaseMax(Number(e.target.value))}
-                className="glass-input w-full px-4 py-3 rounded-xl text-xs"
+                className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs font-mono text-marigold focus:border-coral outline-none"
               />
             </div>
           </div>
         </div>
 
         {/* Social Showcase */}
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
-          <h2 className="font-cinzel text-lg font-bold text-white border-b border-white/10 pb-3">
-            3. Portfolio & Social Links
+        <div className="flat-card p-6 sm:p-7 space-y-4">
+          <h2 className="text-sm font-semibold text-white uppercase tracking-wider border-b border-white/[0.08] pb-2.5">
+            Portfolio & Social Links
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
+              <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
                 YouTube URL
               </label>
               <input
                 type="url"
                 value={youtube}
                 onChange={(e) => setYoutube(e.target.value)}
-                className="glass-input w-full px-4 py-3 rounded-xl text-xs"
+                placeholder="https://youtube.com/..."
+                className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
+              <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
                 Instagram URL
               </label>
               <input
                 type="url"
                 value={instagram}
                 onChange={(e) => setInstagram(e.target.value)}
-                className="glass-input w-full px-4 py-3 rounded-xl text-xs"
+                placeholder="https://instagram.com/..."
+                className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
+              <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
                 Spotify URL
               </label>
               <input
                 type="url"
                 value={spotify}
                 onChange={(e) => setSpotify(e.target.value)}
-                className="glass-input w-full px-4 py-3 rounded-xl text-xs"
+                placeholder="https://spotify.com/..."
+                className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral outline-none"
               />
             </div>
           </div>
         </div>
 
         {/* Save CTA */}
-        <div className="flex justify-end pt-4">
+        <div className="flex justify-end pt-2">
           <button
             type="submit"
             disabled={isSaving}
-            className="gold-btn px-8 py-3 rounded-xl text-xs font-bold flex items-center gap-2"
+            className="btn-coral py-2.5 px-6 text-xs font-semibold"
           >
-            <Save className="w-4 h-4" />
-            {isSaving ? 'Saving Changes...' : 'Save Profile Changes'}
+            <Save className="w-3.5 h-3.5" />
+            <span>{isSaving ? 'Saving...' : 'Save Profile Changes'}</span>
           </button>
         </div>
       </form>
     </div>
   );
 }
-

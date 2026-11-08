@@ -7,20 +7,15 @@ import { ClientDemand, ArtistBid } from '@database/marketplace-store';
 import { formatINR, formatDate } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
-  Compass,
   MapPin,
   Calendar,
   Clock,
-  DollarSign,
   Gavel,
   CheckCircle2,
-  AlertCircle,
-  Filter,
   Search,
-  Sparkles,
   Lock,
-  ChevronRight,
-  Send
+  Send,
+  X
 } from 'lucide-react';
 
 export default function OpportunitiesPage() {
@@ -83,7 +78,7 @@ export default function OpportunitiesPage() {
 
     setIsSubmittingBid(true);
     try {
-      const bid = await marketplaceStore.placeBid({
+      await marketplaceStore.placeBid({
         demand_id: activeDemand.id,
         artist_id: artist.id,
         bid_amount: Number(bidAmount),
@@ -95,7 +90,6 @@ export default function OpportunitiesPage() {
       toast.success(`Bid of ${formatINR(bidAmount)} submitted successfully!`);
       setActiveDemand(null);
 
-      // Refresh bids
       const refreshedBids = await marketplaceStore.getBidsForArtist(artist.id);
       setMyBids(refreshedBids);
     } catch (err: any) {
@@ -124,42 +118,36 @@ export default function OpportunitiesPage() {
   });
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto text-[#F5F0E9]">
       {/* Top Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 text-gold text-xs font-semibold uppercase tracking-wider mb-2">
-            <Compass className="w-3.5 h-3.5" />
-            Client Demand Broadcast Feed
-          </div>
-          <h1 className="font-cinzel text-3xl font-bold text-white">
-            Live Performance Opportunities
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            Client Opportunities
           </h1>
-          <p className="text-xs sm:text-sm text-[#F5F0E9]/70 mt-1">
-            Real client bookings broadcasted by Magnevents booking concierge. Verified artists bid directly.
+          <p className="text-xs text-[#D8C4B7]/60 mt-1">
+            Browse verified client performance requirements and place competitive bids directly
           </p>
         </div>
 
         {!isVerified && (
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2.5 max-w-md">
-            <Lock className="w-5 h-5 shrink-0" />
-            <span>
-              Your profile is currently awaiting verification. Demands are visible in preview mode.
-            </span>
+          <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2 max-w-md">
+            <Lock className="w-4 h-4 shrink-0 text-amber-400" />
+            <span>Profile is in preview mode. Fast-track verification to unlock bidding.</span>
           </div>
         )}
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="glass-panel rounded-2xl p-4 flex flex-col md:flex-row items-center gap-3">
+      {/* Filter & Search Bar (Flat Card) */}
+      <div className="flat-card p-3 sm:p-4 flex flex-col md:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 text-gold/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#D8C4B7]/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by event type, city or requirements..."
-            className="glass-input w-full pl-10 pr-4 py-2.5 rounded-xl text-xs sm:text-sm"
+            placeholder="Search opportunities by title, city, or requirements..."
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-[#F5F0E9] focus:border-coral focus:ring-1 focus:ring-coral outline-none"
           />
         </div>
 
@@ -167,7 +155,7 @@ export default function OpportunitiesPage() {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="glass-input py-2.5 px-3 rounded-xl text-xs flex-1 md:flex-none"
+            className="py-2 px-3 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-[#F5F0E9] flex-1 md:flex-none outline-none focus:border-coral"
           >
             <option value="all">All Categories</option>
             <option value="Singer">Singer</option>
@@ -180,7 +168,7 @@ export default function OpportunitiesPage() {
           <select
             value={selectedCity}
             onChange={(e) => setSelectedCity(e.target.value)}
-            className="glass-input py-2.5 px-3 rounded-xl text-xs flex-1 md:flex-none"
+            className="py-2 px-3 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-[#F5F0E9] flex-1 md:flex-none outline-none focus:border-coral"
           >
             <option value="all">All Cities</option>
             <option value="Delhi">Delhi</option>
@@ -193,7 +181,7 @@ export default function OpportunitiesPage() {
       </div>
 
       {/* Demand Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredDemands.map((demand) => {
           const existingBid = myBids.find(b => b.demand_id === demand.id);
           const hasBid = Boolean(existingBid);
@@ -201,55 +189,54 @@ export default function OpportunitiesPage() {
           return (
             <div
               key={demand.id}
-              className="glass-panel glass-panel-hover rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden"
+              className="flat-card p-5 sm:p-6 flex flex-col justify-between"
             >
-              {/* Top Category and Budget */}
               <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="px-3 py-1 rounded-full bg-gold/15 text-gold text-xs font-bold font-mono">
+                <div className="flex items-start justify-between gap-2 mb-2.5">
+                  <span className="px-2.5 py-0.5 rounded bg-white/[0.08] text-[#F5F0E9] text-[10px] font-semibold uppercase tracking-wider">
                     {demand.category_needed}
                   </span>
                   <div className="text-right">
-                    <span className="text-xs text-[#F5F0E9]/50 block text-[10px] uppercase">Budget</span>
-                    <span className="font-cinzel text-sm font-bold text-white">
-                      {formatINR(demand.budget_min)} - {formatINR(demand.budget_max)}
+                    <span className="text-[10px] text-[#D8C4B7]/50 uppercase block">Budget</span>
+                    <span className="text-xs font-bold text-marigold font-mono">
+                      {formatINR(demand.budget_min)} – {formatINR(demand.budget_max)}
                     </span>
                   </div>
                 </div>
 
-                <h3 className="font-cinzel text-lg font-bold text-white mb-2 line-clamp-1">
+                <h3 className="text-base font-bold text-white mb-2 line-clamp-1">
                   {demand.event_type}
                 </h3>
 
-                <div className="space-y-1.5 text-xs text-[#F5F0E9]/75 mb-4">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-gold" />
+                <div className="space-y-1.5 text-xs text-[#D8C4B7]/70 mb-3">
+                  <div className="flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-coral shrink-0" />
                     <span>{demand.venue || demand.city}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-gold" />
-                    <span>Event Date: <strong>{formatDate(demand.event_date)}</strong></span>
+                  <div className="flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#D8C4B7]/60 shrink-0" />
+                    <span>Event Date: <strong className="text-white">{formatDate(demand.event_date)}</strong></span>
                   </div>
-                  <div className="flex items-center gap-2 text-amber-300">
-                    <Clock className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-1.5 text-amber-300">
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
                     <span>Bid Deadline: {formatDate(demand.bid_deadline)}</span>
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 text-xs text-[#F5F0E9]/80 leading-relaxed mb-6">
+                <div className="p-3 rounded-lg bg-[#171518] border border-white/[0.06] text-xs text-[#D8C4B7]/80 leading-relaxed mb-4 line-clamp-3">
                   {demand.client_requirements}
                 </div>
               </div>
 
               {/* Bottom Action Footer */}
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+              <div className="pt-3 border-t border-white/[0.08]">
                 {hasBid ? (
-                  <div className="w-full p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center justify-between">
+                  <div className="w-full p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4" />
-                      Bid Placed: {formatINR(existingBid?.bid_amount)}
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      Bid: {formatINR(existingBid?.bid_amount)}
                     </span>
-                    <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/20">
+                    <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
                       {existingBid?.status}
                     </span>
                   </div>
@@ -257,10 +244,10 @@ export default function OpportunitiesPage() {
                   <button
                     type="button"
                     onClick={() => openBidModal(demand)}
-                    className="gold-btn w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2"
+                    className="btn-coral w-full py-2 text-xs font-semibold"
                   >
-                    <Gavel className="w-4 h-4" />
-                    <span>Submit Competitive Bid</span>
+                    <Gavel className="w-3.5 h-3.5" />
+                    <span>Submit Proposal</span>
                   </button>
                 )}
               </div>
@@ -271,106 +258,106 @@ export default function OpportunitiesPage() {
 
       {/* Interactive Place Bid Modal */}
       {activeDemand && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-xl glass-panel rounded-3xl p-6 sm:p-8 relative border-gold/40 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+          <div className="w-full max-w-lg bg-[#252327] rounded-xl p-6 sm:p-7 relative border border-white/[0.12] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3 mb-4">
               <div>
-                <span className="text-[10px] uppercase font-bold text-gold tracking-wider">
-                  Place Artist Proposal
+                <span className="text-[10px] uppercase font-bold text-coral tracking-wider">
+                  Place Proposal
                 </span>
-                <h3 className="font-cinzel text-xl font-bold text-white">
+                <h3 className="text-base font-bold text-white">
                   {activeDemand.event_type}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveDemand(null)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"
+                className="w-7 h-7 rounded-full hover:bg-white/[0.06] text-[#D8C4B7]/70 hover:text-white flex items-center justify-center transition-colors"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleBidSubmit} className="space-y-4">
-              <div className="p-3 rounded-xl bg-gold/10 border border-gold/25 text-xs text-gold flex items-center justify-between">
-                <span>Client Budget: {formatINR(activeDemand.budget_min)} – {formatINR(activeDemand.budget_max)}</span>
-                <span className="font-mono text-[11px] font-bold">{activeDemand.city}</span>
+            <form onSubmit={handleBidSubmit} className="space-y-3.5">
+              <div className="p-3 rounded-lg bg-[#171518] border border-white/[0.08] text-xs text-[#D8C4B7]/80 flex items-center justify-between">
+                <span>Client Budget: <strong className="text-marigold">{formatINR(activeDemand.budget_min)} – {formatINR(activeDemand.budget_max)}</strong></span>
+                <span className="font-semibold text-white">{activeDemand.city}</span>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
+                <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
                   Your Bid Amount (INR) *
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gold font-bold">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#D8C4B7]/60 font-bold">₹</span>
                   <input
                     type="number"
                     required
                     step="1000"
                     value={bidAmount}
                     onChange={(e) => setBidAmount(Number(e.target.value))}
-                    className="glass-input w-full pl-9 pr-4 py-3 rounded-xl text-sm font-mono font-bold text-white"
+                    className="w-full pl-8 pr-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs font-mono font-bold text-white focus:border-coral focus:ring-1 focus:ring-coral outline-none"
                   />
                 </div>
-                <p className="text-[11px] text-[#F5F0E9]/50 mt-1">
-                  Net estimated artist payout (after 15% platform fee): <strong className="text-gold">{formatINR(Math.round(bidAmount * 0.85))}</strong>
+                <p className="text-[11px] text-[#D8C4B7]/60 mt-1">
+                  Estimated net payout (after 15% platform fee): <strong className="text-marigold">{formatINR(Math.round(bidAmount * 0.85))}</strong>
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
-                  Proposed Performance Duration (Minutes)
+                <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
+                  Performance Duration (Minutes)
                 </label>
                 <input
                   type="number"
                   step="30"
                   value={proposedDuration}
                   onChange={(e) => setProposedDuration(Number(e.target.value))}
-                  className="glass-input w-full px-4 py-3 rounded-xl text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral focus:ring-1 focus:ring-coral outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
-                  Proposed Package & Inclusions
+                <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
+                  Proposed Inclusions & Equipment
                 </label>
                 <input
                   type="text"
                   required
                   value={proposedPackage}
                   onChange={(e) => setProposedPackage(e.target.value)}
-                  placeholder="e.g. 4-hour performance + sound equipment + DJ console"
-                  className="glass-input w-full px-4 py-3 rounded-xl text-sm"
+                  placeholder="e.g. 3-hour set with live acoustic backing and wireless microphones"
+                  className="w-full px-3 py-2 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral focus:ring-1 focus:ring-coral outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gold/90 mb-1.5 uppercase">
-                  Pitch to Client / Personal Note
+                <label className="block text-[11px] font-medium text-[#D8C4B7]/70 uppercase tracking-wider mb-1">
+                  Client Note / Pitch
                 </label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={messageToClient}
                   onChange={(e) => setMessageToClient(e.target.value)}
-                  className="glass-input w-full p-3 rounded-xl text-xs"
+                  className="w-full p-2.5 rounded-lg border border-white/[0.12] bg-[#171518] text-xs text-white focus:border-coral focus:ring-1 focus:ring-coral outline-none"
                 />
               </div>
 
-              <div className="flex gap-3 pt-3">
+              <div className="flex gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setActiveDemand(null)}
-                  className="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-bold"
+                  className="btn-neutral flex-1 py-2 text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingBid}
-                  className="gold-btn flex-1 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2"
+                  className="btn-coral flex-1 py-2 text-xs font-semibold flex items-center justify-center gap-1.5"
                 >
-                  <Send className="w-4 h-4" />
-                  {isSubmittingBid ? 'Submitting Bid...' : 'Confirm & Submit Bid'}
+                  <Send className="w-3.5 h-3.5" />
+                  {isSubmittingBid ? 'Submitting...' : 'Submit Proposal'}
                 </button>
               </div>
             </form>
@@ -380,4 +367,3 @@ export default function OpportunitiesPage() {
     </div>
   );
 }
-

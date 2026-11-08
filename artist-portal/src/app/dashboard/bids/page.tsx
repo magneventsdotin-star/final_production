@@ -6,7 +6,6 @@ import { useArtistAuth } from '@/contexts/ArtistAuthContext';
 import { marketplaceStore } from '@database/marketplace-api';
 import { ArtistBid, ClientDemand } from '@database/marketplace-store';
 import { formatINR, formatDate } from '@/lib/utils';
-import { toast } from 'sonner';
 import {
   Gavel,
   CheckCircle2,
@@ -15,8 +14,6 @@ import {
   Calendar,
   MapPin,
   ArrowRight,
-  TrendingUp,
-  ShieldCheck,
   Radio
 } from 'lucide-react';
 
@@ -58,47 +55,43 @@ export default function MyBidsPage() {
   });
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto text-[#F5F0E9]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 text-gold text-xs font-semibold uppercase tracking-wider mb-2">
-            <Gavel className="w-3.5 h-3.5" />
-            Bidding Activity
-          </div>
-          <h1 className="font-cinzel text-3xl font-bold text-white">
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
             My Bids & Proposals
           </h1>
-          <p className="text-xs sm:text-sm text-[#F5F0E9]/70 mt-1">
-            Track your bids, awarded client events, and contract assignment status.
+          <p className="text-xs text-[#D8C4B7]/60 mt-1">
+            Track submitted bids, awarded engagements, and contract confirmation status
           </p>
         </div>
 
         <Link
           href="/dashboard/opportunities"
-          className="gold-btn px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 shrink-0 self-start sm:self-auto"
+          className="btn-coral self-start sm:self-auto"
         >
-          <span>Explore New Demands</span>
+          <span>Explore Opportunities</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-white/10 pb-4">
+      <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3">
         {[
-          { key: 'all', label: `All Proposals (${bids.length})` },
+          { key: 'all', label: `All (${bids.length})` },
           { key: 'pending', label: `Active (${bids.filter(b => b.status === 'pending').length})` },
-          { key: 'won', label: `Won / Confirmed (${bids.filter(b => b.status === 'won').length})` },
+          { key: 'won', label: `Won (${bids.filter(b => b.status === 'won').length})` },
           { key: 'lost', label: `Archived (${bids.filter(b => b.status === 'lost').length})` },
         ].map(tab => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key as any)}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               activeTab === tab.key
-                ? 'bg-gold/20 text-gold border border-gold/40 shadow-sm'
-                : 'text-[#F5F0E9]/60 hover:text-white hover:bg-white/5'
+                ? 'bg-coral text-white shadow-xs'
+                : 'text-[#D8C4B7]/70 hover:bg-white/[0.04] hover:text-white'
             }`}
           >
             {tab.label}
@@ -108,17 +101,17 @@ export default function MyBidsPage() {
 
       {/* List */}
       {filteredBids.length === 0 ? (
-        <div className="glass-panel rounded-3xl p-12 text-center">
-          <Gavel className="w-12 h-12 text-gold/40 mx-auto mb-3" />
-          <h3 className="font-cinzel text-lg font-bold text-white">No Bids Found</h3>
-          <p className="text-xs text-[#F5F0E9]/60 mt-1 mb-6">
-            You don't have any bids in this category yet.
+        <div className="flat-card p-10 text-center">
+          <Gavel className="w-10 h-10 text-[#D8C4B7]/40 mx-auto mb-2.5" />
+          <h3 className="text-base font-bold text-white">No Proposals Found</h3>
+          <p className="text-xs text-[#D8C4B7]/60 mt-1 mb-5">
+            You don't have any proposals in this category yet.
           </p>
           <Link
             href="/dashboard/opportunities"
-            className="gold-btn px-6 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2"
+            className="btn-coral"
           >
-            Find High-Budget Client Demands
+            Browse Open Demands
           </Link>
         </div>
       ) : (
@@ -132,17 +125,17 @@ export default function MyBidsPage() {
             return (
               <div
                 key={bid.id}
-                className="glass-panel glass-panel-hover rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+                className="flat-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
               >
                 <div className="space-y-2 flex-1">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5 flex-wrap">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase font-mono ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-semibold uppercase ${
                         isWon
-                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                           : isPending
-                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                          : 'bg-white/10 text-white/50'
+                          ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                          : 'bg-white/[0.08] text-[#D8C4B7]/60'
                       }`}
                     >
                       {isWon && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -151,38 +144,38 @@ export default function MyBidsPage() {
                       {bid.status}
                     </span>
 
-                    <span className="font-cinzel text-lg font-bold text-white">
+                    <span className="text-base font-bold text-white">
                       {demand?.event_type || 'Private Performance'}
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-[#F5F0E9]/70">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-gold" />
-                      {demand?.city || 'India'}
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-[#D8C4B7]/70">
+                    <span className="flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-coral shrink-0" />
+                      <span>{demand?.city || 'India'}</span>
                     </span>
                     <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-gold" />
-                      Event Date: {demand?.event_date ? formatDate(demand.event_date) : 'Upcoming'}
+                    <span className="flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#D8C4B7]/60 shrink-0" />
+                      <span>Event Date: {demand?.event_date ? formatDate(demand.event_date) : 'Upcoming'}</span>
                     </span>
                   </div>
 
-                  <p className="text-xs text-[#F5F0E9]/80 bg-black/40 p-3 rounded-xl border border-white/5">
-                    <strong>Proposed Package:</strong> {bid.proposed_package}
+                  <p className="text-xs text-[#D8C4B7]/80 bg-[#171518] p-3 rounded-lg border border-white/[0.06] leading-relaxed">
+                    <strong className="text-white">Inclusions:</strong> {bid.proposed_package}
                   </p>
                 </div>
 
                 {/* Pricing & Outcome */}
-                <div className="flex flex-col lg:items-end justify-between gap-3 shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 border-white/10">
+                <div className="flex flex-col lg:items-end justify-between gap-3 shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 border-white/[0.08]">
                   <div className="text-left lg:text-right">
-                    <span className="text-[10px] text-[#F5F0E9]/50 uppercase tracking-wider block">
+                    <span className="text-[10px] text-[#D8C4B7]/50 uppercase font-medium block">
                       Your Proposed Bid
                     </span>
-                    <span className="font-cinzel text-2xl font-bold gold-gradient-text">
+                    <span className="text-xl sm:text-2xl font-bold text-marigold font-mono">
                       {formatINR(bid.bid_amount)}
                     </span>
-                    <span className="text-[11px] text-emerald-400 font-mono block">
+                    <span className="text-[11px] text-emerald-400 font-semibold block">
                       Net Payout: {formatINR(Math.round(bid.bid_amount * 0.85))}
                     </span>
                   </div>
@@ -190,10 +183,10 @@ export default function MyBidsPage() {
                   {isWon && (
                     <Link
                       href="/dashboard/events"
-                      className="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs font-bold inline-flex items-center gap-2 hover:bg-emerald-500/30 transition-all"
+                      className="btn-coral py-2 px-3.5 text-xs font-semibold"
                     >
                       <Radio className="w-3.5 h-3.5" />
-                      Open Live Event Tracking
+                      <span>Open Live Event Tracking</span>
                     </Link>
                   )}
                 </div>
@@ -205,4 +198,3 @@ export default function MyBidsPage() {
     </div>
   );
 }
-
