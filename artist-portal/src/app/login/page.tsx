@@ -108,14 +108,14 @@ export default function LoginPage() {
       <div className="w-full max-w-lg z-10">
         {/* Header Branding */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/10 border border-gold/30 text-gold text-xs font-semibold tracking-wider uppercase mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-wine/30 border border-marigold/40 text-marigold text-xs font-semibold tracking-wider uppercase mb-3 shadow-sm">
+            <Sparkles className="w-3.5 h-3.5 text-marigold" />
             Official Artist Ecosystem v3.0
           </div>
           <h1 className="font-cinzel text-3xl sm:text-4xl font-bold tracking-tight gold-gradient-text">
             MAGNEVENTS
           </h1>
-          <p className="font-outfit text-sm text-[#F5F0E9]/70 mt-1">
+          <p className="font-outfit text-sm text-ivory/80 mt-1">
             Artist Self-Service Hub & Bidding Marketplace
           </p>
         </div>
@@ -123,13 +123,13 @@ export default function LoginPage() {
         {/* Main Card */}
         <div className="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
           {/* Top highlight bar */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold to-transparent" />
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-marigold/60 to-transparent" />
 
           {/* Path A: Google OAuth Button */}
           <button
             onClick={() => loginWithGoogle()}
             type="button"
-            className="w-full py-3.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-medium flex items-center justify-center gap-3 transition-all duration-200 hover:border-gold/50 shadow-sm"
+            className="w-full py-3.5 px-4 rounded-xl bg-charcoal/50 hover:bg-charcoal border border-rose-stone/25 text-ivory font-medium flex items-center justify-center gap-3 transition-all duration-200 hover:border-marigold/50 shadow-sm"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path
@@ -154,22 +154,22 @@ export default function LoginPage() {
 
           <div className="relative my-6 text-center">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-white/10" />
+              <div className="w-full border-t border-rose-stone/15" />
             </div>
-            <span className="relative px-4 text-xs tracking-wider uppercase bg-[#141419] text-[#F5F0E9]/50">
+            <span className="relative px-4 text-xs tracking-wider uppercase bg-charcoal text-rose-stone font-semibold">
               Or Manual Onboarding
             </span>
           </div>
 
           {/* Mode Switcher: OTP or Password */}
-          <div className="flex rounded-xl bg-black/40 p-1 border border-white/10 mb-6">
+          <div className="flex rounded-xl bg-charcoal-dark p-1 border border-rose-stone/20 mb-6">
             <button
               type="button"
               onClick={() => { setAuthMode('otp'); setOtpStep(false); }}
               className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all ${
                 authMode === 'otp'
-                  ? 'bg-gradient-to-r from-gold/20 to-gold/10 text-gold border border-gold/30 shadow-sm'
-                  : 'text-[#F5F0E9]/60 hover:text-white'
+                  ? 'bg-gradient-to-r from-wine/50 to-coral/40 text-ivory border border-coral/50 shadow-sm font-bold'
+                  : 'text-rose-stone/70 hover:text-ivory'
               }`}
             >
               Phone OTP (Recommended)
@@ -179,8 +179,8 @@ export default function LoginPage() {
               onClick={() => { setAuthMode('password'); setOtpStep(false); }}
               className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all ${
                 authMode === 'password'
-                  ? 'bg-gradient-to-r from-gold/20 to-gold/10 text-gold border border-gold/30 shadow-sm'
-                  : 'text-[#F5F0E9]/60 hover:text-white'
+                  ? 'bg-gradient-to-r from-wine/50 to-coral/40 text-ivory border border-coral/50 shadow-sm font-bold'
+                  : 'text-rose-stone/70 hover:text-ivory'
               }`}
             >
               Email & Password
@@ -192,11 +192,11 @@ export default function LoginPage() {
             !otpStep ? (
               <form onSubmit={handleSendOtp} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-gold/90 mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-rose-stone mb-1.5 uppercase tracking-wider">
                     Official Email
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-gold/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-rose-stone/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="email"
                       required
@@ -209,11 +209,11 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gold/90 mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-rose-stone mb-1.5 uppercase tracking-wider">
                     Phone Number (WhatsApp Active)
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gold/70 font-semibold">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-rose-stone font-semibold">
                       +91
                     </span>
                     <input
@@ -226,7 +226,7 @@ export default function LoginPage() {
                       className="glass-input w-full pl-14 pr-4 py-3 rounded-xl text-sm tracking-widest font-mono"
                     />
                   </div>
-                  <p className="text-[11px] text-[#F5F0E9]/50 mt-1">
+                  <p className="text-[11px] text-rose-stone/60 mt-1">
                     Valid Indian 10-digit mobile number starting with 6, 7, 8, or 9
                   </p>
                 </div>
@@ -234,7 +234,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="gold-btn w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 mt-4"
+                  className="coral-btn w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 mt-4"
                 >
                   {isSubmitting ? 'Sending Security Code...' : 'Send Verification OTP'}
                   <ArrowRight className="w-4 h-4" />
@@ -242,7 +242,7 @@ export default function LoginPage() {
               </form>
             ) : (
               <form onSubmit={handleVerifyOtp} className="space-y-4">
-                <div className="p-3.5 rounded-xl bg-gold/10 border border-gold/25 text-xs text-gold flex items-center justify-between">
+                <div className="p-3.5 rounded-xl bg-marigold/10 border border-marigold/25 text-xs text-marigold flex items-center justify-between">
                   <span>Code sent to +91 {phone}</span>
                   <button
                     type="button"
@@ -254,7 +254,7 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gold/90 mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-rose-stone mb-1.5 uppercase tracking-wider">
                     6-Digit Security OTP
                   </label>
                   <input
@@ -264,14 +264,14 @@ export default function LoginPage() {
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                     placeholder={simulatedSentOtp || '123456'}
-                    className="glass-input w-full px-4 py-3 rounded-xl text-center text-xl tracking-[0.5em] font-mono font-bold text-gold"
+                    className="glass-input w-full px-4 py-3 rounded-xl text-center text-xl tracking-[0.5em] font-mono font-bold text-marigold"
                   />
-                  <div className="flex justify-between items-center mt-2 text-[11px] text-[#F5F0E9]/60">
-                    <span>Demo OTP: <strong className="text-gold">{simulatedSentOtp || '123456'}</strong></span>
+                  <div className="flex justify-between items-center mt-2 text-[11px] text-ivory/60">
+                    <span>Demo OTP: <strong className="text-marigold">{simulatedSentOtp || '123456'}</strong></span>
                     <button
                       type="button"
                       onClick={() => setOtp(simulatedSentOtp || '123456')}
-                      className="text-gold hover:underline"
+                      className="text-marigold hover:underline"
                     >
                       Auto-fill
                     </button>
@@ -281,7 +281,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="gold-btn w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 mt-2"
+                  className="coral-btn w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 mt-2"
                 >
                   {isSubmitting ? 'Verifying...' : 'Verify & Enter Portal'}
                   <CheckCircle2 className="w-4 h-4" />
@@ -291,11 +291,11 @@ export default function LoginPage() {
           ) : (
             <form onSubmit={handlePasswordLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-gold/90 mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-rose-stone mb-1.5 uppercase tracking-wider">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-gold/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-rose-stone/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     required
@@ -308,11 +308,11 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gold/90 mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-rose-stone mb-1.5 uppercase tracking-wider">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-gold/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-rose-stone/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="password"
                     required
@@ -327,7 +327,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="gold-btn w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 mt-4"
+                className="coral-btn w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 mt-4"
               >
                 {isSubmitting ? 'Signing in...' : 'Sign In'}
                 <ArrowRight className="w-4 h-4" />
@@ -336,9 +336,9 @@ export default function LoginPage() {
           )}
 
           {/* Quick Demo Switcher */}
-          <div className="mt-8 pt-6 border-t border-white/10">
-            <p className="text-xs font-semibold text-gold/80 mb-3 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-gold" />
+          <div className="mt-8 pt-6 border-t border-rose-stone/15">
+            <p className="text-xs font-semibold text-marigold mb-3 flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-marigold" />
               Instant Reviewer / Evaluator Access:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -348,12 +348,12 @@ export default function LoginPage() {
                   switchDemoArtist('artist-001');
                   router.push('/dashboard');
                 }}
-                className="p-2.5 rounded-lg bg-black/40 hover:bg-gold/15 border border-white/10 hover:border-gold/40 text-left transition-all flex items-center gap-2"
+                className="p-2.5 rounded-lg bg-charcoal/60 hover:bg-charcoal border border-rose-stone/20 hover:border-marigold/40 text-left transition-all flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 <div>
                   <div className="font-semibold text-white">DJ Arjun (Verified)</div>
-                  <div className="text-[10px] text-[#F5F0E9]/50">Can Bid & Track Events</div>
+                  <div className="text-[10px] text-rose-stone/70">Can Bid & Track Events</div>
                 </div>
               </button>
 
@@ -363,12 +363,12 @@ export default function LoginPage() {
                   switchDemoArtist('artist-002');
                   router.push('/dashboard');
                 }}
-                className="p-2.5 rounded-lg bg-black/40 hover:bg-gold/15 border border-white/10 hover:border-gold/40 text-left transition-all flex items-center gap-2"
+                className="p-2.5 rounded-lg bg-charcoal/60 hover:bg-charcoal border border-rose-stone/20 hover:border-marigold/40 text-left transition-all flex items-center gap-2"
               >
                 <Clock className="w-4 h-4 text-amber-400 shrink-0" />
                 <div>
                   <div className="font-semibold text-white">Priya Sharma (Pending)</div>
-                  <div className="text-[10px] text-[#F5F0E9]/50">Under KYC Review</div>
+                  <div className="text-[10px] text-rose-stone/70">Under KYC Review</div>
                 </div>
               </button>
 
@@ -378,12 +378,12 @@ export default function LoginPage() {
                   switchDemoArtist('artist-003');
                   router.push('/dashboard');
                 }}
-                className="p-2.5 rounded-lg bg-black/40 hover:bg-gold/15 border border-white/10 hover:border-gold/40 text-left transition-all flex items-center gap-2"
+                className="p-2.5 rounded-lg bg-charcoal/60 hover:bg-charcoal border border-rose-stone/20 hover:border-marigold/40 text-left transition-all flex items-center gap-2"
               >
                 <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
                 <div>
                   <div className="font-semibold text-white">Kabir Sen (Action Req)</div>
-                  <div className="text-[10px] text-[#F5F0E9]/50">Docs Resubmission</div>
+                  <div className="text-[10px] text-rose-stone/70">Docs Resubmission</div>
                 </div>
               </button>
 
@@ -392,12 +392,12 @@ export default function LoginPage() {
                 onClick={() => {
                   router.push('/onboard/complete-profile');
                 }}
-                className="p-2.5 rounded-lg bg-black/40 hover:bg-gold/15 border border-white/10 hover:border-gold/40 text-left transition-all flex items-center gap-2"
+                className="p-2.5 rounded-lg bg-charcoal/60 hover:bg-charcoal border border-rose-stone/20 hover:border-marigold/40 text-left transition-all flex items-center gap-2"
               >
-                <Sparkles className="w-4 h-4 text-gold shrink-0" />
+                <Sparkles className="w-4 h-4 text-marigold shrink-0" />
                 <div>
                   <div className="font-semibold text-white">New Onboarding Wizard</div>
-                  <div className="text-[10px] text-[#F5F0E9]/50">Test 5-Step KYC Flow</div>
+                  <div className="text-[10px] text-rose-stone/70">Test 5-Step KYC Flow</div>
                 </div>
               </button>
             </div>

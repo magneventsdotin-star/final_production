@@ -8,6 +8,35 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Magnevents Official 6-Colour Brand Palette (COLOR_GUIDELINES.md)
+        coral: {
+          DEFAULT: '#E45F60',
+          hover: '#cf4f50',
+          glow: 'rgba(228, 95, 96, 0.35)',
+        },
+        marigold: {
+          DEFAULT: '#E8B943',
+          glow: 'rgba(232, 185, 67, 0.35)',
+        },
+        charcoal: {
+          DEFAULT: '#29272A',
+          dark: '#1C1A1D',
+          surface: 'rgba(41, 39, 42, 0.85)',
+        },
+        ivory: {
+          DEFAULT: '#F5F0E9',
+          muted: 'rgba(245, 240, 233, 0.70)',
+        },
+        wine: {
+          DEFAULT: '#7E3044',
+          light: '#9E3C56',
+          dark: '#581F2E',
+        },
+        'rose-stone': {
+          DEFAULT: '#D8C4B7',
+          muted: 'rgba(216, 196, 183, 0.22)',
+        },
+        // Backward compatibility mappings
         gold: {
           DEFAULT: '#E8B943',
           50: '#FDF9EC',
@@ -21,18 +50,12 @@ module.exports = {
           800: '#6E520F',
           900: '#413009',
         },
-        wine: {
-          DEFAULT: '#7E3044',
-          light: '#9E3C56',
-          dark: '#581F2E',
-        },
         obsidian: {
-          DEFAULT: '#0A0A0A',
-          card: 'rgba(18, 18, 20, 0.75)',
-          border: 'rgba(232, 185, 67, 0.15)',
-          muted: '#17171A',
+          DEFAULT: '#1C1A1D',
+          card: 'rgba(41, 39, 42, 0.85)',
+          border: 'rgba(216, 196, 183, 0.22)',
+          muted: '#242125',
         },
-        coral: '#E45F60',
         verified: '#10B981',
       },
       fontFamily: {

@@ -5,12 +5,23 @@
 @tailwind utilities;
 
 :root {
-  --color-gold: #E8B943;
+  /* Magnevents Official 6-Colour Brand Palette (COLOR_GUIDELINES.md) */
+  --color-coral: #E45F60;
+  --color-marigold: #E8B943;
+  --color-charcoal: #29272A;
+  --color-ivory: #F5F0E9;
   --color-wine: #7E3044;
-  --color-obsidian: #0A0A0A;
-  --color-card-bg: rgba(18, 18, 22, 0.75);
-  --color-card-border: rgba(232, 185, 67, 0.16);
+  --color-rose-stone: #D8C4B7;
+
+  --bg-base: #1C1A1D;
+  --bg-surface: #29272A;
   --color-verified: #10B981;
+
+  /* Backward Compatibility Aliases */
+  --color-gold: #E8B943;
+  --color-obsidian: #1C1A1D;
+  --color-card-bg: rgba(41, 39, 42, 0.85);
+  --color-card-border: rgba(216, 196, 183, 0.22);
 
   --font-cinzel: 'Cinzel', serif;
   --font-outfit: 'Outfit', sans-serif;
@@ -21,39 +32,37 @@
 }
 
 body {
-  background-color: #0A0A0A;
+  background-color: #1C1A1D;
   color: #F5F0E9;
   font-family: var(--font-outfit), sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
   background-image:
-    radial-gradient(circle at 10% 20%, rgba(126, 48, 68, 0.18) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(232, 185, 67, 0.12) 0%, transparent 45%),
-    linear-gradient(180deg, #0A0A0A 0%, #111114 100%);
+    radial-gradient(circle at 50% 0%, rgba(126, 48, 68, 0.22) 0%, rgba(41, 39, 42, 0.95) 55%, #1C1A1D 100%);
   background-attachment: fixed;
 }
 
-/* Luxury Glassmorphism Card */
+/* Luxury Glassmorphism Card (Soft Charcoal Base) */
 .glass-panel {
-  background: rgba(18, 18, 22, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(232, 185, 67, 0.15);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+  background: rgba(41, 39, 42, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(216, 196, 183, 0.22);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.70), 0 0 35px rgba(126, 48, 68, 0.15);
 }
 
 .glass-panel-hover {
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .glass-panel-hover:hover {
-  border-color: rgba(232, 185, 67, 0.38);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75), 0 0 25px rgba(232, 185, 67, 0.15);
+  border-color: rgba(232, 185, 67, 0.45);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 25px rgba(232, 185, 67, 0.2);
   transform: translateY(-2px);
 }
 
 .glass-input {
-  background: rgba(26, 26, 32, 0.85);
-  border: 1px solid rgba(232, 185, 67, 0.2);
+  background: rgba(28, 26, 29, 0.85);
+  border: 1.5px solid rgba(216, 196, 183, 0.22);
   color: #F5F0E9;
   outline: none;
   transition: all 0.2s ease;
@@ -61,11 +70,12 @@ body {
 .glass-input:focus {
   border-color: #E8B943;
   box-shadow: 0 0 14px rgba(232, 185, 67, 0.28);
+  background: rgba(36, 33, 38, 0.95);
 }
 
-/* Gold Gradient Text */
+/* Gold Gradient Text (Luminary Headline) */
 .gold-gradient-text {
-  background: linear-gradient(135deg, #FFF1CA 0%, #E8B943 50%, #C79822 100%);
+  background: linear-gradient(135deg, #FFF0B8 0%, #E8B943 50%, #C89427 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -76,19 +86,38 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-/* Gold Button Glow */
+/* Primary Action CTA Button (Coral #E45F60 / Celebration Action Gradient) */
+.coral-btn,
+.primary-btn {
+  background: linear-gradient(135deg, #7E3044 0%, #E45F60 100%);
+  color: #FFFFFF !important;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(228, 95, 96, 0.38);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.coral-btn:hover,
+.primary-btn:hover {
+  background: linear-gradient(135deg, #8E384D 0%, #EC6B6C 100%);
+  box-shadow: 0 12px 30px rgba(228, 95, 96, 0.52);
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+/* Secondary / Luminary Button (Marigold #E8B943 - Reserved for Special / Secondary distinctions) */
 .gold-btn {
-  background: linear-gradient(135deg, #F3CA59 0%, #E8B943 50%, #C79822 100%);
+  background: linear-gradient(135deg, #FFF0B8 0%, #E8B943 50%, #C89427 100%);
   color: #12100A;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  box-shadow: 0 4px 18px rgba(232, 185, 67, 0.35);
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 20px rgba(232, 185, 67, 0.35);
   transition: all 0.25s ease;
 }
 .gold-btn:hover {
-  background: linear-gradient(135deg, #FFE082 0%, #F3CA59 50%, #D8A52C 100%);
-  box-shadow: 0 6px 26px rgba(232, 185, 67, 0.55);
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, #FFF5D0 0%, #F0C454 50%, #D8A52C 100%);
+  box-shadow: 0 8px 26px rgba(232, 185, 67, 0.5);
+  transform: translateY(-2px);
 }
 
 .wine-btn {
@@ -100,7 +129,7 @@ body {
 .wine-btn:hover {
   background: linear-gradient(135deg, #B54763 0%, #8F374E 100%);
   box-shadow: 0 6px 24px rgba(126, 48, 68, 0.6);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 /* Custom Luxury Scrollbar */
