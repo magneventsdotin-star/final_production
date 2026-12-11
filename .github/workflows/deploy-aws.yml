@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -21,14 +24,16 @@ jobs:
 
       - name: Package & Upload to S3
         run: |
+          set -e
           tar --exclude="node_modules" --exclude=".next" --exclude=".git" -czf /tmp/maws.tar.gz booking-platform-aws admin-portal-aws artist-portal-aws
           aws s3 cp /tmp/maws.tar.gz s3://magnevents-media/deploy/maws.tar.gz --region ap-southeast-2
 
       - name: Deploy all portals via AWS SSM
         run: |
+          set -e
           URL=$(aws s3 presign s3://magnevents-media/deploy/maws.tar.gz --region ap-southeast-2 --expires-in 3600)
           aws ssm send-command \
             --region ap-southeast-2 \
             --instance-ids "i-0bcae184d6d317f11" \
             --document-name "AWS-RunShellScript" \
-            --parameters "{\"commands\":[\"mkdir -p /home/ubuntu/final_production\",\"curl -sL '$URL' -o /tmp/maws.tar.gz\",\"tar -xzf /tmp/maws.tar.gz -C /home/ubuntu/final_production\",\"cd /home/ubuntu/final_production/booking-platform-aws && npm install && npm run build && (pm2 restart booking-platform || pm2 start npm --name booking-platform -- start)\",\"cd /home/ubuntu/final_production/admin-portal-aws && npm install && npm run build && (pm2 restart admin-portal || pm2 start npm --name admin-portal -- start -- -p 3001)\",\"cd /home/ubuntu/final_production/artist-portal-aws && npm install && npm run build && (pm2 restart artist-portal || pm2 start npm --name artist-portal -- start -- -p 3002)\",\"pm2 save\"]}"
+            --parameters "{\"commands\":[\"set -e\",\"export NODE_OPTIONS=--max-old-space-size=1536\",\"mkdir -p /home/ubuntu/final_production\",\"curl -sL '$URL' -o /tmp/maws.tar.gz\",\"tar -xzf /tmp/maws.tar.gz -C /home/ubuntu/final_production\",\"cd /home/ubuntu/final_production/booking-platform-aws && npm install && npm run build && (pm2 reload booking-platform || pm2 start npm --name booking-platform -- start)\",\"cd /home/ubuntu/final_production/admin-portal-aws && npm install && npm run build && (pm2 reload admin-portal || pm2 start npm --name admin-portal -- start -- -p 3001)\",\"cd /home/ubuntu/final_production/artist-portal-aws && npm install && npm run build && (pm2 reload artist-portal || pm2 start npm --name artist-portal -- start -- -p 3002)\",\"pm2 save\"]}"
