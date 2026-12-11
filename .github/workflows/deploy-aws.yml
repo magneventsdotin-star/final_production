@@ -46,6 +46,6 @@ jobs:
           )
           aws ssm send-command \
             --region ap-southeast-2 \
-            --instance-ids "i-0bcae184d6d317f11" \
+            --instance-ids "i-0d294f074e2978ca1" \
             --document-name "AWS-RunShellScript" \
             --parameters "{\"commands\":[\"echo $SCRIPT | base64 -d | bash\"]}"
