@@ -5,44 +5,40 @@ import VideoCard from './VideoCard';
 import VideoModal from './VideoModal';
 import '@/app/styles/components/HeroVideos.css';
 
-// Module-level in-memory cache to prevent repeated network calls on route changes
-let cachedHeroVideos = null;
+// Local in-memory hero videos (zero DB/bucket latency)
+const LOCAL_HERO_VIDEOS = [
+  {
+    id: 'hv-1',
+    title: 'Private House Party Acoustic Singer',
+    category: 'HOUSE PARTY',
+    video_url: '/assets/home/videos/house_party_acoustic.mp4',
+    thumbnail_url: '/assets/home/videos/house_party_acoustic_thumb.jpg',
+  },
+  {
+    id: 'hv-2',
+    title: 'Rooftop Terrace Sundowner Jam',
+    category: 'SUNDOWNER',
+    video_url: '/assets/home/videos/terrace_sundowner_jam.mp4',
+    thumbnail_url: '/assets/home/videos/terrace_sundowner_jam_thumb.jpg',
+  },
+  {
+    id: 'hv-3',
+    title: 'Birthday House Party Singer',
+    category: 'BIRTHDAY SPECIAL',
+    video_url: '/assets/home/videos/birthday_party_singer.mp4',
+    thumbnail_url: '/assets/home/videos/birthday_party_singer_thumb.jpg',
+  },
+];
 
 export default function HeroVideosSection() {
-  const [videos, setVideos] = useState(cachedHeroVideos || []);
-  const [loading, setLoading] = useState(!cachedHeroVideos);
-  const [error, setError] = useState(false);
+  const [videos] = useState(LOCAL_HERO_VIDEOS);
+  const loading = false;
+  const error = false;
   const [selectedVideo, setSelectedVideo] = useState(null);
   const scrollRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
 
-  const fetchVideos = async () => {
-    if (cachedHeroVideos) {
-      setVideos(cachedHeroVideos);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError(false);
-    try {
-      const response = await fetch('/api/hero-videos');
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch videos');
-      }
-      
-      const data = await response.json();
-      const sliced = Array.isArray(data) ? data.slice(0, 8) : [];
-      cachedHeroVideos = sliced;
-      setVideos(sliced);
-    } catch (err) {
-      console.error(err);
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchVideos = () => {};
 
   useEffect(() => {
     fetchVideos();
