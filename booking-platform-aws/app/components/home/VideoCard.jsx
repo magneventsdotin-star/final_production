@@ -76,7 +76,8 @@ const VideoCard = memo(function VideoCard({ video, index, onVideoClick }) {
       <div className="hero-video-wrapper">
         <video
           ref={videoRef}
-          src={video.url}
+          src={video.url || video.video_url}
+          poster={video.thumbnail_url || video.poster}
           className="hero-video-preview"
           autoPlay
           loop
