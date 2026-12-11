@@ -9,6 +9,7 @@
 - `admin-portal-aws/` — Admin portal (Next.js 15)
 - `artist-portal-aws/` — Artist & Director portal (Next.js 14)
 
+
 ## 2. Key Work Completed in This Session
 1. **Resilient Dual-Database Data Fetching (`booking-platform-aws`)**
    - Created `lib/db/dynamoClient.js` (`DynamoDBDocumentClient` + `DYNAMODB_TABLES`).
