@@ -3565,10 +3565,10 @@
 
 .hp-why-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   margin-top: 36px;
-  max-width: min(1440px, 94%);
+  max-width: min(1240px, 94%);
   margin-left: auto;
   margin-right: auto;
   width: 100%;
