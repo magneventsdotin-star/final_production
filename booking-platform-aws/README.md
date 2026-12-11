@@ -70,19 +70,20 @@ Dedicated, isolated AWS production hosting package for **Magnevents Booking Plat
 
 ## 2. AWS Services Used & Why Other Services Were Omitted
 
-| Service / Resource | Exact Identifier / Spec | Role in Architecture | Monthly Cost (`ap-southeast-2`) |
-|---|---|---|---|
-| **Amazon EC2** | `i-0e573b29f30f1f4ef` (`t4g.micro` ARM64, Ubuntu 24.04) | Runs Docker Engine, Nginx Reverse Proxy, and Next.js 14 standalone server (app + APIs together) | **\$7.74/mo** (`\$0.0106/hr`) |
-| **Amazon EBS (`gp3`)** | 30 GB single-AZ root volume | Stores OS, Docker images, logs, Let's Encrypt certs, and 500 MB Nginx cache | **\$2.88/mo** (`\$0.096/GB-mo`) |
-| **Elastic IPv4** | `54.66.238.47` (`eipalloc-06cb7d6ed7c658df7`) | Static public IP so DNS `magnevents.in` / `www.magnevents.in` never breaks across reboots | **\$3.65/mo** (`\$0.005/hr`) |
-| **Amazon VPC & Subnet** | `vpc-0b302d59c3c2f54be` / `subnet-006a66d0aae6814ed` | Default VPC networking with public IP routing | \$0.00 |
-| **EC2 Security Group** | `sg-02a96110ebf352a4a` | Stateful cloud firewall opening only TCP `22` (SSH), `80` (HTTP), `443` (HTTPS) | \$0.00 |
-| **EC2 Key Pair & Instance Connect** | `magnevents-aws-booking-key` + `ed25519` deploy key | Key-only SSH login for server administration and CI/CD deployment | \$0.00 |
-| **AWS Systems Manager (SSM)** | Public Ubuntu AMI parameter lookup | Resolves verified official Ubuntu 24.04 LTS ARM64 AMI ID at launch | \$0.00 |
-| **Data Transfer Out** | ≤100 GB/mo AWS Free Tier | Outbound traffic (text/HTML/API JSON; heavy video streams offloaded to Cloudflare R2) | **\$0.00/mo** |
-| **Total On-Demand** | — | — | **\$14.27/mo (`\$85.62` / 6 mos)** |
+| Service / Resource                        | Exact Identifier / Spec                                     | Role in Architecture                                                                            | Monthly Cost (`ap-southeast-2`)          |
+| ----------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **Amazon EC2**                      | `i-0e573b29f30f1f4ef` (`t4g.micro` ARM64, Ubuntu 24.04) | Runs Docker Engine, Nginx Reverse Proxy, and Next.js 14 standalone server (app + APIs together) | **\$7.74/mo** (`\$0.0106/hr`)      |
+| **Amazon EBS (`gp3`)**            | 30 GB single-AZ root volume                                 | Stores OS, Docker images, logs, Let's Encrypt certs, and 500 MB Nginx cache                     | **\$2.88/mo** (`\$0.096/GB-mo`)    |
+| **Elastic IPv4**                    | `54.66.238.47` (`eipalloc-06cb7d6ed7c658df7`)           | Static public IP so DNS `magnevents.in` / `www.magnevents.in` never breaks across reboots   | **\$3.65/mo** (`\$0.005/hr`)       |
+| **Amazon VPC & Subnet**             | `vpc-0b302d59c3c2f54be` / `subnet-006a66d0aae6814ed`    | Default VPC networking with public IP routing                                                   | \$0.00                                     |
+| **EC2 Security Group**              | `sg-02a96110ebf352a4a`                                    | Stateful cloud firewall opening only TCP `22` (SSH), `80` (HTTP), `443` (HTTPS)           | \$0.00                                     |
+| **EC2 Key Pair & Instance Connect** | `magnevents-aws-booking-key` + `ed25519` deploy key     | Key-only SSH login for server administration and CI/CD deployment                               | \$0.00                                     |
+| **AWS Systems Manager (SSM)**       | Public Ubuntu AMI parameter lookup                          | Resolves verified official Ubuntu 24.04 LTS ARM64 AMI ID at launch                              | \$0.00                                     |
+| **Data Transfer Out**               | ≤100 GB/mo AWS Free Tier                                   | Outbound traffic (text/HTML/API JSON; heavy video streams offloaded to Cloudflare R2)           | **\$0.00/mo**                        |
+| **Total On-Demand**                 | —                                                          | —                                                                                              | **\$14.27/mo (`\$85.62` / 6 mos)** |
 
 ### Services Intentionally NOT Used (Keeping Complexity & Cost Low)
+
 - **AWS Lambda / API Gateway:** Booking Platform is a unified Next.js App Router app (`app/` + `app/api/**`) — keeping everything in one EC2 container avoids cold starts and timeouts.
 - **Amazon RDS / Aurora / S3 / ElastiCache:** You already run managed **Supabase** (PostgreSQL + Auth) and **Cloudflare R2** (`@aws-sdk/client-s3`), so migrating them would double cost for zero benefit.
 - **AWS WAF / Redis / CloudFront / Route 53:** Multi-signal bot detection runs locally in Nginx + Node (`lib/security/botDetector.mjs`) using flat auto-expiring map files instead of paid WAF/Redis; Cloudflare remains your DNS provider (`DNS only`).
@@ -145,6 +146,7 @@ sequenceDiagram
 ```
 
 ### Trace of What Happens on Every Incoming Call
+
 1. **DNS Lookup:** Client queries `magnevents.in` or `www.magnevents.in`, routing through Cloudflare to `54.66.238.47`.
 2. **Firewall Layers:** AWS Security Group (`sg-02a96110ebf352a4a`) + Ubuntu `UFW` permit only ports `22`, `80`, and `443`. Fail2ban protects SSH (`22`).
 3. **HTTP (`:80`) Normalization:**
@@ -167,33 +169,33 @@ sequenceDiagram
 
 ## 4. Background Automation & CI/CD Calling Flows
 
-| Schedule / Trigger | Script / Endpoint | What It Calls & Updates |
-|---|---|---|
-| **Every 5 minutes (Host Cron)** | `scripts/sync-verified-crawlers.mjs` | Downloads official Googlebot/Bingbot IP JSON feeds (`googlebot.json`, `special-crawlers.json`, `bingbot.json`), verifies rDNS/fDNS + scores recent trailing-60s patterns from `/var/log/magnevents-nginx/bot_audit.log` using `lib/security/botDetector.mjs`, writes expiring `/tmp/magnevents-bot-blocks.json` + `nginx/generated/*.conf`, and reloads Nginx safely (`nginx -t && nginx -s reload`). |
-| **Every 5 minutes (Host Cron)** | `deploy/health-monitor.sh` | Records CPU/RAM usage, root disk %, Docker health checks, SSL cert days left, and `429/403/5xx` counts to `/var/log/magnevents-health.log` (rotated 14 days by `logrotate`). |
-| **Daily `09:00 IST` (`03:30 UTC`)** | Host Cron `curl` -> `POST http://127.0.0.1:3000/api/cron/daily-report` | Sends daily booking inquiry email digest using `Authorization: Bearer $CRON_SECRET` from `.env.production`. |
-| **Twice Daily (`02:17` & `14:17 UTC`)** | `certbot renew --webroot` | Renews Let's Encrypt certificate via `/var/www/certbot` and runs `docker exec magnevents-nginx nginx -s reload`. |
-| **Git Push to `main` (`booking-platform-aws/**`)** | `.github/workflows/deploy-booking-aws.yml` | Runs `npm test`, builds `linux/arm64` Docker image outside EC2 via QEMU/Buildx, and (once EC2 SSH secrets are set) uploads image tarball to EC2 & runs `deploy/deploy.sh` with automatic `:rollback` on health failure. |
+| Schedule / Trigger                                           | Script / Endpoint                                                          | What It Calls & Updates                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Every 5 minutes (Host Cron)**                        | `scripts/sync-verified-crawlers.mjs`                                     | Downloads official Googlebot/Bingbot IP JSON feeds (`googlebot.json`, `special-crawlers.json`, `bingbot.json`), verifies rDNS/fDNS + scores recent trailing-60s patterns from `/var/log/magnevents-nginx/bot_audit.log` using `lib/security/botDetector.mjs`, writes expiring `/tmp/magnevents-bot-blocks.json` + `nginx/generated/*.conf`, and reloads Nginx safely (`nginx -t && nginx -s reload`). |
+| **Every 5 minutes (Host Cron)**                        | `deploy/health-monitor.sh`                                               | Records CPU/RAM usage, root disk %, Docker health checks, SSL cert days left, and `429/403/5xx` counts to `/var/log/magnevents-health.log` (rotated 14 days by `logrotate`).                                                                                                                                                                                                                                    |
+| **Daily `09:00 IST` (`03:30 UTC`)**                | Host Cron `curl` -> `POST http://127.0.0.1:3000/api/cron/daily-report` | Sends daily booking inquiry email digest using `Authorization: Bearer $CRON_SECRET` from `.env.production`.                                                                                                                                                                                                                                                                                                       |
+| **Twice Daily (`02:17` & `14:17 UTC`)**            | `certbot renew --webroot`                                                | Renews Let's Encrypt certificate via `/var/www/certbot` and runs `docker exec magnevents-nginx nginx -s reload`.                                                                                                                                                                                                                                                                                                  |
+| **Git Push to `main` (`booking-platform-aws/**`)** | `.github/workflows/deploy-booking-aws.yml`                               | Runs `npm test`, builds `linux/arm64` Docker image outside EC2 via QEMU/Buildx, and (once EC2 SSH secrets are set) uploads image tarball to EC2 & runs `deploy/deploy.sh` with automatic `:rollback` on health failure.                                                                                                                                                                                       |
 
 ---
 
 ## 5. Folder Structure Reference (`booking-platform-aws/`)
 
-| Path | Responsibility |
-|---|---|
-| [`Dockerfile`](./Dockerfile) | 3-stage ARM64/AMD64 multi-stage build (`node:20-bookworm-slim`), standalone bundle, non-root `nextjs` user (`uid 1001`), healthcheck & `STOPSIGNAL SIGTERM` |
-| [`docker-compose.yml`](./docker-compose.yml) | Runs `magnevents-nextjs` (`700m` RAM / `1700m` swap cap) + `magnevents-nginx` with log rotation & health checks |
-| [`nginx/nginx.conf`](./nginx/nginx.conf) | Global Nginx settings (`gzip`, `bot_audit` + `main` log formats, `public_ssr_cache`) |
-| [`nginx/conf.d/00-bot-protection.conf`](./nginx/conf.d/00-bot-protection.conf) | Bot-only rate limit zones, route exemptions, and `$enforce_bot_block` safety map |
-| [`nginx/conf.d/default.conf`](./nginx/conf.d/default.conf) | Live HTTPS virtual host (`www.magnevents.in`, `magnevents.in`), bare-IP -> HTTPS domain redirect, TLS config, API/streaming/static routing |
-| [`nginx/conf.d/default.ssl.conf.template`](./nginx/conf.d/default.ssl.conf.template) | Canonical HTTPS template restored by `init-ssl.sh` |
-| [`nginx/conf.d/default.bootstrap.conf.template`](./nginx/conf.d/default.bootstrap.conf.template) | HTTP-only bootstrap config used before initial Certbot cert issuance |
-| [`lib/security/botDetector.mjs`](./lib/security/botDetector.mjs) | 5-tier multi-signal bot classifier, IPv4/IPv6 CIDR matching, rDNS+fDNS verifier, and `ExpiringBotBlockStore` |
-| [`scripts/sync-verified-crawlers.mjs`](./scripts/sync-verified-crawlers.mjs) | Google/Bing IP feed fetcher & pipe-delimited log analyzer updating Nginx geo files |
-| [`app/api/health/route.js`](./app/api/health/route.js) | `GET /api/health` container/load health endpoint (`Cache-Control: no-store`) |
-| [`deploy/ec2-setup.sh`](./deploy/ec2-setup.sh) | Fresh Ubuntu 24.04 hardening: Docker, 2 GB swapfile, UFW, Fail2ban, key-only SSH, logrotate, cron |
-| [`deploy/init-ssl.sh`](./deploy/init-ssl.sh) | DNS pre-check + Let's Encrypt Certbot issuance + HTTPS config activation + renewal dry-run |
-| [`deploy/deploy.sh`](./deploy/deploy.sh) / [`deploy/rollback.sh`](./deploy/rollback.sh) | Tags `:rollback`, deploys image, polls `/api/health`, auto-rolls back if unhealthy |
-| [`deploy/health-monitor.sh`](./deploy/health-monitor.sh) | Emits single-line JSON metrics for RAM, disk, containers, SSL expiry, and HTTP `429`/`403`/`5xx` counts |
-| [`AWS_DEPLOYMENT_GUIDE.md`](./AWS_DEPLOYMENT_GUIDE.md) | 6-month cost tables (`ap-southeast-2` & `ap-south-1`), DNS/GitHub secret setup, backup & cutover runbook |
-| [`../.github/workflows/deploy-booking-aws.yml`](../.github/workflows/deploy-booking-aws.yml) | Automated test, ARM64 Docker build, and SSH deploy/rollback workflow |
+| Path                                                                                              | Responsibility                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`Dockerfile`](./Dockerfile)                                                                     | 3-stage ARM64/AMD64 multi-stage build (`node:20-bookworm-slim`), standalone bundle, non-root `nextjs` user (`uid 1001`), healthcheck & `STOPSIGNAL SIGTERM` |
+| [`docker-compose.yml`](./docker-compose.yml)                                                     | Runs `magnevents-nextjs` (`700m` RAM / `1700m` swap cap) + `magnevents-nginx` with log rotation & health checks                                             |
+| [`nginx/nginx.conf`](./nginx/nginx.conf)                                                         | Global Nginx settings (`gzip`, `bot_audit` + `main` log formats, `public_ssr_cache`)                                                                        |
+| [`nginx/conf.d/00-bot-protection.conf`](./nginx/conf.d/00-bot-protection.conf)                   | Bot-only rate limit zones, route exemptions, and `$enforce_bot_block` safety map                                                                                  |
+| [`nginx/conf.d/default.conf`](./nginx/conf.d/default.conf)                                       | Live HTTPS virtual host (`www.magnevents.in`, `magnevents.in`), bare-IP -> HTTPS domain redirect, TLS config, API/streaming/static routing                      |
+| [`nginx/conf.d/default.ssl.conf.template`](./nginx/conf.d/default.ssl.conf.template)             | Canonical HTTPS template restored by `init-ssl.sh`                                                                                                                |
+| [`nginx/conf.d/default.bootstrap.conf.template`](./nginx/conf.d/default.bootstrap.conf.template) | HTTP-only bootstrap config used before initial Certbot cert issuance                                                                                                |
+| [`lib/security/botDetector.mjs`](./lib/security/botDetector.mjs)                                 | 5-tier multi-signal bot classifier, IPv4/IPv6 CIDR matching, rDNS+fDNS verifier, and `ExpiringBotBlockStore`                                                      |
+| [`scripts/sync-verified-crawlers.mjs`](./scripts/sync-verified-crawlers.mjs)                     | Google/Bing IP feed fetcher & pipe-delimited log analyzer updating Nginx geo files                                                                                  |
+| [`app/api/health/route.js`](./app/api/health/route.js)                                           | `GET /api/health` container/load health endpoint (`Cache-Control: no-store`)                                                                                    |
+| [`deploy/ec2-setup.sh`](./deploy/ec2-setup.sh)                                                   | Fresh Ubuntu 24.04 hardening: Docker, 2 GB swapfile, UFW, Fail2ban, key-only SSH, logrotate, cron                                                                   |
+| [`deploy/init-ssl.sh`](./deploy/init-ssl.sh)                                                     | DNS pre-check + Let's Encrypt Certbot issuance + HTTPS config activation + renewal dry-run                                                                          |
+| [`deploy/deploy.sh`](./deploy/deploy.sh) / [`deploy/rollback.sh`](./deploy/rollback.sh)         | Tags `:rollback`, deploys image, polls `/api/health`, auto-rolls back if unhealthy                                                                              |
+| [`deploy/health-monitor.sh`](./deploy/health-monitor.sh)                                         | Emits single-line JSON metrics for RAM, disk, containers, SSL expiry, and HTTP `429`/`403`/`5xx` counts                                                       |
+| [`AWS_DEPLOYMENT_GUIDE.md`](./AWS_DEPLOYMENT_GUIDE.md)                                           | 6-month cost tables (`ap-southeast-2` & `ap-south-1`), DNS/GitHub secret setup, backup & cutover runbook                                                        |
+| [`../.github/workflows/deploy-booking-aws.yml`](../.github/workflows/deploy-booking-aws.yml)     | Automated test, ARM64 Docker build, and SSH deploy/rollback workflow                                                                                                |

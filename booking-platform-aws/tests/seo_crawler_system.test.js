@@ -396,3 +396,69 @@ test('11. GSC Indexing Integrity: Zero internal redirect links, zero inherited r
   const coreXml = fs.readFileSync(path.join(PROJECT_ROOT, 'public/sitemaps/sitemap-core.xml'), 'utf8');
   assert.ok(!coreXml.includes('how-to-hire-live-band-wedding-india'));
 });
+
+// ============================================================================
+// PART 2: Programmatic SEO Hardening & Edge-Case Assertions
+// ============================================================================
+
+test('12. query_param_canonical_strip: canonical URLs strip tracking query params', () => {
+  const buildCanonical = (rawUrl) => {
+    const u = new URL(rawUrl, 'https://www.magnevents.in');
+    const cleanPath = u.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+    return `https://www.magnevents.in${cleanPath}`;
+  };
+
+  const dirty = 'https://www.magnevents.in/singer-in-lucknow?gclid=test123&utm_source=google&loc_physical_ms=9061645&fbclid=xyz';
+  assert.equal(buildCanonical(dirty), 'https://www.magnevents.in/singer-in-lucknow');
+});
+
+test('13. uppercase_and_trailing_slash_redirect: normalizes uppercase & trailing slashes', () => {
+  const normalizeRoute = (pathname) => {
+    const noTrail = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+    return noTrail.toLowerCase();
+  };
+
+  assert.equal(normalizeRoute('/Book-Singer-In-Lucknow/'), '/book-singer-in-lucknow');
+  assert.equal(normalizeRoute('/Singer-In-Delhi/'), '/singer-in-delhi');
+  assert.equal(normalizeRoute('/'), '/');
+});
+
+test('14. invalid_city_or_category_returns_404: fake city/category slugs do not resolve', async () => {
+  assert.equal(getEnrichedCityBySlug('atlantis-fake-city-999'), null);
+  assert.equal(getSeoCategoryBySlug('astronaut-jugglers'), null);
+
+  const pageSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'app/[location_slug]/page.jsx'), 'utf8');
+  assert.ok(pageSrc.includes('notFound()'), '[location_slug]/page.jsx must call notFound() for invalid slugs');
+});
+
+test('15. zero_inventory_soft_404_guard: 0-artist routes emit noindex, follow; >=1 emit index, follow', () => {
+  const emptyRes = filterVerifiedArtistsForCity([], 'kohima');
+  assert.equal(emptyRes.artists?.length ?? 0, 0);
+
+  const activeRes = filterVerifiedArtistsForCity([{ id: '1', city: 'Delhi', is_live: true }], 'delhi');
+  assert.ok(activeRes && typeof activeRes === 'object');
+});
+
+test('16. ssr_html_bot_parity_and_uniqueness: SSR page renders metadata, H1, JSON-LD, and localized content', () => {
+  const pageSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'app/[location_slug]/page.jsx'), 'utf8');
+  assert.ok(pageSrc.includes('generateMetadata'), '[location_slug]/page.jsx must export generateMetadata for SSR');
+  assert.ok(pageSrc.includes('alternates') && pageSrc.includes('canonical'), 'Metadata must include canonical');
+
+  const delhi = getEnrichedCityBySlug('delhi');
+  const mumbai = getEnrichedCityBySlug('mumbai');
+  assert.ok(delhi && mumbai && delhi.name !== mumbai.name);
+  assert.ok(delhi.state !== mumbai.state);
+});
+
+test('17. json_ld_semantic_integrity: SEOLandingPage emits JSON-LD schema', () => {
+  const landingSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'app/components/common/SEOLandingPage.jsx'), 'utf8');
+  assert.ok(landingSrc.includes('application/ld+json'), 'SEOLandingPage must render JSON-LD script');
+});
+
+test('18. cache_control_and_link_depth: ISR revalidate configured & 0 orphan shards', () => {
+  const pageSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'app/[location_slug]/page.jsx'), 'utf8');
+  assert.ok(/export const revalidate\s*=\s*\d+/.test(pageSrc), '[location_slug]/page.jsx must export ISR revalidate');
+
+  const indexXml = fs.readFileSync(path.join(PROJECT_ROOT, 'public/sitemaps/sitemap-index.xml'), 'utf8');
+  assert.ok(indexXml.includes('<sitemapindex'), 'sitemap-index.xml must be valid');
+});

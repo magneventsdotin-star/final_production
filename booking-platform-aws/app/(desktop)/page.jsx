@@ -2,7 +2,7 @@ import HeroSection from '@/app/components/home/HeroSection'
 import HeroVideosSection from '@/app/components/home/HeroVideosSection'
 import TopPerformerSection from '@/app/components/home/TopPerformerSection'
 import FeaturedArtistsSection from '@/app/components/home/FeaturedArtistsSection'
-import { OccasionsSection, CategoriesSection, PopularCitiesSection } from '@/app/components/home/HomeSeoSections'
+import { OccasionsSection } from '@/app/components/home/HomeSeoSections'
 import WhyChooseSection from '@/app/components/home/WhyChooseSection'
 import HowToBookSection from '@/app/components/home/HowToBookSection'
 import TestimonialsSection from '@/app/components/home/TestimonialsSection'
@@ -117,10 +117,6 @@ export default function HomePage() {
         <ContactSection />
         <SectionDivider className="hp-section-divider--mobile-only" />
         <OccasionsSection />
-        <SectionDivider className="hp-section-divider--mobile-only" />
-        <CategoriesSection />
-        <SectionDivider className="hp-section-divider--mobile-only" />
-        <PopularCitiesSection />
         <SectionDivider className="hp-section-divider--mobile-only" />
         <SeoCardsSection />
       </div>

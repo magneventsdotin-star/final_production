@@ -5,29 +5,30 @@ import Link from 'next/link';
 import FadeSection from '@/app/components/common/FadeSection';
 import Stars from '@/app/components/common/Stars';
 import { formatINR } from '@helpers/formatters';
-import homeArtists from '@/app/constants/homeArtists.json';
+import { useCachedHomeData } from '@/app/utils/homeCacheManager';
 import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 
-const topArtist = homeArtists.artistOfMonth;
-const initialArtist = topArtist
-  ? {
-      name: topArtist.public_alias,
-      public_alias: topArtist.public_alias,
-      alias: topArtist.public_alias,
-      image: topArtist.cover_image_url || topArtist.artist_images?.[0]?.image_url || '/placeholder.png',
-      genres: topArtist.sub_category
-        ? topArtist.sub_category.split(',').map((g) => g.trim().toUpperCase())
-        : [],
-      originalPrice: topArtist.original_price || topArtist.price_max || 0,
-      exclusivePrice: topArtist.exclusive_price || topArtist.price_min || 0,
-      rating: topArtist.rating || 0,
-      bookings: topArtist.successful_bookings || 0,
-      slug: getCanonicalArtistSlug(topArtist),
-    }
-  : null;
+function formatTopArtist(topArtist) {
+  if (!topArtist) return null;
+  return {
+    name: topArtist.public_alias,
+    public_alias: topArtist.public_alias,
+    alias: topArtist.public_alias,
+    image: topArtist.cover_image_url || topArtist.artist_images?.[0]?.image_url || '/assets/home/photos/lux-singer-session.webp',
+    genres: topArtist.sub_category
+      ? topArtist.sub_category.split(',').map((g) => g.trim().toUpperCase())
+      : [],
+    originalPrice: topArtist.original_price || topArtist.price_max || 0,
+    exclusivePrice: topArtist.exclusive_price || topArtist.price_min || 0,
+    rating: topArtist.rating || 0,
+    bookings: topArtist.successful_bookings || 0,
+    slug: getCanonicalArtistSlug(topArtist),
+  };
+}
 
 function TopPerformerSection() {
-  const [artist] = useState(initialArtist);
+  const homeData = useCachedHomeData();
+  const artist = formatTopArtist(homeData?.artistOfMonth);
   const loading = false;
   const [isDesktop, setIsDesktop] = useState(false);
 
@@ -78,6 +79,12 @@ function TopPerformerSection() {
                 alt={artist.name}
                 loading="lazy"
                 decoding="async"
+                onError={(e) => {
+                  if (!e.currentTarget.dataset.fallback) {
+                    e.currentTarget.dataset.fallback = '1';
+                    e.currentTarget.src = '/assets/home/photos/lux-singer-session.webp';
+                  }
+                }}
                 style={{ objectFit: 'cover', objectPosition: 'top center', width: '100%', height: '100%', zIndex: 2 }}
               />
               <div

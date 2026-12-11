@@ -337,6 +337,12 @@ export default function HeroSection() {
                     priority={sIdx === 0}
                     unoptimized
                     sizes="(min-width: 1024px) 480px, 100vw"
+                    onError={(e) => {
+                      if (!e.currentTarget.dataset.fallback) {
+                        e.currentTarget.dataset.fallback = '1';
+                        e.currentTarget.src = '/assets/home/photos/lux-singer-session.webp';
+                      }
+                    }}
                     style={{ objectFit: 'cover' }}
                   />
                 </div>

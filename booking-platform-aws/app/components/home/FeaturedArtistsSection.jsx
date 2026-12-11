@@ -10,7 +10,7 @@ import React, {
 import Link from "next/link";
 import Image from "next/image";
 import Stars from "@/app/components/common/Stars";
-import homeArtists from "@/app/constants/homeArtists.json";
+import { useCachedHomeData } from "@/app/utils/homeCacheManager";
 import { getCanonicalArtistSlug } from "@/app/utils/nameFormatter";
 
 const parseCategory = (artist) => {
@@ -83,7 +83,8 @@ const SkeletonCard = () => (
 function FeaturedArtistsSection() {
   const featuredRef = useRef(null);
   const loading = false;
-  const featuredArtists = useMemo(() => (homeArtists.featured || []).map((artist) => ({
+  const homeData = useCachedHomeData();
+  const featuredArtists = useMemo(() => (homeData?.featured || []).map((artist) => ({
     id: artist.id,
     artist_no: artist.artist_no,
     public_alias: artist.public_alias,
@@ -102,7 +103,7 @@ function FeaturedArtistsSection() {
       ? (artist.bio.length > 95 ? artist.bio.substring(0, 92) + "..." : artist.bio)
       : "Verified live performer available for private and corporate event bookings.",
     img: artist.cover_image_url || artist.artist_images?.[0]?.image_url || null,
-  })), []);
+  })), [homeData]);
 
   const [pauseFeatured, setPauseFeatured] = useState(false);
 
