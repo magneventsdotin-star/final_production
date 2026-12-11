@@ -79,6 +79,7 @@ export default function Footer() {
               <li><Link href="/blog-post" className="lux-footer-link">Blog Post</Link></li>
               <li><Link href="/why-choose" className="lux-footer-link">Why Choose Us</Link></li>
               <li><button type="button" onClick={(e) => triggerModal(e, 'contact')} className="lux-footer-link" style={{ textAlign: 'left', width: '100%', padding: 0 }}>Contact Support</button></li>
+              <li><a href="mailto:support@magnevents.in" className="lux-footer-link">support@magnevents.in</a></li>
             </ul>
           </div>
 
