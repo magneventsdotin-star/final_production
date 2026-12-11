@@ -37,7 +37,7 @@ export default function Footer() {
                 <BrandMark size="sm" light={true} />
               </Link>
             </div>
-            <p className="lux-footer-desc">
+            <p className="lux-footer-desc" style={{ color: '#E8B943' }}>
               Verified live artist booking with 0% commission markup for weddings, private parties & corporate events.
             </p>
             <div className="lux-footer-socials">

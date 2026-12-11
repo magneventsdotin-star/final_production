@@ -89,7 +89,7 @@ export function OccasionsSection() {
         <h2 className="hp-display-title" style={{ fontSize: '1.5rem', marginBottom: '12px' }}>
           Explore <span>Occasions, Categories &amp; Cities</span>
         </h2>
-        <div style={{ display: 'inline-flex', gap: '8px', padding: '4px', borderRadius: '999px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>
+        <div style={{ position: 'relative', zIndex: 10, display: 'inline-flex', gap: '8px', padding: '4px', borderRadius: '999px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>
           {[
             { id: 'occasions', label: 'Every Occasion' },
             { id: 'categories', label: 'Artist Categories' },
