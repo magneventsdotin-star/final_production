@@ -1,0 +1,31 @@
+name: Deploy to AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-southeast-2
+
+      - name: Deploy all portals via AWS SSM
+        run: |
+          aws ssm send-command \
+            --region ap-southeast-2 \
+            --instance-ids "i-0bcae184d6d317f11" \
+            --document-name "AWS-RunShellScript" \
+            --parameters 'commands=[
+              "cd /home/ubuntu/final_production && git pull origin main",
+              "cd /home/ubuntu/final_production/booking-platform-aws && npm install && npm run build && pm2 restart booking-platform || pm2 start npm --name booking-platform -- start",
+              "cd /home/ubuntu/final_production/admin-portal-aws && npm install && npm run build && pm2 restart admin-portal || pm2 start npm --name admin-portal -- start -- -p 3001",
+              "cd /home/ubuntu/final_production/artist-portal-aws && npm install && npm run build && pm2 restart artist-portal || pm2 start npm --name artist-portal -- start -- -p 3002",
+              "pm2 save"
+            ]'
