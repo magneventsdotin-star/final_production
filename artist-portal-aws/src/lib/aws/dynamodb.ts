@@ -1,0 +1,28 @@
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, QueryCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import geoData from '../../data/india-geo.json';
+
+const region = process.env.AWS_REGION || 'ap-south-1';
+
+export const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region }), {
+  marshallOptions: { removeUndefinedValues: true },
+});
+
+export const TABLES = {
+  CORE: process.env.DYNAMODB_TABLE_CORE || 'magnevents-core',
+  BOOKINGS: process.env.DYNAMODB_TABLE_BOOKINGS || 'magnevents-bookings',
+  CONTENT: process.env.DYNAMODB_TABLE_CONTENT || 'magnevents-content',
+  SEO_GEO: process.env.DYNAMODB_TABLE_SEO_GEO || 'magnevents-seo-geo',
+  OPS: process.env.DYNAMODB_TABLE_OPS || 'magnevents-ops',
+};
+
+export function getStaticStates() {
+  return geoData.states || [];
+}
+
+export function getStaticCities(stateId?: string) {
+  const cities = geoData.cities || [];
+  return stateId ? cities.filter((c: any) => c.state_id === stateId) : cities;
+}
+
+export { GetCommand, QueryCommand, PutCommand, UpdateCommand };

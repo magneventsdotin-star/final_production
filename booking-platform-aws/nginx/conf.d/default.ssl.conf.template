@@ -1,0 +1,294 @@
+# ==============================================================================
+# Magnevents Booking Platform - Production Nginx Virtual Host Template (HTTPS + HTTP)
+# Domain: www.magnevents.in & magnevents.in
+# Upstream: nextjs:3000 (Docker internal network)
+# ==============================================================================
+
+upstream nextjs_upstream {
+    server nextjs:3000;
+    keepalive 32;
+}
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+map $http_cookie $has_auth_cookie {
+    default 0;
+    ~*(sb-|supabase|auth|session|token|__Secure-|__Host-) 1;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name www.magnevents.in magnevents.in _;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        allow all;
+        log_not_found off;
+    }
+
+    location = /nginx-health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / {
+        if ($host ~* "^\d+\.\d+\.\d+\.\d+$") {
+            return 301 https://www.magnevents.in$request_uri;
+        }
+        if ($host = "magnevents.in") {
+            return 301 https://www.magnevents.in$request_uri;
+        }
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name www.magnevents.in magnevents.in _;
+
+    ssl_certificate     /etc/letsencrypt/live/magnevents.in/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/magnevents.in/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    client_max_body_size 15m;
+    proxy_connect_timeout 15s;
+    proxy_send_timeout    60s;
+    proxy_read_timeout    60s;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options    "nosniff" always;
+    add_header X-Frame-Options           "SAMEORIGIN" always;
+    add_header Referrer-Policy           "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy        "camera=(), microphone=(), geolocation=()" always;
+
+    access_log /var/log/nginx/access.log main;
+    access_log /var/log/nginx/bot_audit.log bot_audit;
+    error_log  /var/log/nginx/error.log warn;
+
+    location = /api/internal/rate-limit {
+        return 403;
+    }
+
+    location = /_rate_limit_check {
+        internal;
+        proxy_pass http://nextjs_upstream/api/internal/rate-limit;
+        proxy_http_version 1.1;
+        proxy_set_header Connection            "";
+        proxy_pass_request_body              off;
+        proxy_set_header Content-Length        "";
+        proxy_set_header Host                  "www.magnevents.in";
+        proxy_set_header X-Real-IP             $remote_addr;
+        proxy_set_header CF-Connecting-IP      $remote_addr;
+        proxy_set_header X-Original-URI        $request_uri;
+        proxy_set_header X-Original-Method     $request_method;
+        proxy_set_header X-Verified-Search-Bot $verified_search_bot;
+        proxy_set_header X-Internal-RateLimit  "1";
+        proxy_cache off;
+        proxy_no_cache 1;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 2s;
+    }
+
+    location @rate_limited {
+        default_type application/json;
+        add_header Retry-After $rl_retry always;
+        add_header X-RateLimit-Limit $rl_limit always;
+        add_header X-RateLimit-Remaining "0" always;
+        add_header Cache-Control "no-store, private" always;
+        return 429 '{"error":"Too many requests. Maximum $rl_limit requests per hour per IP allowed.","status":429}';
+    }
+
+    location = /nginx-health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location = /api/health {
+        proxy_pass http://nextjs_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host       $host;
+        proxy_set_header X-Real-IP  $remote_addr;
+        proxy_cache off;
+        proxy_no_cache 1;
+        access_log off;
+    }
+
+    location /_next/static/ {
+        proxy_pass http://nextjs_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        access_log off;
+    }
+
+    location ~* ^/(posters/|assets/|images/|favicon\.ico$|site\.webmanifest$|sw\.js$|workbox-[^/]+\.js$|og-image\.jpg$) {
+        proxy_pass http://nextjs_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        expires 30d;
+        add_header Cache-Control "public, max-age=2592000";
+    }
+
+    location ^~ /api/ai-chat {
+        auth_request /_rate_limit_check;
+        auth_request_set $rl_limit $upstream_http_x_ratelimit_limit;
+        auth_request_set $rl_remaining $upstream_http_x_ratelimit_remaining;
+        auth_request_set $rl_retry $upstream_http_x_ratelimit_retry_after;
+        error_page 403 =429 @rate_limited;
+
+        proxy_pass http://nextjs_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        $connection_upgrade;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 120s;
+    }
+
+    location ^~ /internal/ {
+        proxy_pass http://nextjs_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        $connection_upgrade;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache off;
+        proxy_no_cache 1;
+        proxy_cache_bypass 1;
+        add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+        add_header Cache-Control "no-store, private" always;
+    }
+
+    location ~* ^/(robots\.txt|sitemap[^/]*\.xml(\.gz)?|sitemaps/|llms(-full)?\.txt)$ {
+        proxy_pass http://nextjs_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache public_ssr_cache;
+        proxy_cache_key "$scheme$request_method$host$request_uri";
+        proxy_cache_methods GET HEAD;
+        proxy_ignore_headers Cache-Control;
+        proxy_hide_header Cache-Control;
+        proxy_hide_header CDN-Cache-Control;
+        proxy_hide_header Vercel-CDN-Cache-Control;
+        proxy_cache_valid 200 30s;
+        proxy_cache_use_stale error timeout updating http_502 http_503 http_504;
+        add_header Cache-Control "public, max-age=300, must-revalidate" always;
+        add_header CDN-Cache-Control "public, s-maxage=300, must-revalidate" always;
+        add_header X-Cache-Status $upstream_cache_status always;
+    }
+
+    # Public read-only config/promo API endpoints (cached briefly by Nginx & CDN for GET/HEAD; POST bypasses cache automatically)
+    location ~ ^/api/(hero-videos|campaigns/active|settings/(diwali-offer|top-ad|form-offer))$ {
+        auth_request /_rate_limit_check;
+        auth_request_set $rl_limit $upstream_http_x_ratelimit_limit;
+        auth_request_set $rl_remaining $upstream_http_x_ratelimit_remaining;
+        auth_request_set $rl_retry $upstream_http_x_ratelimit_retry_after;
+        error_page 403 =429 @rate_limited;
+        limit_req zone=passive_burst_limit burst=40 nodelay;
+
+        proxy_pass http://nextjs_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection            "";
+        proxy_set_header Host                  $host;
+        proxy_set_header X-Real-IP             $remote_addr;
+        proxy_set_header X-Forwarded-For       $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto     $scheme;
+        proxy_set_header X-Verified-Search-Bot $verified_search_bot;
+
+        proxy_cache public_ssr_cache;
+        proxy_cache_key "$scheme$request_method$host$request_uri";
+        proxy_cache_methods GET HEAD;
+        proxy_cache_valid 200 10m;
+        proxy_cache_use_stale error timeout updating http_502 http_503 http_504;
+        add_header X-Cache-Status $upstream_cache_status always;
+    }
+
+    location /api/ {
+        auth_request /_rate_limit_check;
+        auth_request_set $rl_limit $upstream_http_x_ratelimit_limit;
+        auth_request_set $rl_remaining $upstream_http_x_ratelimit_remaining;
+        auth_request_set $rl_retry $upstream_http_x_ratelimit_retry_after;
+        error_page 403 =429 @rate_limited;
+        limit_req zone=passive_burst_limit burst=40 nodelay;
+
+        proxy_pass http://nextjs_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade              $http_upgrade;
+        proxy_set_header Connection           $connection_upgrade;
+        proxy_set_header Host                 $host;
+        proxy_set_header X-Real-IP            $remote_addr;
+        proxy_set_header X-Forwarded-For      $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto    $scheme;
+        proxy_set_header X-Verified-Search-Bot $verified_search_bot;
+        proxy_cache off;
+        proxy_no_cache 1;
+        proxy_cache_bypass 1;
+    }
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        allow all;
+        log_not_found off;
+    }
+
+    location / {
+        if ($host ~* "^\d+\.\d+\.\d+\.\d+$") {
+            return 301 https://www.magnevents.in$request_uri;
+        }
+        if ($host = "magnevents.in") {
+            return 301 https://www.magnevents.in$request_uri;
+        }
+
+        auth_request /_rate_limit_check;
+        auth_request_set $rl_limit $upstream_http_x_ratelimit_limit;
+        auth_request_set $rl_remaining $upstream_http_x_ratelimit_remaining;
+        auth_request_set $rl_retry $upstream_http_x_ratelimit_retry_after;
+        error_page 403 =429 @rate_limited;
+
+        proxy_pass http://nextjs_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade               $http_upgrade;
+        proxy_set_header Connection            $connection_upgrade;
+        proxy_set_header Host                  $host;
+        proxy_set_header X-Real-IP             $remote_addr;
+        proxy_set_header X-Forwarded-For       $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto     $scheme;
+        proxy_set_header X-Verified-Search-Bot $verified_search_bot;
+
+        proxy_cache public_ssr_cache;
+        proxy_cache_key "$scheme$request_method$host$request_uri";
+        proxy_cache_methods GET HEAD;
+        proxy_cache_valid 200 5m;
+        proxy_cache_valid 301 308 1h;
+        proxy_cache_bypass $has_auth_cookie $http_authorization;
+        proxy_no_cache $has_auth_cookie $http_authorization $upstream_http_set_cookie;
+        proxy_cache_use_stale error timeout updating http_502 http_503 http_504;
+        add_header X-Cache-Status $upstream_cache_status always;
+    }
+}

@@ -1,0 +1,183 @@
+{
+  "featured": [
+    {
+      "id": "fbd98968-61ef-4f5d-9c5a-60fb14cd517e",
+      "artist_no": 5,
+      "public_alias": "Vipul [MGV-4GRA]",
+      "slug": "vipul-4gra",
+      "category": "Singer",
+      "sub_category": "Bollywood, Bollywood Retro, Sufi, Gazals, Punjabi",
+      "city": "Delhi",
+      "state": "Delhi",
+      "performing_language": "Hindi",
+      "successful_bookings": 15,
+      "rating": 4,
+      "bio": "A talented musician celebrated for heartfelt performances, seamless audience connection, and an unforgettable live sound.",
+      "cover_image_url": "/assets/home/profile/featured-vipul-4gra.jpeg",
+      "artist_images": [
+        {
+          "image_url": "/assets/home/profile/featured-vipul-4gra.jpeg"
+        }
+      ]
+    },
+    {
+      "id": "dc8e3224-fee3-4fdb-bff2-5bfb25d694cd",
+      "artist_no": 9,
+      "public_alias": "Aatir [MGV-WS6F]",
+      "slug": "aatir-ws6f",
+      "category": "Singer",
+      "sub_category": "Bollywood, , Bollywood Retro, Punjabi",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "performing_language": "Hindi, Punjabi",
+      "successful_bookings": 37,
+      "rating": 5,
+      "bio": "AAA live is one of the most entertaining artist in Delhi, Famous for his powerpacked shows.",
+      "cover_image_url": "/assets/home/profile/featured-aatir-ws6f.jpg",
+      "artist_images": [
+        {
+          "image_url": "/assets/home/profile/featured-aatir-ws6f.jpg"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/5f6645fb-6e20-43dd-97ba-bf0a844a6e44.jpg"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/ac1b20bc-8c02-4fc1-a034-bcead3a66a42.jpg"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/b92e27bb-5a6a-4715-835d-8840add60fc3.jpg"
+        }
+      ]
+    },
+    {
+      "id": "293269b2-4c7b-42f9-b310-9a21e36ce728",
+      "artist_no": 1,
+      "public_alias": "Aryan [MGV-AYM5]",
+      "slug": "ive",
+      "category": "Singer",
+      "sub_category": "Bollywood, Bollywood Retro",
+      "city": "Delhi",
+      "state": "Delhi",
+      "performing_language": "Hindi",
+      "successful_bookings": 5,
+      "rating": 5,
+      "bio": "A captivating performer who blends soulful vocals with engaging stage presence, creating memorable experiences for every audience.",
+      "cover_image_url": "/assets/home/profile/featured-ive.jpeg",
+      "artist_images": [
+        {
+          "image_url": "/assets/home/profile/featured-ive.jpeg"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/2b334cb8-0167-4300-a9d1-1698563c07d9.jpeg"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/2ab8b7eb-2a5c-4426-bb69-32f6694e3ee7.jpeg"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/fa3ee6a7-8cc3-47fb-9884-05a906af6d17.jpeg"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/c18ad049-7084-4f9d-b959-c983d4f260e5.jpeg"
+        }
+      ]
+    },
+    {
+      "id": "3d4ea4a1-545d-4d5c-8297-d4c28fabbf21",
+      "artist_no": 10,
+      "public_alias": "Nilesh [MGV-D7C2]",
+      "slug": "nilesh-d7c2",
+      "category": "Singer",
+      "sub_category": "Bollywood, , Bollywood Retro, Sufi, Punjabi",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "performing_language": "Hindi, Punjabi",
+      "successful_bookings": 13,
+      "rating": 4.2,
+      "bio": "Neel is one of the most experienced singer in NCR music scene performing for last 20 years.",
+      "cover_image_url": "/assets/home/profile/featured-nilesh-d7c2.jpg",
+      "artist_images": [
+        {
+          "image_url": "/assets/home/profile/featured-nilesh-d7c2.jpg"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/aaf65fbd-fe74-42d0-b072-ebc00f291594.jpg"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/e2eca28d-623d-4832-8ca7-6e8983c7a2d2.jpg"
+        }
+      ]
+    },
+    {
+      "id": "8d6b7e3b-4b2a-4924-98d6-a133f2910cb2",
+      "artist_no": 21,
+      "public_alias": "Ridam [MGV-MJ6P]",
+      "slug": "ridam-mj6p",
+      "category": "Singer",
+      "sub_category": "Bollywood, Bollywood Retro, Western Pop, Western Retro, Western Rock",
+      "city": "Delhi",
+      "state": "Delhi",
+      "performing_language": "Hindi, English, Punjabi",
+      "successful_bookings": 77,
+      "rating": 4.7,
+      "bio": "RDM is highly driven and passionate acoustic vocalist and dynamic\nmusical band, delivering soul-stirring performances that blend raw\nemotion with refined artistry. Known for her magnetic stage presence and\nheartfelt vocals, She transforms live shows into unforgettable\nexperiences that linger in the hearts of her audience.",
+      "cover_image_url": "/assets/home/profile/featured-ridam-mj6p.JPG",
+      "artist_images": [
+        {
+          "image_url": "/assets/home/profile/featured-ridam-mj6p.JPG"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/202ff65a-27eb-4eb7-affe-fe60121195be.png"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/898ec662-646e-4a07-9606-365e1249deba.jpg"
+        }
+      ]
+    },
+    {
+      "id": "9d7e53a6-9caa-4e2d-a3c1-d2962d4718dc",
+      "artist_no": 4,
+      "public_alias": "Harshit [MGV-JEQA]",
+      "slug": "harshit-jeqa",
+      "category": "Singer",
+      "sub_category": "Bollywood, Bollywood Retro, Punjabi, Sufi, divotional",
+      "city": "Delhi",
+      "state": "Delhi",
+      "performing_language": "Hindi, English, Punjabi",
+      "successful_bookings": 75,
+      "rating": 5,
+      "bio": "Combining powerful vocals with dynamic stagecraft, this artist creates an immersive atmosphere that keeps audiences engaged from start to finish.",
+      "cover_image_url": "/assets/home/profile/featured-harshit-jeqa.png",
+      "artist_images": [
+        {
+          "image_url": "/assets/home/profile/featured-harshit-jeqa.png"
+        },
+        {
+          "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/304b876d-440a-42e8-b308-4347d9ec4bfd.jpeg"
+        }
+      ]
+    }
+  ],
+  "artistOfMonth": {
+    "id": "9d7e53a6-9caa-4e2d-a3c1-d2962d4718dc",
+    "artist_no": 4,
+    "public_alias": "Harshit [MGV-JEQA]",
+    "slug": "harshit-jeqa",
+    "category": "Singer",
+    "sub_category": "Bollywood, Bollywood Retro, Punjabi, Sufi, divotional",
+    "city": "Delhi",
+    "state": "Delhi",
+    "performing_language": "Hindi, English, Punjabi",
+    "successful_bookings": 75,
+    "rating": 5,
+    "bio": "Combining powerful vocals with dynamic stagecraft, this artist creates an immersive atmosphere that keeps audiences engaged from start to finish.",
+    "cover_image_url": "/assets/home/profile/aom-harshit-jeqa.png",
+    "artist_images": [
+      {
+        "image_url": "/assets/home/profile/aom-harshit-jeqa.png"
+      },
+      {
+        "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/304b876d-440a-42e8-b308-4347d9ec4bfd.jpeg"
+      }
+    ]
+  }
+}
