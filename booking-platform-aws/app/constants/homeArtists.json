@@ -178,6 +178,8 @@
       {
         "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/304b876d-440a-42e8-b308-4347d9ec4bfd.jpeg"
       }
-    ]
+    ],
+    "original_price": 9999,
+    "exclusive_price": 6999
   }
 }

@@ -78,9 +78,22 @@ function TopPerformerSection() {
                 alt={artist.name}
                 loading="lazy"
                 decoding="async"
-                style={{ objectFit: 'cover', objectPosition: 'center', width: '100%', height: '100%', zIndex: 2 }}  
+                style={{ objectFit: 'cover', objectPosition: 'top center', width: '100%', height: '100%', zIndex: 2 }}
               />
-              <div className="hp-aom-badge" style={{ zIndex: 10 }}>
+              <div
+                className="hp-aom-badge"
+                style={{
+                  zIndex: 10,
+                  top: 'auto',
+                  bottom: '10px',
+                  left: '10px',
+                  right: 'auto',
+                  transform: 'none',
+                  padding: '5px 10px',
+                  fontSize: '0.68rem',
+                  borderRadius: '999px',
+                }}
+              >
                 <span className="hp-aom-badge-icon">🏆</span>
                 Artist of the Month
               </div>
