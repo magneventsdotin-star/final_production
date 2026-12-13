@@ -164,7 +164,7 @@ export const useArtists = (itemsPerPage = 15) => {
         }
       }
 
-      if (data) {
+      if (data && data.length > 0) {
         const formattedArtists = data.map(artist => formatArtistRecord(artist, city, false));
         setArtists(formattedArtists);
         setFallbackNotice(null);
@@ -176,6 +176,11 @@ export const useArtists = (itemsPerPage = 15) => {
           fallbackNotice: null, 
           timestamp: Date.now() 
         });
+      } else {
+        const fallbackList = (homeArtists.featured || []).map((a) => formatArtistRecord(a, city));
+        setArtists(fallbackList);
+        setTotalPages(1);
+        setFallbackNotice(null);
       }
     } catch (err) {
       console.error('Error fetching artists, falling back to local roster:', err);
