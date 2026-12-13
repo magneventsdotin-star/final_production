@@ -16,7 +16,13 @@ function getAllowedEmails(): Set<string> {
 }
 
 export async function GET(request: NextRequest) {
-  const origin = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
+  const forwardedHost = request.headers.get('x-forwarded-host') || request.headers.get('host');
+  const forwardedProto = request.headers.get('x-forwarded-proto') || 'https';
+  const origin =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (forwardedHost && !forwardedHost.includes('localhost') && !forwardedHost.includes('127.0.0.1')
+      ? `${forwardedProto}://${forwardedHost}`
+      : request.nextUrl.origin);
   const redirectUri = `${origin}/api/admin/auth/google/callback`;
   const code = request.nextUrl.searchParams.get('code');
   const state = request.nextUrl.searchParams.get('state');
