@@ -10,12 +10,12 @@ import {
 
 const CLOUDFLARE_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_BASE_URL || 'https://customer-placeholder.cloudflarestream.com/';
 
-// Strict PII-free column whitelist — NEVER fetches name, stage_name, email, phone, address, or social handles
+
 export const SAFE_ARTIST_PUBLIC_COLUMNS = SAFE_PUBLIC_ARTIST_COLUMNS_V2;
 
 const clientArtistsCache = new Map();
 const featuredCache = new Map();
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5m client cache to cut redundant Supabase list egress
+const CACHE_TTL_MS = 5 * 60 * 1000; 
 
 const constructCloudflareUrl = (url) => {
   if (!url) return '';
@@ -164,17 +164,23 @@ export const useArtists = (itemsPerPage = 15) => {
         }
       }
 
-      if (data && data.length > 0) {
-        const formattedArtists = data.map(artist => formatArtistRecord(artist, city, false));
+      const res = await fetch(
+        `/api/artists?category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`
+      );
+      const json = await res.json();
+      const dbArtists = Array.isArray(json.artists) ? json.artists : [];
+
+      if (dbArtists.length > 0) {
+        const formattedArtists = dbArtists.map((artist) => formatArtistRecord(artist, city, false));
         setArtists(formattedArtists);
         setFallbackNotice(null);
-        const total = Math.ceil((count || 0) / itemsPerPage);
+        const total = Math.ceil(formattedArtists.length / itemsPerPage);
         setTotalPages(total || 1);
-        clientArtistsCache.set(cacheKey, { 
-          artists: formattedArtists, 
-          totalPages: total || 1, 
-          fallbackNotice: null, 
-          timestamp: Date.now() 
+        clientArtistsCache.set(cacheKey, {
+          artists: formattedArtists,
+          totalPages: total || 1,
+          fallbackNotice: null,
+          timestamp: Date.now(),
         });
       } else {
         const fallbackList = (homeArtists.featured || []).map((a) => formatArtistRecord(a, city));
