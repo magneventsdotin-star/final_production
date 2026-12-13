@@ -1,10 +1,26 @@
-import { createClient } from '@supabase/supabase-js';
+const noopChain = () => {
+  const result = { data: [], error: null, count: 0 };
+  const proxy: any = new Proxy(() => proxy, {
+    get: (_, prop) => {
+      if (prop === 'then') return (resolve: any) => resolve(result);
+      if (prop === 'single' || prop === 'maybeSingle') {
+        return () => Promise.resolve({ data: null, error: null });
+      }
+      return () => proxy;
+    },
+  });
+  return proxy;
+};
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
-const supabaseKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  'placeholder-key';
-
-export const supabase = createClient(supabaseUrl, supabaseKey);
-export default supabase;
+export const supabaseAdmin = {
+  from: () => noopChain(),
+  rpc: () => Promise.resolve({ data: null, error: null }),
+  auth: {
+    admin: {
+      listUsers: () => Promise.resolve({ data: { users: [] }, error: null }),
+      deleteUser: () => Promise.resolve({ data: null, error: null }),
+      createUser: () => Promise.resolve({ data: { user: null }, error: null }),
+      updateUserById: () => Promise.resolve({ data: { user: null }, error: null }),
+    },
+  },
+};
