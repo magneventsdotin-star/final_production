@@ -1,0 +1,90 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { scanItems, putItem, updateItem, deleteItem } from '@/lib/aws/dynamo';
+
+export const dynamic = 'force-dynamic';
+
+const TABLE_MAP: Record<string, string> = {
+  artists: 'artists',
+  artist_requests: 'artists',
+  performer_applications: 'artists',
+  bookings: 'bookings',
+  requests: 'bookings',
+  client_requests: 'bookings',
+  analytics: 'analytics_events',
+  analytics_events: 'analytics_events',
+  campaigns: 'campaigns',
+  campaign_offers: 'campaigns',
+  admins: 'admins',
+  admin_approvals: 'admins',
+  profiles: 'admins',
+};
+
+function resolveTable(table: string): string {
+  return TABLE_MAP[table] || 'settings';
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { table, action = 'select', filters = [], order, limit, payload, key } = body;
+    if (!table) {
+      return NextResponse.json({ data: [], error: { message: 'Missing table' }, count: 0 }, { status: 400 });
+    }
+
+    const dynamoTable = resolveTable(table);
+
+    if (action === 'insert' && payload) {
+      const item = Array.isArray(payload) ? payload[0] : payload;
+      const saved = await putItem(dynamoTable, {
+        ...item,
+        id: item.id || `${table}_${Date.now()}`,
+        created_at: item.created_at || new Date().toISOString(),
+      });
+      return NextResponse.json({ data: [saved], error: null, count: 1 });
+    }
+
+    if (action === 'update' && payload && key) {
+      const updated = await updateItem(dynamoTable, key, payload);
+      return NextResponse.json({ data: [updated], error: null, count: 1 });
+    }
+
+    if (action === 'delete' && key) {
+      await deleteItem(dynamoTable, key);
+      return NextResponse.json({ data: [], error: null, count: 0 });
+    }
+
+    // Default: select
+    let items = await scanItems(dynamoTable, { Limit: limit || 500 });
+
+    // Apply simple equality filters if provided
+    if (Array.isArray(filters) && filters.length > 0) {
+      items = items.filter((item: any) =>
+        filters.every((f: any) => {
+          if (f.op === 'eq') return item[f.col] === f.val;
+          if (f.op === 'neq') return item[f.col] !== f.val;
+          return true;
+        })
+      );
+    }
+
+    // Apply ordering
+    if (order?.col) {
+      const asc = order.ascending !== false;
+      items.sort((a: any, b: any) => {
+        const va = a[order.col] ?? '';
+        const vb = b[order.col] ?? '';
+        if (va < vb) return asc ? -1 : 1;
+        if (va > vb) return asc ? 1 : -1;
+        return 0;
+      });
+    }
+
+    return NextResponse.json({ data: items, error: null, count: items.length });
+  } catch (error: any) {
+    console.error('DynamoDB /api/db error:', error);
+    return NextResponse.json(
+      { data: [], error: { message: error?.message || 'DynamoDB query failed' }, count: 0 },
+      { status: 500 }
+    );
+  }
+}
