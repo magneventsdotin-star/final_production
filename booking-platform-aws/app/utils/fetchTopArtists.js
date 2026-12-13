@@ -29,7 +29,7 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     price_min: 15000,
     price_max: 50000,
     bio: 'Renowned Bollywood playback and live performer delivering high-energy wedding and private event concerts across India.',
-    img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/1aebea4e-76c8-428b-97e1-38db4bb57eca.jpeg',
+    img: '/assets/home/profile/featured-vipul-4gra.jpeg',
     galleryImages: [],
     isFromCity: false,
     slug: 'roh-live'
@@ -48,7 +48,7 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     price_min: 12000,
     price_max: 45000,
     bio: 'Soulful acoustic vocalist and stage performer specializing in Bollywood classics, contemporary melodies, and Sufi nights.',
-    img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/1aebea4e-76c8-428b-97e1-38db4bb57eca.jpeg',
+    img: '/assets/home/profile/featured-nilesh-d7c2.jpg',
     galleryImages: [],
     isFromCity: false,
     slug: 'rdm-live'
@@ -67,7 +67,7 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     price_min: 15000,
     price_max: 55000,
     bio: 'Versatile vocalist with electrifying stage presence for grand wedding sangeets, corporate galas, and concert nights.',
-    img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/1aebea4e-76c8-428b-97e1-38db4bb57eca.jpeg',
+    img: '/assets/home/profile/featured-ridam-mj6p.JPG',
     galleryImages: [],
     isFromCity: false,
     slug: 'nil-live'
@@ -86,7 +86,7 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     price_min: 10000,
     price_max: 35000,
     bio: 'Dynamic acoustic guitarist and live singer performing unforgettable singalongs and Bollywood unplugged sets.',
-    img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/1aebea4e-76c8-428b-97e1-38db4bb57eca.jpeg',
+    img: '/assets/home/profile/featured-aatir-ws6f.jpg',
     galleryImages: [],
     isFromCity: false,
     slug: 'aaa-live'
@@ -105,7 +105,7 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     price_min: 15000,
     price_max: 60000,
     bio: 'High-energy live performer blending Bollywood chartbusters with high-octane Punjabi beats and soulful melodies.',
-    img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/1aebea4e-76c8-428b-97e1-38db4bb57eca.jpeg',
+    img: '/assets/home/profile/featured-harshit-jeqa.png',
     galleryImages: [],
     isFromCity: false,
     slug: 'vb-live'
