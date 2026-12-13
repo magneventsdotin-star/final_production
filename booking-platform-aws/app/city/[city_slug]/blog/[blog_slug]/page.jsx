@@ -165,7 +165,7 @@ export default async function CityBlogPage({ params }) {
       },
       "headline": blog.seo_title || blog.title,
       "description": blog.meta_description,
-      "image": blog.featured_image_url || "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+      "image": blog.featured_image_url || "/assets/home/profile/featured-vipul-4gra.jpeg",
       "datePublished": blog.published_at || blog.created_at,
       "dateModified": blog.updated_at || blog.created_at,
       "author": {

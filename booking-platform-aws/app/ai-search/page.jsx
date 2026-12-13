@@ -19,7 +19,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 85,
     price_min: 10000,
     price_max: 35000,
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/1aebea4e-76c8-428b-97e1-38db4bb57eca.jpeg",
+    img: "/assets/home/profile/featured-vipul-4gra.jpeg",
     slug: "madhur"
   },
   {
@@ -32,7 +32,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 75,
     price_min: 6000,
     price_max: 15000,
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/65d89432-5792-4a36-b194-8e8ec201279a.jpeg",
+    img: "/assets/home/profile/featured-nilesh-d7c2.jpg",
     slug: "harshit-singh"
   },
   {
@@ -45,7 +45,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 77,
     price_min: 16000,
     price_max: 45000,
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/b8a34314-3bd3-408a-b53c-d94af404986b.JPG",
+    img: "/assets/home/profile/featured-ridam-mj6p.JPG",
     slug: "ridam"
   },
   {
@@ -58,7 +58,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 65,
     price_min: 15000,
     price_max: 40000,
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/5395cebe-5426-4b02-b782-7680026c6e0f.jpg",
+    img: "/assets/home/profile/featured-aatir-ws6f.jpg",
     slug: "aatir"
   },
   {
@@ -71,7 +71,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 42,
     price_min: 8000,
     price_max: 20000,
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/e37b24a4-0cb3-4ef4-b930-afc680e23882.jpeg",
+    img: "/assets/home/profile/featured-harshit-jeqa.png",
     slug: "gaurav"
   },
   {
@@ -84,7 +84,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 38,
     price_min: 7000,
     price_max: 25000,
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/0b48ccea-4fcd-4eb4-bdf5-dc059a9ba4e0.jpeg",
+    img: "/assets/home/profile/featured-ive.jpeg",
     slug: "vipul-kumar"
   },
   {
@@ -97,7 +97,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 35,
     price_min: 6000,
     price_max: 18000,
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/ae6d5914-ca49-4300-acfd-e97c8c605df5.jpeg",
+    img: "/assets/home/profile/featured-vipul-4gra.jpeg",
     slug: "arman-azmi"
   },
   {
@@ -110,7 +110,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 30,
     price_min: 7000,
     price_max: 15000,
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/38c91e71-c0f9-4a46-8fba-620efc7f8b9e.jpeg",
+    img: "/assets/home/profile/featured-nilesh-d7c2.jpg",
     slug: "abhishek"
   },
   {
@@ -123,7 +123,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 44,
     price_min: 8000,
     price_max: 20000,
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/duo-musical-performance.webp",
+    img: "/assets/home/profile/featured-ridam-mj6p.JPG",
     slug: "kavya-sharma"
   },
   {
@@ -136,7 +136,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 92,
     price_min: 22000,
     price_max: 60000,
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-live-band-concert.webp",
+    img: "/assets/home/profile/featured-aatir-ws6f.jpg",
     slug: "the-delhi-sufi-rock-collective"
   }
 ];
@@ -203,7 +203,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 85,
     bio: "Versatile Bollywood & Sufi vocalist performing soulful acoustics and upbeat party tracks.",
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+    img: "/assets/home/profile/featured-harshit-jeqa.png",
     slug: "aar-live"
   },
   {
@@ -219,7 +219,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 5.0,
     successful_bookings: 62,
     bio: "Soulful Ghazal and Sufi specialist with 10+ years of stage experience.",
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+    img: "/assets/home/profile/featured-ive.jpeg",
     slug: "riy-live"
   },
   {
@@ -235,7 +235,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 110,
     bio: "4-piece high energy live band with complete sound and instruments.",
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+    img: "/assets/home/profile/featured-vipul-4gra.jpeg",
     slug: "aco-live"
   },
   {
@@ -251,7 +251,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.8,
     successful_bookings: 95,
     bio: "Dynamic DJ with live percussionist for corporate galas and wedding sangeet.",
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+    img: "/assets/home/profile/featured-nilesh-d7c2.jpg",
     slug: "kar-live"
   },
   {
@@ -267,7 +267,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 48,
     bio: "Intimate acoustic guitar and vocal duo for private parties and cafe gigs.",
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+    img: "/assets/home/profile/featured-ridam-mj6p.JPG",
     slug: "kab-live"
   }
 ];
@@ -674,7 +674,7 @@ function AISearchContent() {
                   <div key={artist.id} className="lux-ai-artist-card">
                     <div className="lux-ai-artist-thumb-wrap">
                       <Image
-                        src={artist.img || "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp"}
+                        src={artist.img || "/assets/home/profile/featured-aatir-ws6f.jpg"}
                         alt={artist.name}
                         width={400}
                         height={260}

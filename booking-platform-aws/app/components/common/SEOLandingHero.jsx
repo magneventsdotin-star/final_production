@@ -34,7 +34,7 @@ const MODAL_EVENT_TYPES = [
   'Anniversary Celebration',
 ];
 
-const DEFAULT_FALLBACK_IMAGE = "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp";
+const DEFAULT_FALLBACK_IMAGE = "/assets/home/profile/featured-vipul-4gra.jpeg";
 
 // Helper to format default date to next week
 const getNextWeekDate = () => {

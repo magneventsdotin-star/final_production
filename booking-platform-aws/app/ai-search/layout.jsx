@@ -38,7 +38,7 @@ export const metadata = {
     siteName: "Magnevents",
     images: [
       {
-        url: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-live-band-concert.webp",
+        url: "/assets/home/profile/featured-vipul-4gra.jpeg",
         width: 1200,
         height: 630,
         alt: "Magnevents AI Event & Musician Search"
@@ -51,7 +51,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "AI Event & Artist Search | Magnevents",
     description: "Match verified singers, bands & DJs in seconds with deep AI reasoning and direct pricing.",
-    images: ["https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-live-band-concert.webp"]
+    images: ["/assets/home/profile/featured-nilesh-d7c2.jpg"]
   }
 };
 

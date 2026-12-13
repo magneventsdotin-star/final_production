@@ -22,7 +22,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 85,
     bio: "Versatile Bollywood & Sufi vocalist performing soulful acoustics and upbeat party tracks.",
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+    img: "/assets/home/profile/featured-vipul-4gra.jpeg",
     slug: "aar-live"
   },
   {
@@ -39,7 +39,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 5.0,
     successful_bookings: 62,
     bio: "Soulful Ghazal and Sufi specialist with 10+ years of stage experience.",
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+    img: "/assets/home/profile/featured-nilesh-d7c2.jpg",
     slug: "riy-live"
   },
   {
@@ -56,7 +56,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 110,
     bio: "4-piece high energy live band with complete sound and instruments.",
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+    img: "/assets/home/profile/featured-ridam-mj6p.JPG",
     slug: "aco-live"
   },
   {
@@ -73,7 +73,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.8,
     successful_bookings: 95,
     bio: "Dynamic DJ with live percussionist for corporate galas and wedding sangeet.",
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+    img: "/assets/home/profile/featured-aatir-ws6f.jpg",
     slug: "kar-live"
   },
   {
@@ -90,7 +90,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 48,
     bio: "Intimate acoustic guitar and vocal duo for private parties and cafe gigs.",
-    img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
+    img: "/assets/home/profile/featured-harshit-jeqa.png",
     slug: "kab-live"
   }
 ];

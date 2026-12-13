@@ -6,21 +6,21 @@ export const HERO_STATS = [
 
 export const HERO_SPOTLIGHT_SLIDES = [
   "/heroSec_3.webp",
-  "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/heroSec/3.webp",
-  "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/heroSec/2.webp",
-  "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/heroSec/4.webp",
-  "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/heroSec/5.webp",
-  "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/heroSec/1.webp",
+  "/assets/home/profile/featured-vipul-4gra.jpeg",
+  "/assets/home/profile/featured-nilesh-d7c2.jpg",
+  "/assets/home/profile/featured-ridam-mj6p.JPG",
+  "/assets/home/profile/featured-aatir-ws6f.jpg",
+  "/assets/home/profile/featured-harshit-jeqa.png",
 ];
 
 export const ARTIST_CATEGORIES = [
-  { label: 'Singers',      image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp', query: 'Singer', startingPrice: 'Starting 3999/-' },
-  { label: 'Live Bands',   image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-live-band-concert.webp', query: 'Band', startingPrice: 'Starting 14999/-' },
-  { label: 'DJs',          image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-percussion-dj-thumb.webp', query: 'Dj', startingPrice: 'Starting 9999/-' },
-  { label: 'Comedians',    image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/standup-comedian.webp', query: 'Comedian', startingPrice: 'Top Talent' },
-  { label: 'Anchors',      image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/wedding-anchor-stage.webp', query: 'Emcee', startingPrice: 'Top Talent' },
-  { label: 'Dancers',      image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-wedding-celebration.webp', query: 'Dancer', startingPrice: 'Top Talent' },
-  { label: 'Magicians',    image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-hero-artist.webp', query: 'Magician', startingPrice: 'Top Talent' },
+  { label: 'Singers',      image: '/assets/home/profile/featured-ive.jpeg', query: 'Singer', startingPrice: 'Starting 3999/-' },
+  { label: 'Live Bands',   image: '/assets/home/profile/featured-vipul-4gra.jpeg', query: 'Band', startingPrice: 'Starting 14999/-' },
+  { label: 'DJs',          image: '/assets/home/profile/featured-nilesh-d7c2.jpg', query: 'Dj', startingPrice: 'Starting 9999/-' },
+  { label: 'Comedians',    image: '/assets/home/profile/featured-ridam-mj6p.JPG', query: 'Comedian', startingPrice: 'Top Talent' },
+  { label: 'Anchors',      image: '/assets/home/profile/featured-aatir-ws6f.jpg', query: 'Emcee', startingPrice: 'Top Talent' },
+  { label: 'Dancers',      image: '/assets/home/profile/featured-harshit-jeqa.png', query: 'Dancer', startingPrice: 'Top Talent' },
+  { label: 'Magicians',    image: '/assets/home/profile/featured-ive.jpeg', query: 'Magician', startingPrice: 'Top Talent' },
 ]
 
 
@@ -216,12 +216,12 @@ export const ALL_ARTISTS = [
 ]
 
 export const GALLERY_ITEMS = [
-  { id: 1, img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-hero-artist.webp', title: 'Grand Finale Gurgaon', size: 'large' },
-  { id: 2, img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-wedding-celebration.webp', title: 'Palace Wedding Jaipur', size: 'small' },
-  { id: 3, img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-live-band-concert.webp', title: 'Corporate Gala Delhi', size: 'small' },
-  { id: 4, img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp', title: 'Intimate Soiree Noida', size: 'medium' },
-  { id: 5, img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/male-singer-acoustic.webp', title: 'Acoustic Night', size: 'medium' },
-  { id: 6, img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/wedding-anchor-stage.webp', title: 'Star Anchor Session', size: 'large' }
+  { id: 1, img: '/assets/home/profile/featured-vipul-4gra.jpeg', title: 'Grand Finale Gurgaon', size: 'large' },
+  { id: 2, img: '/assets/home/profile/featured-nilesh-d7c2.jpg', title: 'Palace Wedding Jaipur', size: 'small' },
+  { id: 3, img: '/assets/home/profile/featured-ridam-mj6p.JPG', title: 'Corporate Gala Delhi', size: 'small' },
+  { id: 4, img: '/assets/home/profile/featured-aatir-ws6f.jpg', title: 'Intimate Soiree Noida', size: 'medium' },
+  { id: 5, img: '/assets/home/profile/featured-harshit-jeqa.png', title: 'Acoustic Night', size: 'medium' },
+  { id: 6, img: '/assets/home/profile/featured-ive.jpeg', title: 'Star Anchor Session', size: 'large' }
 ]
 
 export const HOW_TO_BOOK_STEPS = [
@@ -398,21 +398,21 @@ export const SERVICES = [
   {
     title: 'Book a Singer for House Parties',
     desc: 'Solo vocals, intimate setups, quick confirmation.',
-    image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp',
+    image: '/assets/home/profile/featured-vipul-4gra.jpeg',
   },
   {
     title: 'Book a Live Band for Weddings',
     desc: 'Full wedding energy with stage-ready performance.',
-    image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-wedding-celebration.webp',
+    image: '/assets/home/profile/featured-nilesh-d7c2.jpg',
   },
   {
     title: 'Hire a Live Band for Corporate Event',
     desc: 'Professional sets for launches, dinners, and galas.',
-    image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-live-band-concert.webp',
+    image: '/assets/home/profile/featured-ridam-mj6p.JPG',
   },
   {
     title: 'Book Your Event',
     desc: 'Contact us for solo singers, bands, and Sufi performances.',
-    image: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-hero-artist.webp',
+    image: '/assets/home/profile/featured-aatir-ws6f.jpg',
   },
 ]
