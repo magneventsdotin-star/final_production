@@ -195,23 +195,14 @@ export default function AnalyticsPage() {
 
   const fetchRecords = async (showToast = false) => {
     try {
-      // 1. Fetch count + recent 500 records in 1 bounded roundtrip (avoid multi-thousand row preloads)
-      const analyticsColumns = 'id, created_at, path, type, user_agent, ip_hash, session_id, ip_address, city, region, country, device_type, browser, os, referrer, details';
-      const [countRes, firstChunkRes] = await Promise.all([
-        supabase.from('analytics').select('id', { count: 'exact', head: true }),
-        supabase
-          .from('analytics')
-          .select(analyticsColumns)
-          .order('created_at', { ascending: false })
-          .range(0, 499)
-      ]);
+      const res = await fetch('/api/analytics', { cache: 'no-store' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to fetch visitor logs');
 
-      if (firstChunkRes.error) throw firstChunkRes.error;
-
-      const totalCount = countRes.count ?? (firstChunkRes.data?.length || 0);
+      const totalCount = json.count ?? (json.data?.length || 0);
       setTotalDbCount(totalCount);
 
-      const firstChunk = (firstChunkRes.data || []).filter((r: AnalyticsRecord) => !isLocalRecord(r));
+      const firstChunk = (json.data || []).filter((r: AnalyticsRecord) => !isLocalRecord(r));
       setRecords(firstChunk);
       setLoading(false);
 
