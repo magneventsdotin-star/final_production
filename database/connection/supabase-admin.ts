@@ -16,6 +16,9 @@ export const supabaseAdmin = {
   from: () => noopChain(),
   rpc: () => Promise.resolve({ data: null, error: null }),
   auth: {
+    getSession: () => Promise.resolve({ data: { session: null }, error: null }),
+    signOut: () => Promise.resolve({ error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
     admin: {
       listUsers: () => Promise.resolve({ data: { users: [] }, error: null }),
       deleteUser: () => Promise.resolve({ data: null, error: null }),
@@ -24,3 +27,5 @@ export const supabaseAdmin = {
     },
   },
 };
+
+export const supabase = supabaseAdmin;
