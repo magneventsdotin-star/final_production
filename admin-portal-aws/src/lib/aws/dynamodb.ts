@@ -2,7 +2,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, QueryCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import geoData from '@/data/india-geo.json';
 
-const region = process.env.AWS_REGION || 'ap-south-1';
+const region = process.env.AWS_REGION || 'ap-southeast-2';
 
 export const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region }), {
   marshallOptions: { removeUndefinedValues: true },

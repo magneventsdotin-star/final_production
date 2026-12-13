@@ -1,7 +1,7 @@
 import { CognitoIdentityProviderClient, InitiateAuthCommand, GetUserCommand } from '@aws-sdk/client-cognito-identity-provider';
 import { ddb, TABLES, GetCommand } from './dynamodb';
 
-const region = process.env.AWS_REGION || 'ap-south-1';
+const region = process.env.AWS_REGION || 'ap-southeast-2';
 const clientId = process.env.COGNITO_CLIENT_ID || '';
 
 export const cognito = new CognitoIdentityProviderClient({ region });

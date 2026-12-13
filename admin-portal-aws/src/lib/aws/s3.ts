@@ -1,6 +1,6 @@
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 
-const region = process.env.AWS_REGION || 'ap-south-1';
+const region = process.env.AWS_REGION || 'ap-southeast-2';
 const bucket = process.env.AWS_S3_BUCKET || 'magnevents-media-private';
 const cdnUrl = (process.env.NEXT_PUBLIC_AWS_CDN_URL || '').replace(/\/$/, '');
 
