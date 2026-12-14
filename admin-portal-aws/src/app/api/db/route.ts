@@ -72,17 +72,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Apply ordering
-    if (order?.col) {
-      const asc = order.ascending !== false;
-      items.sort((a: any, b: any) => {
-        const va = a[order.col] ?? '';
-        const vb = b[order.col] ?? '';
-        if (va < vb) return asc ? -1 : 1;
-        if (va > vb) return asc ? 1 : -1;
-        return 0;
-      });
-    }
+    // Apply ordering (default to created_at descending)
+    const orderCol = order?.col || 'created_at';
+    const asc = order?.col ? order.ascending !== false : false;
+    items.sort((a: any, b: any) => {
+      const va = a[orderCol] ?? '';
+      const vb = b[orderCol] ?? '';
+      if (va < vb) return asc ? -1 : 1;
+      if (va > vb) return asc ? 1 : -1;
+      return 0;
+    });
 
     return NextResponse.json({ data: items, error: null, count: items.length });
   } catch (error: any) {
