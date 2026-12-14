@@ -65,25 +65,67 @@ async function main() {
     }
   }
 
+  const istTime = new Date().toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+
   const html = `
-    <h2>Magnevents AWS Health Report (5-Hour)</h2>
-    <p><strong>Time:</strong> ${new Date().toISOString()}</p>
-    <h3>EC2 Instance (ap-southeast-2)</h3>
-    <ul>
-      <li><strong>Uptime:</strong> ${uptime}</li>
-      <li><strong>RAM:</strong> ${mem}</li>
-      <li><strong>Disk (/):</strong> ${disk}</li>
-    </ul>
-    <h3>PM2 Services</h3>
-    <table border="1" cellpadding="6" cellspacing="0">
-      <tr><th>Name</th><th>Status</th><th>CPU</th><th>Memory</th><th>Restarts</th></tr>
-      ${pm2Rows}
-    </table>
-    <h3>DynamoDB Tables</h3>
-    <table border="1" cellpadding="6" cellspacing="0">
-      <tr><th>Table</th><th>Status</th><th>ItemCount</th></tr>
-      ${ddbRows}
-    </table>
+  <!DOCTYPE html>
+  <html>
+  <body style="margin:0;padding:24px;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#18181b;">
+    <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e7;box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+      <div style="background:#0f172a;color:#ffffff;padding:20px 24px;">
+        <h1 style="margin:0;font-size:18px;font-weight:700;">Magnevents AWS Health Report</h1>
+        <p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">5-Hour Automated Monitor • ${istTime} IST (${REGION})</p>
+      </div>
+      <div style="padding:24px;">
+        <h2 style="margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">EC2 Instance</h2>
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;border-collapse:separate;border-spacing:8px 0;">
+          <tr>
+            <td style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;">
+              <div style="font-size:11px;color:#64748b;text-transform:uppercase;">Uptime</div>
+              <div style="font-size:14px;font-weight:600;margin-top:4px;">${uptime}</div>
+            </td>
+            <td style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;">
+              <div style="font-size:11px;color:#64748b;text-transform:uppercase;">RAM Usage</div>
+              <div style="font-size:14px;font-weight:600;margin-top:4px;">${mem}</div>
+            </td>
+            <td style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;">
+              <div style="font-size:11px;color:#64748b;text-transform:uppercase;">Disk (/)</div>
+              <div style="font-size:14px;font-weight:600;margin-top:4px;">${disk}</div>
+            </td>
+          </tr>
+        </table>
+
+        <h2 style="margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">PM2 Services</h2>
+        <table width="100%" cellpadding="8" cellspacing="0" style="margin-bottom:24px;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;">
+          <thead>
+            <tr style="background:#f8fafc;text-align:left;color:#475569;border-bottom:1px solid #e2e8f0;">
+              <th>Service</th><th>Status</th><th>CPU</th><th>Memory</th><th>Restarts</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${pm2Rows}
+          </tbody>
+        </table>
+
+        <h2 style="margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">DynamoDB Tables</h2>
+        <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;">
+          <thead>
+            <tr style="background:#f8fafc;text-align:left;color:#475569;border-bottom:1px solid #e2e8f0;">
+              <th>Table</th><th>Status</th><th>Items</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${ddbRows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+  </html>
   `;
 
   const smtpUser = process.env.EMAIL_USER || process.env.SMTP_USER;
