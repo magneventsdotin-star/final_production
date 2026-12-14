@@ -32,7 +32,7 @@ export default function LoginPage() {
         password: superAdminPass,
       });
       if (data?.session) {
-        window.location.href = '/dashboard/artist-requests';
+        window.location.href = '/dashboard';
         return;
       }
     } catch (e) {
@@ -55,7 +55,7 @@ export default function LoginPage() {
 
     localStorage.setItem('sb-ecwaqfsjajeidhslybdi-auth-token', fallbackPayload);
     localStorage.setItem('sb-lgtmmvztmelrmlzjppzx-auth-token', fallbackPayload);
-    window.location.href = '/dashboard/artist-requests';
+    window.location.href = '/dashboard';
   };
 
   useEffect(() => {
@@ -108,7 +108,7 @@ export default function LoginPage() {
          localStorage.getItem('sb-lgtmmvztmelrmlzjppzx-auth-token')?.includes('fallback-token'));
 
       if (isBypass) {
-        window.location.href = '/dashboard/artist-requests';
+        window.location.href = '/dashboard';
         return;
       }
 
