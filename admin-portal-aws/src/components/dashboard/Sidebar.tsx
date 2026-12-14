@@ -168,9 +168,11 @@ export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void;
           .limit(500);
           
         if (!error && data) {
+          const readAt = typeof window !== 'undefined' ? localStorage.getItem('magnevents_requests_read_at') : null;
           let clientCount = 0;
           let artistCount = 0;
           data.forEach((b: any) => {
+            if (readAt && b.created_at && String(b.created_at) <= readAt) return;
             if (
               b.booking_source === 'wedding_invitation_service' ||
               b.event_type?.toLowerCase().includes('wedding invitation')

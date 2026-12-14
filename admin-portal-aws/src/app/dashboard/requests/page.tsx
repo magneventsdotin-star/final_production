@@ -549,13 +549,27 @@ function ClientRequestsContent() {
               <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-2">Client Inquiries</h1>
               <p className="text-sm font-medium text-slate-500">Incoming requests from the client website. Acknowledge to move them to Bookings.</p>
             </div>
-            <button
-              onClick={() => { setExportMode('select'); setExportModalOpen(true); }}
-              className="group h-11 px-6 rounded-xl bg-emerald-500 border border-emerald-400 text-white text-[11px] font-black uppercase tracking-[0.2em] hover:bg-emerald-600 transition-all flex items-center justify-center gap-3 shadow-sm"
-            >
-              <Download size={16} strokeWidth={3} className="text-white" />
-              Export XLS
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => {
+                  if (typeof window !== 'undefined') {
+                    localStorage.setItem('magnevents_requests_read_at', new Date().toISOString());
+                    window.dispatchEvent(new Event('requests-marked-read'));
+                  }
+                  toast({ title: 'Marked All as Read', description: 'Notification badge cleared.' });
+                }}
+                className="h-11 px-5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-black uppercase tracking-[0.15em] hover:bg-slate-200 transition-all flex items-center justify-center gap-2"
+              >
+                Mark All Read
+              </button>
+              <button
+                onClick={() => { setExportMode('select'); setExportModalOpen(true); }}
+                className="group h-11 px-6 rounded-xl bg-emerald-500 border border-emerald-400 text-white text-[11px] font-black uppercase tracking-[0.2em] hover:bg-emerald-600 transition-all flex items-center justify-center gap-3 shadow-sm"
+              >
+                <Download size={16} strokeWidth={3} className="text-white" />
+                Export XLS
+              </button>
+            </div>
           </div>
 
         <div className="flex flex-col space-y-3">
