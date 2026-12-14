@@ -99,7 +99,6 @@ export default function ArtistManagement() {
   const totalPages = Math.max(1, Math.ceil(currentList.length / ITEMS_PER_PAGE));
 
   const fetchArtists = useCallback(async (showLoading = true) => {
-    if (!currentUser) return;
     if (showLoading) setLoading(true);
     try {
       const artistListColumns = 'id, artist_no, name, alias, public_alias, public_slug, public_code, slug, category, sub_category, city, state, contact_person, phone_no, email, price_range, price_min, price_max, original_price, exclusive_price, performing_language, languages, members_min, members_max, video_url, cloudflare_video_url, cover_image_url, bio, rating, successful_bookings, available_bookings, is_live, is_featured, is_trending, is_artist_of_month, created_by, created_at';
@@ -107,7 +106,7 @@ export default function ArtistManagement() {
         .from('artists') as any)
         .select(`${artistListColumns}, artist_images!fk_artist_id(image_url)`, { count: 'exact' });
         
-      if (!currentUser.canViewAll) {
+      if (currentUser && !currentUser.canViewAll) {
         query = query.eq('created_by', currentUser.id);
       }
 
