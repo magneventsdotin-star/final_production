@@ -121,12 +121,21 @@ async function main() {
   const diskLvl = diskPct >= 85 ? 'crit' : diskPct >= 75 ? 'warn' : 'ok';
   const nginxLvl = nginxStatus === 'active' ? 'ok' : 'crit';
 
+  const topIps = isCritical
+    ? run("tail -n 500 /var/log/nginx/access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head -n 5")
+    : '';
+  const pm2Err = isCritical
+    ? run('pm2 logs --err --lines 8 --nostream 2>/dev/null | tail -n 12')
+    : '';
+
   const alertsBlock = isCritical
     ? `<div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:12px 16px;margin-bottom:20px;">
          <div style="font-weight:700;color:#991b1b;margin-bottom:6px;">Critical Issues Detected (${issues.length})</div>
          <ul style="margin:0;padding-left:18px;color:#7f1d1d;font-size:13px;">
            ${issues.map((i) => `<li>${i}</li>`).join('')}
          </ul>
+         ${topIps ? `<div style="margin-top:10px;font-size:12px;color:#7f1d1d;"><strong>Top Requesting IPs (Nginx):</strong><pre style="background:#fff;padding:8px;border-radius:6px;border:1px solid #fecaca;overflow:auto;">${topIps}</pre></div>` : ''}
+         ${pm2Err ? `<div style="margin-top:10px;font-size:12px;color:#7f1d1d;"><strong>Recent PM2 Error Logs:</strong><pre style="background:#fff;padding:8px;border-radius:6px;border:1px solid #fecaca;overflow:auto;">${pm2Err}</pre></div>` : ''}
        </div>`
     : '';
 
