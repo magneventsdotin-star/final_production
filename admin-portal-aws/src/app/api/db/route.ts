@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { scanItems, putItem, updateItem, deleteItem } from '@/lib/aws/dynamo';
+import { normalizeArtistRecord } from '@/lib/adapters/artistAdapter';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,6 +60,10 @@ export async function POST(req: NextRequest) {
 
     if (table === 'emails') {
       items = items.filter((item: any) => String(item.pk || '').startsWith('email#') || item.type === 'email');
+    }
+
+    if (dynamoTable === 'artists') {
+      items = items.map((item: any) => normalizeArtistRecord(item));
     }
 
     // Apply simple equality filters if provided
