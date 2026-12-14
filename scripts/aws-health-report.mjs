@@ -86,20 +86,21 @@ async function main() {
     </table>
   `;
 
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    console.log('SMTP_USER/SMTP_PASS not set; skipping email send.');
+  const smtpUser = process.env.EMAIL_USER || process.env.SMTP_USER;
+  const smtpPass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
+
+  if (!smtpUser || !smtpPass) {
+    console.log('EMAIL_USER/EMAIL_PASS not set; skipping email send.');
     return;
   }
 
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: false,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    service: 'gmail',
+    auth: { user: smtpUser, pass: smtpPass },
   });
 
   await transporter.sendMail({
-    from: `"Magnevents AWS Monitor" <${process.env.SMTP_USER}>`,
+    from: `"Magnevents AWS Monitor" <${process.env.EMAIL_FROM || smtpUser}>`,
     to: TO_EMAIL,
     subject: `[Magnevents AWS] 5-Hour Server & DynamoDB Health Report`,
     html,
