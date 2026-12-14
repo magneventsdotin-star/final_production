@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     let escrowBalance = 0;
     const transactions: any[] = [];
 
-    (bookings || []).forEach((b) => {
+    (bookings || []).forEach((b: any) => {
       const amount = Number(b.total_amount || 0);
       const advance = Number(b.advance_amount || 0);
 

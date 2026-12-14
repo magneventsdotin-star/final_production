@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
       .in('status', ['confirmed', 'completed'])
       .limit(200);
 
-    const bookedDates = (bookings || []).map((b) => ({
+    const bookedDates = (bookings || []).map((b: any) => ({
       bookingId: b.id,
       date: b.event_date,
       title: `${b.client_name} - ${b.event_type}`,

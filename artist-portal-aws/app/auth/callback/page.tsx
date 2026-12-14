@@ -55,7 +55,7 @@ function AuthCallbackContent() {
         }
 
         // Wait briefly for Supabase client to parse #access_token hash
-        const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data: sub } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
           if (session) {
             sub.subscription.unsubscribe();
             finishLogin();

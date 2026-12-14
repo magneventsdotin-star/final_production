@@ -324,7 +324,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     initAuth();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, newSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: any, newSession: any) => {
       // If user was signed out (locally or from any other device)
       if (event === 'SIGNED_OUT') {
         if (typeof window !== 'undefined') {
