@@ -1605,9 +1605,14 @@ export default function AnalyticsPage() {
 
                           {/* Visited URL & Source Details */}
                           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                            <span className="font-semibold text-slate-800 bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded font-mono">
-                              {record.path || '/'}
-                            </span>
+                            <a
+                              href={record.path?.startsWith('http') ? record.path : `https://www.magnevents.in${record.path || '/'}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded font-mono hover:bg-amber-100 hover:underline transition-colors"
+                            >
+                              {record.path?.startsWith('http') ? record.path : `https://www.magnevents.in${record.path || '/'}`}
+                            </a>
                             <span className="text-slate-400">•</span>
                             <span>Source: <strong className="text-slate-800">{data.trafficSource}</strong></span>
                             {data.screen && (
