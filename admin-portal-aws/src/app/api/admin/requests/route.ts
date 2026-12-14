@@ -27,12 +27,13 @@ export async function GET(req: Request) {
       if (r.booking_source === 'manual') return false;
       if (sf === 'wedding invitation studio' || et.includes('wedding invitation')) return false;
       if (et === 'artist registration') return false;
-      if (r.status === 'confirmed' || r.status === 'completed') return false;
+      const st = String(r.status || '').toLowerCase();
+      if (st === 'confirmed' || st === 'completed') return false;
 
       if (statusFilter === 'pending') {
-        return !r.status || ['pending', 'new', 'lead'].includes(r.status);
+        return !st || ['pending', 'new', 'lead', 'inquiry', 'open', 'submitted'].includes(st);
       }
-      return r.status === statusFilter;
+      return st === statusFilter.toLowerCase();
     });
 
     if (search) {
