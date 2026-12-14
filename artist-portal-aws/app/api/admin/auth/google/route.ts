@@ -3,14 +3,21 @@ import crypto from 'crypto';
 import { OAUTH_STATE_COOKIE } from '../../../../../lib/auth/adminSessionServer';
 
 export async function GET(request: NextRequest) {
+  const forwardedHost = request.headers.get('x-forwarded-host') || request.headers.get('host');
+  const forwardedProto = request.headers.get('x-forwarded-proto') || 'https';
+  const origin =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (forwardedHost && !forwardedHost.includes('localhost') && !forwardedHost.includes('127.0.0.1')
+      ? `${forwardedProto}://${forwardedHost}`
+      : request.nextUrl.origin);
+
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) {
     return NextResponse.redirect(
-      new URL('/admin/login?error=config_missing', request.url)
+      new URL('/admin/login?error=config_missing', origin)
     );
   }
 
-  const origin = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
   const redirectUri = `${origin}/api/admin/auth/google/callback`;
   const state = crypto.randomBytes(24).toString('hex');
 
