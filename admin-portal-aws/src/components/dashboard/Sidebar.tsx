@@ -322,6 +322,8 @@ export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void;
 
                               return (
                                 <Link
+                      prefetch={false}
+                                  prefetch={false}
                                   key={sub.name}
                                   href={sub.href}
                                   onClick={onClose}
@@ -361,6 +363,7 @@ export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void;
                   const isActive = pathname === item.href;
                   return (
                     <Link
+                      prefetch={false}
                       key={item.href || item.name}
                       href={item.href || '#'}
                       onClick={onClose}
