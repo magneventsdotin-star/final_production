@@ -53,8 +53,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ data: [], error: null, count: 0 });
     }
 
-    // Default: select
-    let items = await scanItems(dynamoTable, { Limit: limit || 500 });
+    // Default: select (scan all items, then filter, sort, and apply limit)
+    let items = await scanItems(dynamoTable, {});
 
     // Apply simple equality filters if provided
     if (Array.isArray(filters) && filters.length > 0) {
