@@ -63,7 +63,13 @@ export default function DashboardLayout({
             }
           }
         } else {
-          router.replace('/login');
+          const meRes = await fetch('/api/admin/auth/me', { cache: 'no-store' });
+          if (meRes.ok) {
+            setIsAuthenticated(true);
+            setUserRole('super_admin');
+          } else {
+            router.replace('/login');
+          }
         }
       } catch (error: any) {
 
