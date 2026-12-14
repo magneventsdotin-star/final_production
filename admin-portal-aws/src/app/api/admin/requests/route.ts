@@ -12,15 +12,20 @@ export async function GET(req: Request) {
     const statusFilter = searchParams.get('status') || 'pending';
     const search = (searchParams.get('search') || '').trim().toLowerCase();
 
-    const res = await ddb.send(
-      new ScanCommand({
-        TableName: ADMIN_TABLE,
-        FilterExpression: 'begins_with(PK, :pk)',
-        ExpressionAttributeValues: { ':pk': 'BOOKING#' },
-      })
-    );
+    const allItems: any[] = [];
+    let lastKey: Record<string, any> | undefined = undefined;
+    do {
+      const res: any = await ddb.send(
+        new ScanCommand({
+          TableName: 'magnevents_bookings',
+          ExclusiveStartKey: lastKey,
+        })
+      );
+      if (res.Items) allItems.push(...res.Items);
+      lastKey = res.LastEvaluatedKey;
+    } while (lastKey);
 
-    let items = (res.Items || []).filter((r: any) => {
+    let items = allItems.filter((r: any) => {
       const sf = (r.source_form || '').toLowerCase();
       const et = (r.event_type || '').toLowerCase();
       if (r.booking_source === 'wedding_invitation_service') return false;
