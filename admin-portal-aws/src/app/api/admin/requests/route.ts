@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+
+export const dynamic = 'force-dynamic';
 import { ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { ddb } from '@/lib/aws/dynamodb';
 
