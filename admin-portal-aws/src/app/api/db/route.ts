@@ -12,6 +12,7 @@ const TABLE_MAP: Record<string, string> = {
   client_requests: 'bookings',
   analytics: 'analytics_events',
   analytics_events: 'analytics_events',
+  emails: 'analytics_events',
   campaigns: 'campaigns',
   campaign_offers: 'campaigns',
   admins: 'admins',
@@ -55,6 +56,10 @@ export async function POST(req: NextRequest) {
 
     // Default: select (scan all items, then filter, sort, and apply limit)
     let items = await scanItems(dynamoTable, {});
+
+    if (table === 'emails') {
+      items = items.filter((item: any) => String(item.pk || '').startsWith('email#') || item.type === 'email');
+    }
 
     // Apply simple equality filters if provided
     if (Array.isArray(filters) && filters.length > 0) {
