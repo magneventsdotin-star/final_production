@@ -136,7 +136,7 @@ export default function Nav() {
               Contact Us
             </button>
             <a
-              href="https://artists.magnevents.in/register"
+              href="https://artists.magnevents.in/onboarding"
               onClick={() => trackArtistCtaClick('desktop_top_nav')}
               className="lux-nav-register-btn"
               aria-label="Are you an Artist? Join Magnevents"

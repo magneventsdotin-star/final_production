@@ -225,7 +225,7 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
           </button>
 
           <a
-            href="https://artists.magnevents.in/register"
+            href="https://artists.magnevents.in/onboarding"
             onClick={() => {
               trackArtistCtaClick('mobile_drawer_cta');
               onClose();
