@@ -59,7 +59,7 @@ export default function FaqSection({
                   transition={{ duration: 0.25 }}
                   layout
                 >
-                  <button type="button" onClick={() => setOpenFaq(active ? -1 : index)}>
+                  <button type="button" onClick={() => setOpenFaq(active ? -1 : index)} style={{ color: '#f8fafc' }}>
                     <span>{item.q}</span>
                     <motion.strong
                       animate={{ rotate: active ? 45 : 0 }}
@@ -93,6 +93,7 @@ export default function FaqSection({
               type="button"
               onClick={handleToggleShowAll}
               className="hp-faq-toggle-btn"
+              style={{ color: '#fbbf24' }}
               aria-expanded={showAll}
               aria-label={showAll ? "Show fewer questions" : "Show all frequently asked questions"}
             >
