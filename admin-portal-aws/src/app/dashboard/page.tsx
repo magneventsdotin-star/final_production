@@ -168,7 +168,6 @@ export default function DashboardOverview() {
   const prevSlide = () => emblaApi?.scrollPrev();
 
   const fetchDashboardData = async () => {
-    /* Cache bypassed to ensure real-time consistency for 'Artist of the Month' settings */
     setLoading(true);
     try {
       const { data: { session }, error: authError } = await supabase.auth.getSession();
@@ -219,7 +218,7 @@ export default function DashboardOverview() {
         setCurrentUserData({ id: currentUserId, canViewAll });
       }
 
-      const shouldFilter = !canViewAll && currentUserId;
+      const shouldFilter = false;
 
       // Parallelize queries to eliminate sequential roundtrips
       let countQuery = supabase.from('artists').select('id', { count: 'exact', head: true });
@@ -300,7 +299,6 @@ export default function DashboardOverview() {
         spotlightItems = uniquePool.slice(0, 1);
       }
       
-      // Final enforcement of single-profile rule for Admin Dashboard
       setSpotlightArtists(spotlightItems.slice(0, 1));
       setRecentArtists(top20);
 
