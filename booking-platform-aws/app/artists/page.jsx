@@ -316,7 +316,7 @@ export default function ArtistsPage() {
           ) : (
             <AnimatePresence mode='popLayout'>
               {artists.length > 0 ? (
-                artists.slice((page - 1) * 16, page * 16).map((artist) => (
+                artists.slice((page - 1) * 15, page * 15).map((artist) => (
                   <ArtistCard
                     key={artist.id}
                     artist={artist}
