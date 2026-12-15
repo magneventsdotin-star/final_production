@@ -738,7 +738,8 @@ export default function DashboardOverview() {
                   No pending requests
                 </div>
              ) : (
-                recentBookings.map((b) => (
+                <>
+                {recentBookings.slice((bookingsPage - 1) * 5, bookingsPage * 5).map((b) => (
                   <div key={b.id} className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-slate-100 hover:border-sky-200 hover:shadow-md transition-all cursor-default group">
                     <div className="flex items-center gap-3.5 flex-1 min-w-0">
                       <div className="w-11 h-11 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-sky-50 group-hover:text-sky-600 transition-colors border border-slate-100 shadow-sm font-black text-[13px] flex-shrink-0">
