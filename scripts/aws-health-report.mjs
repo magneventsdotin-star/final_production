@@ -85,11 +85,14 @@ async function main() {
     'magnevents_analytics_events',
     'magnevents_admins',
   ];
+  let totalDdbBytes = 0;
   let ddbRows = '';
   for (const t of tables) {
     try {
       const res = await ddb.send(new DescribeTableCommand({ TableName: t }));
       const st = res.Table?.TableStatus || 'UNKNOWN';
+      const bytes = res.Table?.TableSizeBytes ?? 0;
+      totalDdbBytes += bytes;
       const lvl = st === 'ACTIVE' ? 'ok' : 'warn';
       ddbRows += `<tr style="border-bottom:1px solid #f1f5f9;">
         <td style="font-weight:500;">${t}</td>
@@ -103,6 +106,8 @@ async function main() {
       </tr>`;
     }
   }
+  const ddbUsedMb = (totalDdbBytes / 1024 / 1024).toFixed(2);
+  const ddbFreeGb = (25 - totalDdbBytes / 1024 / 1024 / 1024).toFixed(3);
 
   if (ALERT_ONLY && issues.length === 0) {
     return;
@@ -182,7 +187,7 @@ async function main() {
           <tbody>${pm2Rows}</tbody>
         </table>
 
-        <h2 style="margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">DynamoDB Tables</h2>
+        <h2 style="margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">DynamoDB Tables (Used: ${ddbUsedMb} MB • Free Remaining: ${ddbFreeGb} GB / 25 GB)</h2>
         <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;">
           <thead>
             <tr style="background:#f8fafc;text-align:left;color:#475569;border-bottom:1px solid #e2e8f0;">
