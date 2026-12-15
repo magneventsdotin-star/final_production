@@ -60,6 +60,7 @@ export default function ArtistsPage() {
   const [activeCategory, setActiveCategory] = useState('All')
   const [activeCity, setActiveCity] = useState('All Cities')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const [page, setPage] = useState(1)
   const dropdownRef = useRef(null)
   const trackRef = useRef(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
@@ -315,7 +316,7 @@ export default function ArtistsPage() {
           ) : (
             <AnimatePresence mode='popLayout'>
               {artists.length > 0 ? (
-                artists.map((artist) => (
+                artists.slice((page - 1) * 16, page * 16).map((artist) => (
                   <ArtistCard
                     key={artist.id}
                     artist={artist}
