@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { supabasePublic } from '@/app/utils/supabasePublic';
+import { scanItems } from '@/lib/aws/dynamo';
 import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
 import { sanitizePublicArtistRow } from '@/app/utils/publicArtistQuery';
 
@@ -20,7 +21,20 @@ function constructCloudflareUrl(url) {
 export const getCachedArtistProfile = cache(async (rawId) => {
   if (!rawId) return null;
   try {
-    const raw = await findArtistBySlugOrId(supabasePublic, rawId);
+    const target = String(rawId).trim().toLowerCase();
+    const allArtists = await scanItems('artists', {}).catch(() => []);
+    const matched = (allArtists || []).find((a) => {
+      const candidates = [a.id, a.slug, a.public_slug, a.public_code, a.artist_no]
+        .filter(Boolean)
+        .map((v) => String(v).trim().toLowerCase());
+      if (candidates.includes(target)) return true;
+      const aliasSlug = String(a.public_alias || a.alias || a.name || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      return aliasSlug && target.startsWith(aliasSlug);
+    });
+    const raw = matched || (await findArtistBySlugOrId(supabasePublic, rawId));
     return sanitizePublicArtistRow(raw);
   } catch (err) {
     console.error('[artistProfileData] getCachedArtistProfile error:', err?.message || err);
