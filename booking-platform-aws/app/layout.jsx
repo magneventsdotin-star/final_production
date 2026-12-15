@@ -4,8 +4,8 @@ import '@/app/index.css';
 import '@/app/styles/components/ArtistAvailabilityModal.css';
 
 import { Inter, Playfair_Display } from 'next/font/google';
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
-const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap', adjustFontFallback: true });
+const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-display', display: 'swap', adjustFontFallback: true });
 
 import dynamic from 'next/dynamic'
 import Script from 'next/script'
