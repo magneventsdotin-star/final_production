@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react'
+import '@/app/styles/pages/Testimonials.css'
 import { motion } from 'framer-motion'
 import FadeSection from '@/app/components/common/FadeSection'
 import { TESTIMONIALS } from '@/app/constants'
