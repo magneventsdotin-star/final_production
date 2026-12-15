@@ -261,10 +261,12 @@ export async function POST(req) {
 
     // 6. DIRECT DATABASE PERSISTENCE: Save directly to DynamoDB 'bookings'
     const bookingId = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    let dbSaveError = '';
     try {
       await putItem('bookings', { id: bookingId, ...bookingData, created_at: new Date().toISOString() });
     } catch (dbErr) {
-      console.error('[ContactAPI] DynamoDB insert exception:', dbErr.message);
+      dbSaveError = dbErr?.message || 'Unknown DynamoDB error';
+      console.error('[ContactAPI] DynamoDB insert exception:', dbSaveError);
     }
 
     if (!dbArtistInfo && bookingData.artist_id) {
@@ -544,7 +546,7 @@ export async function POST(req) {
           from: `"${leadClassification.fromName}" <${process.env.EMAIL_FROM || smtpUser}>`,
           to: adminRecipient,
           replyTo: data.email || (isRegister ? 'artists@magnevents.in' : 'bookings@magnevents.in'),
-          subject: emailSubject,
+          subject: dbSaveError ? `${emailSubject} [DB Save Failed: ${dbSaveError}]` : emailSubject,
           text: plainTextBody,
           html: htmlBody,
         });
@@ -554,7 +556,7 @@ export async function POST(req) {
           await putItem('analytics_events', { pk: 'email#' + Date.now(), sk: new Date().toISOString(),
             booking_id: bookingId,
             recipient_email: adminRecipient,
-            subject: emailSubject,
+            subject: dbSaveError ? `${emailSubject} [DB Save Failed: ${dbSaveError}]` : emailSubject,
             body: plainTextBody + '\n\n' + htmlBody,
             email_type: isRegister ? 'artist_registration_inquiry' : 'client_inquiry',
             status: 'sent',
@@ -574,7 +576,7 @@ export async function POST(req) {
           await putItem('analytics_events', { pk: 'email#' + Date.now(), sk: new Date().toISOString(),
             booking_id: bookingId,
             recipient_email: adminRecipient,
-            subject: emailSubject,
+            subject: dbSaveError ? `${emailSubject} [DB Save Failed: ${dbSaveError}]` : emailSubject,
             body: plainTextBody + '\n\n' + htmlBody,
             email_type: isRegister ? 'artist_registration_inquiry' : 'client_inquiry',
             status: 'failed',
