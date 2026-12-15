@@ -6,7 +6,7 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { s3Client, S3_BUCKET } from "./index";
 
-const region = process.env.AWS_REGION || "ap-south-1";
+const region = process.env.AWS_REGION || "ap-southeast-2";
 
 export function getS3PublicUrl(key, bucket = S3_BUCKET) {
   const cdnBase = process.env.NEXT_PUBLIC_S3_CDN_URL;
