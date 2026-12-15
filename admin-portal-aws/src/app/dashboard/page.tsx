@@ -108,6 +108,7 @@ export default function DashboardOverview() {
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
   const [dailyTrafficOverview, setDailyTrafficOverview] = useState<any[]>([]);
   const [cloudwatchData, setCloudwatchData] = useState<any>(null);
+  const [bookingsPage, setBookingsPage] = useState(1);
   const [sendingCloudWatchMail, setSendingCloudWatchMail] = useState(false);
 
   const handleSendCloudWatchMail = async () => {
