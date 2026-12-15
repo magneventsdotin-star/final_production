@@ -114,7 +114,7 @@ export default function DashboardOverview() {
     setSendingCloudWatchMail(true);
     try {
       const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-      const recipientEmail = sessionData?.session?.user?.email || '';
+      const recipientEmail = (sessionData as any)?.session?.user?.email || '';
       const res = await fetch('/api/admin/cloudwatch/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
