@@ -172,8 +172,17 @@ export default function DashboardOverview() {
     setLoading(true);
     try {
       const { data: { session }, error: authError } = await supabase.auth.getSession();
-      
-      if (authError || !session?.user) {
+      let user: any = session?.user || null;
+
+      if (!user) {
+        const meRes = await fetch('/api/admin/auth/me', { cache: 'no-store' }).catch(() => null);
+        if (meRes?.ok) {
+          const meJson = await meRes.json().catch(() => ({}));
+          user = { id: meJson?.user?.email || 'google-admin', email: meJson?.user?.email || 'admin@magnevents.in', isGoogleAdmin: true };
+        }
+      }
+
+      if ((authError && !user) || !user) {
         if (authError?.message?.includes('Refresh token is not valid')) {
           localStorage.removeItem('sb-lgtmmvztmelrmlzjppzx-auth-token');
         }
@@ -181,9 +190,8 @@ export default function DashboardOverview() {
         return;
       }
 
-      const user = session.user;
-      let currentUserRole = 'admin';
-      let canViewAll = false;
+      let currentUserRole = user?.isGoogleAdmin ? 'super_admin' : 'admin';
+      let canViewAll = Boolean(user?.isGoogleAdmin);
       let currentUserId = '';
       if (user) {
         currentUserId = user.id;
