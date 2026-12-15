@@ -193,7 +193,7 @@ export default function DashboardOverview() {
       }
 
       if ((authError && !user) || !user) {
-        if (authError?.message?.includes('Refresh token is not valid')) {
+        if ((authError as any)?.message?.includes('Refresh token is not valid')) {
           localStorage.removeItem('sb-lgtmmvztmelrmlzjppzx-auth-token');
         }
         window.location.href = '/login';
