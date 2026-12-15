@@ -172,7 +172,7 @@ export default function DashboardOverview() {
     setLoading(true);
     try {
       const { data: { session }, error: authError } = await supabase.auth.getSession();
-      let user: any = session?.user || null;
+      let user: any = (session as any)?.user || null;
 
       if (!user) {
         const meRes = await fetch('/api/admin/auth/me', { cache: 'no-store' }).catch(() => null);
