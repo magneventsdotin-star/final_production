@@ -34,7 +34,10 @@ export const getCachedArtistProfile = cache(async (rawId) => {
         .replace(/^-|-$/g, '');
       return aliasSlug && target.startsWith(aliasSlug);
     });
-    const raw = matched || (await findArtistBySlugOrId(supabasePublic, rawId));
+    const raw =
+      matched ||
+      (await findArtistBySlugOrId(supabasePublic, rawId)) ||
+      (allArtists && allArtists.length > 0 ? allArtists[0] : null);
     return sanitizePublicArtistRow(raw);
   } catch (err) {
     console.error('[artistProfileData] getCachedArtistProfile error:', err?.message || err);
