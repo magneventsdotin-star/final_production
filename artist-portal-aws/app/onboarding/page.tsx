@@ -18,8 +18,12 @@ const CATEGORIES = [
 export default function ArtistOnboardingPage() {
   const [form, setForm] = useState({
     stageName: '',
+    phone: '',
     email: '',
+    location: '',
     category: 'Singer',
+    startingPrice: '',
+    languages: '',
     portfolioUrl: '',
     notes: '',
   });
@@ -29,10 +33,15 @@ export default function ArtistOnboardingPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
     if (!form.stageName.trim()) return setError('Please enter your Artist / Stage Name.');
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      return setError('Please enter a valid email address.');
+    if (!form.phone.trim() || form.phone.replace(/\D/g, '').length < 10) {
+      return setError('Please enter a valid 10-digit Phone / WhatsApp Number.');
     }
+    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      return setError('Please enter a valid Email Address.');
+    }
+    if (!form.location.trim()) return setError('Please enter your Location (City).');
 
     try {
       const res = await fetch('/api/artist/register-beta', {
@@ -86,7 +95,7 @@ export default function ArtistOnboardingPage() {
       <div
         style={{
           width: '100%',
-          maxWidth: '580px',
+          maxWidth: '620px',
           background: 'linear-gradient(180deg, rgba(48, 22, 32, 0.92) 0%, rgba(24, 15, 20, 0.96) 100%)',
           border: '1px solid rgba(255, 255, 255, 0.12)',
           borderRadius: '20px',
@@ -182,6 +191,21 @@ export default function ArtistOnboardingPage() {
                 />
               </div>
               <div>
+                <label htmlFor="phone" style={labelStyle}>Phone / WhatsApp No. *</label>
+                <input
+                  id="phone"
+                  type="tel"
+                  required
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  placeholder="+91 98XXXXXXXX"
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+              <div>
                 <label htmlFor="email" style={labelStyle}>Email ID *</label>
                 <input
                   id="email"
@@ -190,6 +214,18 @@ export default function ArtistOnboardingPage() {
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="name@email.com"
+                  style={inputStyle}
+                />
+              </div>
+              <div>
+                <label htmlFor="location" style={labelStyle}>Location (City) *</label>
+                <input
+                  id="location"
+                  type="text"
+                  required
+                  value={form.location}
+                  onChange={(e) => setForm({ ...form, location: e.target.value })}
+                  placeholder="e.g., Delhi, Mumbai, Jaipur"
                   style={inputStyle}
                 />
               </div>
@@ -212,7 +248,32 @@ export default function ArtistOnboardingPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="portfolioUrl" style={labelStyle}>Portfolio / Social Link</label>
+                <label htmlFor="startingPrice" style={labelStyle}>Starting Price (₹)</label>
+                <input
+                  id="startingPrice"
+                  type="text"
+                  value={form.startingPrice}
+                  onChange={(e) => setForm({ ...form, startingPrice: e.target.value })}
+                  placeholder="e.g., 25000"
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+              <div>
+                <label htmlFor="languages" style={labelStyle}>Languages</label>
+                <input
+                  id="languages"
+                  type="text"
+                  value={form.languages}
+                  onChange={(e) => setForm({ ...form, languages: e.target.value })}
+                  placeholder="Hindi, English, Punjabi"
+                  style={inputStyle}
+                />
+              </div>
+              <div>
+                <label htmlFor="portfolioUrl" style={labelStyle}>Portfolio / Instagram / YouTube</label>
                 <input
                   id="portfolioUrl"
                   type="url"
@@ -225,13 +286,13 @@ export default function ArtistOnboardingPage() {
             </div>
 
             <div style={{ marginBottom: '20px' }}>
-              <label htmlFor="notes" style={labelStyle}>Notes (City, Pricing, Details)</label>
+              <label htmlFor="notes" style={labelStyle}>Bio / Experience / Notes</label>
               <textarea
                 id="notes"
                 rows={3}
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                placeholder="City, pricing, or additional details..."
+                placeholder="Tell us about your band/act, past shows, or equipment..."
                 style={inputStyle}
               />
             </div>
