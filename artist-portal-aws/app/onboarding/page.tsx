@@ -106,24 +106,9 @@ export default function ArtistOnboardingPage() {
         <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 700, fontFamily: 'Georgia, serif' }}>
           Artist Registration
         </h1>
-        <p style={{ margin: '8px 0 14px', fontSize: '14px', color: '#cbd5e1', lineHeight: 1.5 }}>
+        <p style={{ margin: '8px 0 22px', fontSize: '14px', color: '#cbd5e1', lineHeight: 1.5 }}>
           Register your performer profile to get verified bookings with zero agency markup.
         </p>
-        <a
-          href={DEFAULT_ARTIST_PANEL_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: 'inline-block',
-            marginBottom: '22px',
-            fontSize: '13px',
-            fontWeight: 600,
-            color: '#facc15',
-            textDecoration: 'none',
-          }}
-        >
-          Open Live Artist Panel ↗
-        </a>
 
         {submitted ? (
           <div
