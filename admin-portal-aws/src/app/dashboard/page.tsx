@@ -699,8 +699,8 @@ export default function DashboardOverview() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="luxe-card p-6 border-white/40">
+      <div className="grid grid-cols-1 gap-8">
+        <div className="hidden luxe-card p-6 border-white/40">
            <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
              <div className="flex items-center gap-3">
                <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
