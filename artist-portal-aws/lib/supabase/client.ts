@@ -27,6 +27,12 @@ const noopSupabase: any = {
     getSession: () => Promise.resolve({ data: { session: null }, error: null }),
     getUser: () => Promise.resolve({ data: { user: null }, error: null }),
     signOut: () => Promise.resolve({ error: null }),
+    signInWithOAuth: async () => {
+      if (typeof window !== 'undefined') {
+        window.location.href = '/api/admin/auth/google';
+      }
+      return { data: {}, error: null };
+    },
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
   },
 };
