@@ -48,7 +48,7 @@ export default function ArtistOnboardingPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -69,7 +69,21 @@ export default function ArtistOnboardingPage() {
       return;
     }
 
-    setSubmitted(true);
+    try {
+      const res = await fetch('/api/artist/register-beta', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Failed to submit registration.');
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setError('Network error submitting registration.');
+    }
   };
 
   return (
