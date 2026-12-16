@@ -94,7 +94,9 @@ export default function MainSiteArtistOnboardingPage() {
         style={{
           width: '100%',
           maxWidth: '620px',
-          background: 'linear-gradient(180deg, rgba(48, 22, 32, 0.92) 0%, rgba(24, 15, 20, 0.96) 100%)',
+          background: 'rgba(28, 14, 21, 0.78)',
+          backdropFilter: 'blur(18px)',
+          WebkitBackdropFilter: 'blur(18px)',
           border: '1px solid rgba(255, 255, 255, 0.12)',
           borderRadius: '20px',
           padding: '32px',
