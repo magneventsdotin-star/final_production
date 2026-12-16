@@ -229,15 +229,20 @@ export default function MainSiteArtistOnboardingPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="startingPrice" style={labelStyle}>Starting Price (₹)</label>
-                <input
+                <label htmlFor="startingPrice" style={labelStyle}>Price Range (₹)</label>
+                <select
                   id="startingPrice"
-                  type="text"
                   value={form.startingPrice}
                   onChange={(e) => setForm({ ...form, startingPrice: e.target.value })}
-                  placeholder="e.g., 25000"
                   style={inputStyle}
-                />
+                >
+                  <option value="" style={{ background: '#180f14', color: '#fff' }}>Select Price Range</option>
+                  <option value="₹5,000 – ₹15,000" style={{ background: '#180f14', color: '#fff' }}>₹5,000 – ₹15,000</option>
+                  <option value="₹15,000 – ₹35,000" style={{ background: '#180f14', color: '#fff' }}>₹15,000 – ₹35,000</option>
+                  <option value="₹35,000 – ₹75,000" style={{ background: '#180f14', color: '#fff' }}>₹35,000 – ₹75,000</option>
+                  <option value="₹75,000 – ₹1,50,000" style={{ background: '#180f14', color: '#fff' }}>₹75,000 – ₹1,50,000</option>
+                  <option value="₹1,50,000+" style={{ background: '#180f14', color: '#fff' }}>₹1,50,000+</option>
+                </select>
               </div>
             </div>
 
