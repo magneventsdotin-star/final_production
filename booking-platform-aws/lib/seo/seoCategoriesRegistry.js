@@ -4,7 +4,7 @@
  * verified INR price tiers, and structured SEO/AI discovery metadata.
  */
 
-export const SEO_CATEGORIES = [
+const RAW_SEO_CATEGORIES = [
   {
     slug: 'singers',
     shortSlug: 'singers',
@@ -829,6 +829,7 @@ export const SEO_CATEGORIES = [
     aliases: [],
   })),
 ];
+export const SEO_CATEGORIES = Array.from(new Map(RAW_SEO_CATEGORIES.map((c) => [c.slug, c])).values());
 
 // Additional canonical slugs supported directly in URL resolution without broken 404s
 const SLUG_TO_CATEGORY = new Map();
