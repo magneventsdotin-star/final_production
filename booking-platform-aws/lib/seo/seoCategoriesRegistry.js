@@ -503,7 +503,7 @@ export const SEO_CATEGORIES = [
     ['emcee-hosts', 'Emcee Host', 'Emcee Hosts', 'Anchor'],
     ['female-singers', 'Female Singer', 'Female Singers', 'Singer'],
     ['male-singers', 'Male Singer', 'Male Singers', 'Singer'],
-    ['punjabi-singers', 'Punjabi Singer', 'Punjabi Singers', 'Singer'],
+    ['bhangra-singers', 'Bhangra Singer', 'Bhangra Singers', 'Singer'],
     ['bhojpuri-singers', 'Bhojpuri Singer', 'Bhojpuri Singers', 'Singer'],
     ['marathi-singers', 'Marathi Singer', 'Marathi Singers', 'Singer'],
     ['gujarati-singers', 'Gujarati Singer', 'Gujarati Singers', 'Singer'],
