@@ -46,6 +46,7 @@ async function main() {
   const diskPct = parseInt(run("df / | awk 'NR==2{gsub(/%/,\"\",$5); print $5}'"), 10) || 0;
   const disk = run("df -h / | awk 'NR==2{printf \"%s/%s (%s)\", $3,$2,$5}'");
   const nginxStatus = run('systemctl is-active nginx');
+  const crawlerHits = run("grep -iE 'Googlebot|Bingbot|GPTBot|ClaudeBot|PerplexityBot|Applebot|YandexBot' /var/log/nginx/access.log 2>/dev/null | tail -n 10");
 
   if (ramPct >= 85) issues.push(`High RAM usage: ${mem}`);
   if (diskPct >= 85) issues.push(`High Disk usage: ${disk}`);
@@ -188,7 +189,7 @@ async function main() {
         </table>
 
         <h2 style="margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">DynamoDB Tables (Used: ${ddbUsedMb} MB • Free Remaining: ${ddbFreeGb} GB / 25 GB)</h2>
-        <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;">
+        <table width="100%" cellpadding="8" cellspacing="0" style="margin-bottom:24px;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;">
           <thead>
             <tr style="background:#f8fafc;text-align:left;color:#475569;border-bottom:1px solid #e2e8f0;">
               <th>Table</th><th>Status</th><th>Items</th>
@@ -196,6 +197,9 @@ async function main() {
           </thead>
           <tbody>${ddbRows}</tbody>
         </table>
+
+        <h2 style="margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">Recent Crawler Activity (Nginx)</h2>
+        <pre style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:11px;overflow:auto;color:#334155;">${crawlerHits || 'No recent crawler hits in current log'}</pre>
       </div>
     </div>
   </body>
