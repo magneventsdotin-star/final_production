@@ -2,7 +2,7 @@
 
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useState, useEffect, useCallback, Suspense } from 'react';
-import { supabase } from '@database/connection/supabase-admin';
+// Migrated from Supabase to Amazon DynamoDB (/api/db)
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Mail, Search, RefreshCw, Eye, Calendar, Clock, X, Trash2, AlertCircle, Download , ArrowLeft, CalendarCheck, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
@@ -141,24 +141,31 @@ function EmailsContent() {
   const fetchEmails = useCallback(async () => {
     setLoading(true);
     try {
-      let query = supabase
-        .from('emails')
-        .select('id, booking_id, recipient_email, subject, email_type, status, error_message, sent_at, bookings(client_name, client_email, client_phone)')
-        .order('sent_at', { ascending: sortOrder === 'asc' })
-        .limit(150);
-
+      const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: 'emails', action: 'select', limit: 500 }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to load emails.');
+      let rows: any[] = Array.isArray(json.data) ? json.data : [];
       if (filterType !== 'all') {
-        query = query.eq('email_type', filterType);
+        rows = rows.filter((r) => r.email_type === filterType);
       }
-
       if (searchQuery) {
-        query = query.or(`recipient_email.ilike.%${searchQuery}%,subject.ilike.%${searchQuery}%,email_type.ilike.%${searchQuery}%`);
+        const q = searchQuery.toLowerCase();
+        rows = rows.filter((r) =>
+          (r.recipient_email || '').toLowerCase().includes(q) ||
+          (r.subject || '').toLowerCase().includes(q) ||
+          (r.email_type || '').toLowerCase().includes(q)
+        );
       }
-
-      const { data, error } = await query;
-
-      if (error) throw error;
-      setEmails(data || []);
+      rows.sort((a, b) => {
+        const ta = new Date(a.sent_at || a.created_at || 0).getTime();
+        const tb = new Date(b.sent_at || b.created_at || 0).getTime();
+        return sortOrder === 'asc' ? ta - tb : tb - ta;
+      });
+      setEmails(rows.slice(0, 150));
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -239,8 +246,13 @@ function EmailsContent() {
   const handleDeleteSingle = async () => {
     if (!selectedEmail) return;
     try {
-      const { error } = await supabase.from('emails').delete().eq('id', selectedEmail.id);
-      if (error) throw error;
+      const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: 'emails', action: 'delete', id: selectedEmail.id }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to delete email.');
       toast({ title: 'Deleted', description: 'Email log has been removed.' });
       setDeleteModalOpen(false);
       setModalOpen(false);
@@ -252,8 +264,22 @@ function EmailsContent() {
 
   const handleDeleteAll = async () => {
     try {
-      const { error } = await supabase.from('emails').delete().neq('id', '00000000-0000-0000-0000-000000000000'); 
-      if (error) throw error;
+      const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: 'emails', action: 'select', limit: 500 }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to fetch emails for deletion.');
+      await Promise.all(
+        (json.data || []).map((row: any) =>
+          fetch('/api/db', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ table: 'emails', action: 'delete', id: row.id }),
+          })
+        )
+      );
       toast({ title: 'Cleared', description: 'All email logs have been deleted.' });
       setDeleteModalOpen(false);
       setModalOpen(false);
