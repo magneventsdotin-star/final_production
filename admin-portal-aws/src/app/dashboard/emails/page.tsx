@@ -330,20 +330,23 @@ ${plainTextBody}`;
       const end = new Date(exportEndDate);
       end.setHours(23, 59, 59, 999);
       
-      let query = supabase
-        .from('emails')
-        .select(`*, bookings(client_name)`)
-        .gte('sent_at', start.toISOString())
-        .lte('sent_at', end.toISOString())
-        .order('sent_at', { ascending: false });
-        
-      if (exportFilterType !== 'all') {
-        query = query.eq('email_type', exportFilterType);
-      }
-      
-      const { data, error } = await query;
-        
-      if (error) throw error;
+      const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: 'emails', action: 'select', limit: 1000 }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to fetch emails.');
+      const startMs = start.getTime();
+      const endMs = end.getTime();
+      const data = (Array.isArray(json.data) ? json.data : [])
+        .filter((r: any) => {
+          const t = new Date(r.sent_at || r.created_at || 0).getTime();
+          if (t < startMs || t > endMs) return false;
+          if (exportFilterType !== 'all' && r.email_type !== exportFilterType) return false;
+          return true;
+        })
+        .sort((a: any, b: any) => new Date(b.sent_at || b.created_at || 0).getTime() - new Date(a.sent_at || a.created_at || 0).getTime());
       
       if (!data || data.length === 0) {
         toast({ variant: 'destructive', title: 'No Data', description: 'No emails found in this date range.' });
@@ -370,20 +373,23 @@ ${plainTextBody}`;
       const end = new Date(dateObj);
       end.setHours(23, 59, 59, 999);
       
-      let query = supabase
-        .from('emails')
-        .select(`*, bookings(client_name)`)
-        .gte('sent_at', start.toISOString())
-        .lte('sent_at', end.toISOString())
-        .order('sent_at', { ascending: false });
-        
-      if (typeFilter !== 'all') {
-        query = query.eq('email_type', typeFilter);
-      }
-      
-      const { data, error } = await query;
-        
-      if (error) throw error;
+      const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: 'emails', action: 'select', limit: 1000 }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to fetch emails.');
+      const startMs = start.getTime();
+      const endMs = end.getTime();
+      const data = (Array.isArray(json.data) ? json.data : [])
+        .filter((r: any) => {
+          const t = new Date(r.sent_at || r.created_at || 0).getTime();
+          if (t < startMs || t > endMs) return false;
+          if (typeFilter !== 'all' && r.email_type !== typeFilter) return false;
+          return true;
+        })
+        .sort((a: any, b: any) => new Date(b.sent_at || b.created_at || 0).getTime() - new Date(a.sent_at || a.created_at || 0).getTime());
       
       if (!data || data.length === 0) {
         toast({ variant: 'destructive', title: 'No Data', description: 'No emails found for this date.' });
@@ -405,18 +411,16 @@ ${plainTextBody}`;
 
   const handleExportAllData = async () => {
     try {
-      let query = supabase
-        .from('emails')
-        .select(`*, bookings(client_name)`)
-        .order('sent_at', { ascending: false });
-        
-      if (exportFilterType !== 'all') {
-        query = query.eq('email_type', exportFilterType);
-      }
-      
-      const { data, error } = await query;
-        
-      if (error) throw error;
+      const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: 'emails', action: 'select', limit: 1000 }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to fetch emails.');
+      const data = (Array.isArray(json.data) ? json.data : [])
+        .filter((r: any) => exportFilterType === 'all' || r.email_type === exportFilterType)
+        .sort((a: any, b: any) => new Date(b.sent_at || b.created_at || 0).getTime() - new Date(a.sent_at || a.created_at || 0).getTime());
       if (!data || data.length === 0) {
         toast({ variant: 'destructive', title: 'No Data', description: 'No emails found.' });
         return;
@@ -459,12 +463,15 @@ ${plainTextBody}`;
     setModalOpen(true);
     if (!email?.body && email?.id) {
       try {
-        const { data } = await (supabase.from('emails') as any)
-          .select('body')
-          .eq('id', email.id)
-          .single();
-        if (data?.body) {
-          setSelectedEmail((prev: any) => (prev && prev.id === email.id ? { ...prev, body: data.body } : prev));
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ table: 'emails', action: 'select', id: email.id }),
+        });
+        const json = await res.json();
+        const item = Array.isArray(json.data) ? json.data[0] : json.data;
+        if (item?.body) {
+          setSelectedEmail((prev: any) => (prev && prev.id === email.id ? { ...prev, body: item.body } : prev));
         }
       } catch (e) {}
     }
