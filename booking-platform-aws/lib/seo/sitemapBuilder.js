@@ -24,7 +24,7 @@ import {
 import { SEO_CATEGORIES, matchesArtistCategory } from './seoCategoriesRegistry.js';
 
 export const MAX_URLS_PER_SITEMAP = 50000;
-export const MAX_BYTES_PER_SITEMAP = 45 * 1024 * 1024; // Safety margin below 50 MB uncompressed limit
+export const MAX_BYTES_PER_SITEMAP = 45 * 1024 * 1024;
 
 export const PRESERVED_EXISTING_SHARDS = [
   '/sitemaps/sitemap-core.xml',
@@ -73,7 +73,7 @@ export function buildSitemapXml(entries = [], defaultLastMod) {
   for (const entry of entries) {
     const loc = escapeXml(entry.url);
     const lastmod = escapeXml(entry.lastModified || fallbackDate);
-    const changefreq = escapeXml(entry.changeFrequency || 'weekly');
+    const changefreq = escapeXml(entry.changeFrequency || 'hourly');
     const priority = (entry.priority !== undefined ? Number(entry.priority) : 0.8).toFixed(2);
     xml += '  <url>\n';
     xml += `    <loc>${loc}</loc>\n`;
@@ -100,12 +100,9 @@ export function buildSitemapIndexXml(shardEntries = [], defaultLastMod) {
   return xml;
 }
 
-/**
- * Splits a shard automatically if URLs exceed 50,000 or 45MB uncompressed,
- * and writes both .xml and .xml.gz into outDir (and optional persistentDir).
- */
+
 export function writeShardWithSplitAndGzip({
-  baseFileName, // e.g. 'cities.xml'
+  baseFileName, 
   entries,
   outDir,
   persistentDir = null,
@@ -273,7 +270,7 @@ function dedupeEntries(list) {
 
 function calculateSeasonalBoost(occasion, targetDate = new Date()) {
   if (!occasion || (occasion.cluster !== 'festival' && occasion.cluster !== 'year-end')) {
-    return { priority: 0.88, changefreq: 'weekly' };
+    return { priority: 0.88, changefreq: 'hourly' };
   }
   const currentMonth = targetDate.getMonth() + 1;
   if (occasion.peakWindow) {
@@ -285,14 +282,14 @@ function calculateSeasonalBoost(occasion, targetDate = new Date()) {
       if (currentMonth <= endMonth) eventStartDate = new Date(currentYear - 1, startMonth - 1, startDay);
       else eventEndDate = new Date(currentYear + 1, endMonth - 1, endDay);
     }
-    if (targetDate >= eventStartDate && targetDate <= eventEndDate) return { priority: 1.0, changefreq: 'daily' };
+    if (targetDate >= eventStartDate && targetDate <= eventEndDate) return { priority: 1.0, changefreq: 'hourly' };
     let diffDays = Math.ceil((eventStartDate.getTime() - targetDate.getTime()) / (1000 * 60 * 60 * 24));
     if (diffDays < 0) diffDays = Math.ceil((new Date(currentYear + 1, startMonth - 1, startDay).getTime() - targetDate.getTime()) / (1000 * 60 * 60 * 24));
     if (diffDays <= 60 && diffDays > 0) {
-      return { priority: parseFloat((0.88 + ((60 - diffDays) / 60) * 0.1).toFixed(2)), changefreq: diffDays <= 14 ? 'daily' : 'weekly' };
+      return { priority: parseFloat((0.88 + ((60 - diffDays) / 60) * 0.1).toFixed(2)), changefreq: diffDays <= 14 ? 'hourly' : 'hourly' };
     }
   }
-  if (occasion.activeMonths?.includes(currentMonth)) return { priority: 0.9, changefreq: 'daily' };
+  if (occasion.activeMonths?.includes(currentMonth)) return { priority: 0.9, changefreq: 'hourly' };
   return { priority: 0.75, changefreq: 'monthly' };
 }
 
@@ -319,23 +316,21 @@ export async function generateAllSitemaps({
     fetchPublishedBlogsForSitemap(),
   ]);
 
-  // =========================================================================
-  // PART A: PRESERVE ALL 6 EXISTING SHARDS INTACT (Zero deletion guarantee!)
-  // =========================================================================
+
   const legacyCoreRoutes = [
-    { route: '', priority: 1.0, changeFrequency: 'daily' },
-    { route: '/artists', priority: 0.98, changeFrequency: 'daily' },
-    { route: '/weddings', priority: 0.96, changeFrequency: 'weekly' },
-    { route: '/ai-search', priority: 0.9, changeFrequency: 'weekly' },
-    { route: '/search', priority: 0.9, changeFrequency: 'weekly' },
-    { route: '/book', priority: 0.9, changeFrequency: 'weekly' },
-    { route: '/services', priority: 0.88, changeFrequency: 'weekly' },
-    { route: '/pricing', priority: 0.88, changeFrequency: 'weekly' },
-    { route: '/how-to-book', priority: 0.85, changeFrequency: 'weekly' },
-    { route: '/why-choose', priority: 0.85, changeFrequency: 'weekly' },
-    { route: '/gallery', priority: 0.8, changeFrequency: 'weekly' },
-    { route: '/testimonials', priority: 0.8, changeFrequency: 'weekly' },
-    { route: '/blog-post', priority: 0.85, changeFrequency: 'weekly' },
+    { route: '', priority: 1.0, changeFrequency: 'hourly' },
+    { route: '/artists', priority: 0.98, changeFrequency: 'hourly' },
+    { route: '/weddings', priority: 0.96, changeFrequency: 'hourly' },
+    { route: '/ai-search', priority: 0.9, changeFrequency: 'hourly' },
+    { route: '/search', priority: 0.9, changeFrequency: 'hourly' },
+    { route: '/book', priority: 0.9, changeFrequency: 'hourly' },
+    { route: '/services', priority: 0.88, changeFrequency: 'hourly' },
+    { route: '/pricing', priority: 0.88, changeFrequency: 'hourly' },
+    { route: '/how-to-book', priority: 0.85, changeFrequency: 'hourly' },
+    { route: '/why-choose', priority: 0.85, changeFrequency: 'hourly' },
+    { route: '/gallery', priority: 0.8, changeFrequency: 'hourly' },
+    { route: '/testimonials', priority: 0.8, changeFrequency: 'hourly' },
+    { route: '/blog-post', priority: 0.85, changeFrequency: 'hourly' },
   ].filter((item) => !REDIRECTING_PATHS_EXCLUDE.has(item.route)).map((item) => ({ url: `${cleanBase}${item.route}`, lastModified: now, changeFrequency: item.changeFrequency, priority: item.priority }));
 
   const nationalServicePaths = [
@@ -360,11 +355,11 @@ export async function generateAllSitemaps({
   const legacyBlogUrls = (defaultBlogs || [])
     .slice(0, 5)
     .filter((b) => b?.slug)
-    .map((b) => ({ url: `${cleanBase}/blog-post/${b.slug}`, lastModified: now, changeFrequency: 'weekly', priority: 0.82 }));
+    .map((b) => ({ url: `${cleanBase}/blog-post/${b.slug}`, lastModified: now, changeFrequency: 'hourly', priority: 0.82 }));
 
   const shard1CoreUrls = dedupeEntries([
     ...legacyCoreRoutes,
-    ...nationalServicePaths.map((r) => ({ url: `${cleanBase}${r}`, lastModified: now, changeFrequency: 'weekly', priority: 0.88 })),
+    ...nationalServicePaths.map((r) => ({ url: `${cleanBase}${r}`, lastModified: now, changeFrequency: 'hourly', priority: 0.88 })),
     ...legacyBlogUrls,
   ]);
 
@@ -376,7 +371,7 @@ export async function generateAllSitemaps({
         return {
           url: `${cleanBase}/artist/${slug}`,
           lastModified: artist.updated_at ? String(artist.updated_at).split('T')[0] : now,
-          changeFrequency: 'weekly',
+          changeFrequency: 'hourly',
           priority: 0.95,
         };
       })
@@ -403,11 +398,11 @@ export async function generateAllSitemaps({
     const hasDhol = occ.idealPerformers.some((p) => p.toLowerCase().includes('dhol'));
     const hasMusician = occ.idealPerformers.some((p) => /violinist|flutist|sitar|nadaswaram|santoor|veena/i.test(p));
     for (const city of tier1CitiesList) {
-      shard4WeddingTier1.push({ url: `${cleanBase}/${occ.slug}-singer-in-${city.slug}`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 });
-      shard4WeddingTier1.push({ url: `${cleanBase}/${occ.slug}-live-band-in-${city.slug}`, lastModified: now, changeFrequency: 'weekly', priority: 0.89 });
-      if (hasDJ) shard4WeddingTier1.push({ url: `${cleanBase}/${occ.slug}-dj-in-${city.slug}`, lastModified: now, changeFrequency: 'weekly', priority: 0.89 });
-      if (hasDhol) shard4WeddingTier1.push({ url: `${cleanBase}/${occ.slug}-dhol-in-${city.slug}`, lastModified: now, changeFrequency: 'weekly', priority: 0.88 });
-      if (hasMusician) shard4WeddingTier1.push({ url: `${cleanBase}/${occ.slug}-musician-in-${city.slug}`, lastModified: now, changeFrequency: 'weekly', priority: 0.88 });
+      shard4WeddingTier1.push({ url: `${cleanBase}/${occ.slug}-singer-in-${city.slug}`, lastModified: now, changeFrequency: 'hourly', priority: 0.9 });
+      shard4WeddingTier1.push({ url: `${cleanBase}/${occ.slug}-live-band-in-${city.slug}`, lastModified: now, changeFrequency: 'hourly', priority: 0.89 });
+      if (hasDJ) shard4WeddingTier1.push({ url: `${cleanBase}/${occ.slug}-dj-in-${city.slug}`, lastModified: now, changeFrequency: 'hourly', priority: 0.89 });
+      if (hasDhol) shard4WeddingTier1.push({ url: `${cleanBase}/${occ.slug}-dhol-in-${city.slug}`, lastModified: now, changeFrequency: 'hourly', priority: 0.88 });
+      if (hasMusician) shard4WeddingTier1.push({ url: `${cleanBase}/${occ.slug}-musician-in-${city.slug}`, lastModified: now, changeFrequency: 'hourly', priority: 0.88 });
     }
   }
 
@@ -415,8 +410,8 @@ export async function generateAllSitemaps({
   const shard6PartyTier1 = [];
   for (const occ of partyOccasions) {
     for (const city of tier1CitiesList) {
-      shard6PartyTier1.push({ url: `${cleanBase}/${occ.slug}-singer-in-${city.slug}`, lastModified: now, changeFrequency: 'weekly', priority: 0.88 });
-      shard6PartyTier1.push({ url: `${cleanBase}/${occ.slug}-dj-in-${city.slug}`, lastModified: now, changeFrequency: 'weekly', priority: 0.87 });
+      shard6PartyTier1.push({ url: `${cleanBase}/${occ.slug}-singer-in-${city.slug}`, lastModified: now, changeFrequency: 'hourly', priority: 0.88 });
+      shard6PartyTier1.push({ url: `${cleanBase}/${occ.slug}-dj-in-${city.slug}`, lastModified: now, changeFrequency: 'hourly', priority: 0.87 });
     }
   }
 
@@ -439,7 +434,7 @@ export async function generateAllSitemaps({
   const shard8GeneralCityUrls = [];
   for (const c of tier1CitiesList) {
     for (const item of PAN_PATTERNS) {
-      shard8GeneralCityUrls.push({ url: `${cleanBase}${item.pattern(c.slug)}`, lastModified: now, changeFrequency: 'weekly', priority: item.priority });
+      shard8GeneralCityUrls.push({ url: `${cleanBase}${item.pattern(c.slug)}`, lastModified: now, changeFrequency: 'hourly', priority: item.priority });
     }
   }
 
@@ -458,19 +453,19 @@ export async function generateAllSitemaps({
   // =========================================================================
   const staticUrls = dedupeEntries(
     [
-      { route: '', priority: 1.0, changeFrequency: 'daily' },
-      { route: '/artists', priority: 0.98, changeFrequency: 'daily' },
-      { route: '/weddings', priority: 0.96, changeFrequency: 'weekly' },
-      { route: '/ai-search', priority: 0.9, changeFrequency: 'weekly' },
-      { route: '/services', priority: 0.88, changeFrequency: 'weekly' },
-      { route: '/pricing', priority: 0.88, changeFrequency: 'weekly' },
-      { route: '/how-to-book', priority: 0.85, changeFrequency: 'weekly' },
-      { route: '/why-choose', priority: 0.85, changeFrequency: 'weekly' },
-      { route: '/gallery', priority: 0.8, changeFrequency: 'weekly' },
-      { route: '/testimonials', priority: 0.8, changeFrequency: 'weekly' },
-      { route: '/blog-post', priority: 0.85, changeFrequency: 'weekly' },
-      { route: '/privacy', priority: 0.5, changeFrequency: 'yearly' },
-      { route: '/terms', priority: 0.5, changeFrequency: 'yearly' },
+      { route: '', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/artists', priority: 0.98, changeFrequency: 'hourly' },
+      { route: '/weddings', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/ai-search', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/services', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/pricing', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/how-to-book', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/why-choose', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/gallery', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/testimonials', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/blog-post', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/privacy', priority: 1.0, changeFrequency: 'hourly' },
+      { route: '/terms', priority: 1.0, changeFrequency: 'hourly' },
     ]
       .filter((i) => !REDIRECTING_PATHS_EXCLUDE.has(i.route))
       .map((i) => ({ url: `${cleanBase}${i.route}`, lastModified: now, changeFrequency: i.changeFrequency, priority: i.priority }))
@@ -486,7 +481,7 @@ export async function generateAllSitemaps({
     eligibleCityEntries.push({
       url: `${cleanBase}/artists/${city.slug}`,
       lastModified: city.lastUpdated || now,
-      changeFrequency: 'weekly',
+      changeFrequency: 'hourly',
       priority: city.isTier1Hub ? 0.9 : 0.8,
     });
 
@@ -498,7 +493,7 @@ export async function generateAllSitemaps({
           locationCategoryEntries.push({
             url: `${cleanBase}/artists/${city.slug}/${cat.shortSlug}`,
             lastModified: now,
-            changeFrequency: 'weekly',
+            changeFrequency: 'hourly',
             priority: 0.88,
           });
         }
@@ -510,7 +505,7 @@ export async function generateAllSitemaps({
     ALL_STATES_LIST.map((st) => ({
       url: `${cleanBase}/states/${st.slug}`,
       lastModified: now,
-      changeFrequency: 'weekly',
+      changeFrequency: 'hourly',
       priority: 0.86,
     }))
   );
@@ -519,7 +514,7 @@ export async function generateAllSitemaps({
     SEO_CATEGORIES.map((cat) => ({
       url: `${cleanBase}/artists/${cat.slug}`,
       lastModified: now,
-      changeFrequency: 'weekly',
+      changeFrequency: 'hourly',
       priority: 0.9,
     }))
   );
@@ -530,7 +525,7 @@ export async function generateAllSitemaps({
       .map((p) => ({
         url: `${cleanBase}${p}`,
         lastModified: now,
-        changeFrequency: 'weekly',
+        changeFrequency: 'hourly',
         priority: 0.87,
       }))
   );
@@ -539,7 +534,7 @@ export async function generateAllSitemaps({
     blogEntries.map((b) => ({
       url: `${cleanBase}${b.path || `/blog-post/${b.slug}`}`,
       lastModified: b.lastmod || now,
-      changeFrequency: 'weekly',
+      changeFrequency: 'hourly',
       priority: 0.83,
     }))
   );

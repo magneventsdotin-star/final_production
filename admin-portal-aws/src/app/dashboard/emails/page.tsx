@@ -143,7 +143,7 @@ function EmailsContent() {
     try {
       let query = supabase
         .from('emails')
-        .select('id, booking_id, recipient_email, subject, email_type, status, error_message, sent_at, bookings(client_name)')
+        .select('id, booking_id, recipient_email, subject, email_type, status, error_message, sent_at, bookings(client_name, client_email, client_phone)')
         .order('sent_at', { ascending: sortOrder === 'asc' })
         .limit(150);
 
@@ -585,7 +585,11 @@ ${plainTextBody}`;
                         {email.bookings?.client_name && (
                           <>
                             <span className="w-1 h-1 rounded-full bg-slate-300" />
-                            <span className="truncate">Client: {email.bookings.client_name}</span>
+                            <span className="truncate">
+                              Client: {email.bookings.client_name}
+                              {email.bookings.client_email ? ` (${email.bookings.client_email})` : ''}
+                              {email.bookings.client_phone ? ` • ${email.bookings.client_phone}` : ''}
+                            </span>
                           </>
                         )}
                       </div>
