@@ -615,16 +615,25 @@ ${plainTextBody}`;
                       </div>
                       <div className="flex items-center gap-3 text-xs font-medium text-slate-500">
                         <span className="truncate">To: {email.recipient_email}</span>
-                        {email.bookings?.client_name && (
-                          <>
-                            <span className="w-1 h-1 rounded-full bg-slate-300" />
-                            <span className="truncate">
-                              Client: {email.bookings.client_name}
-                              {email.bookings.client_email ? ` (${email.bookings.client_email})` : ''}
-                              {email.bookings.client_phone ? ` • ${email.bookings.client_phone}` : ''}
-                            </span>
-                          </>
-                        )}
+                        {(() => {
+                          const bodyText = (email.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+                          const emailMatch = bodyText.match(/(?:Email|Client Email|E-mail)\s*[:\-]?\s*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i);
+                          const phoneMatch = bodyText.match(/(?:Phone|WhatsApp|Mobile|Contact)\s*[:\-]?\s*(\+?[0-9][0-9\s\-]{7,15})/i);
+                          const senderEmail = email.bookings?.client_email || email.client_email || (emailMatch ? emailMatch[1].trim() : '');
+                          const senderPhone = email.bookings?.client_phone || email.client_phone || (phoneMatch ? phoneMatch[1].trim() : '');
+                          const senderName = email.bookings?.client_name || email.client_name || '';
+                          if (!senderName && !senderEmail && !senderPhone) return null;
+                          return (
+                            <>
+                              <span className="w-1 h-1 rounded-full bg-slate-300" />
+                              <span className="truncate text-indigo-600 font-semibold">
+                                From: {senderName || 'Client'}
+                                {senderEmail ? ` (${senderEmail})` : ''}
+                                {senderPhone ? ` • ${senderPhone}` : ''}
+                              </span>
+                            </>
+                          );
+                        })()}
                       </div>
                     </div>
                     <div className="text-right flex-shrink-0 flex items-center gap-3">
