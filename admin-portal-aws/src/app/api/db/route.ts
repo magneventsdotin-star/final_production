@@ -55,8 +55,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ data: [], error: null, count: 0 });
     }
 
-    // Default: select (scan all items, then filter, sort, and apply limit)
-    let items = await scanItems(dynamoTable, {});
+    const scanParams = table === 'emails'
+      ? {
+          FilterExpression: 'begins_with(pk, :emailPrefix) OR #t = :emailType',
+          ExpressionAttributeNames: { '#t': 'type' },
+          ExpressionAttributeValues: { ':emailPrefix': 'email#', ':emailType': 'email' },
+        }
+      : {};
+    let items = await scanItems(dynamoTable, scanParams);
 
     if (table === 'emails') {
       items = items.filter((item: any) => String(item.pk || '').startsWith('email#') || item.type === 'email');
@@ -76,8 +82,6 @@ export async function POST(req: NextRequest) {
         })
       );
     }
-
-    // Apply ordering (default to created_at descending)
     const orderCol = order?.col || 'created_at';
     const asc = order?.col ? order.ascending !== false : false;
     items.sort((a: any, b: any) => {
