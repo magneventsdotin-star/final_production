@@ -144,7 +144,7 @@ function EmailsContent() {
       const res = await fetch('/api/db', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ table: 'emails', action: 'select', limit: 500 }),
+        body: JSON.stringify({ table: 'emails', action: 'select', limit: 5000 }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to load emails.');
@@ -267,7 +267,7 @@ function EmailsContent() {
       const res = await fetch('/api/db', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ table: 'emails', action: 'select', limit: 500 }),
+        body: JSON.stringify({ table: 'emails', action: 'select', limit: 5000 }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to fetch emails for deletion.');
