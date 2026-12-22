@@ -169,7 +169,7 @@ export default function CloudWatchPage() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: sessionData }) => {
       const email =
-        sessionData?.session?.user?.email ||
+        (sessionData?.session as any)?.user?.email ||
         process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL ||
         '';
       if (email) setRecipientEmail((prev) => prev || email);
@@ -633,8 +633,6 @@ export default function CloudWatchPage() {
               })}
             </div>
           </div>
-
-          {/* CloudWatch Error Logs + Top 429 IPs */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="luxe-card p-6 border-white/40 lg:col-span-2">
               <div className="flex items-center justify-between mb-4">
@@ -646,7 +644,6 @@ export default function CloudWatchPage() {
                 </div>
                 <TerminalSquare size={18} className="text-slate-600" />
               </div>
-
               <div className="bg-slate-950 text-slate-200 rounded-xl p-4 font-mono text-[11px] leading-relaxed max-h-72 overflow-y-auto space-y-1.5">
                 {snap.cloudwatchLogs.length === 0 ? (
                   <p className="text-emerald-400">No recent errors logged in CloudWatch stream.</p>
@@ -660,7 +657,6 @@ export default function CloudWatchPage() {
                 )}
               </div>
             </div>
-
             <div className="luxe-card p-6 border-white/40">
               <div className="flex items-center justify-between mb-4">
                 <div>
@@ -671,7 +667,6 @@ export default function CloudWatchPage() {
                 </div>
                 <ShieldAlert size={18} className="text-amber-500" />
               </div>
-
               {snap.topRateLimitedIps.length === 0 ? (
                 <p className="text-xs text-slate-500 py-8 text-center">No IPs throttled in the trailing 24 hours.</p>
               ) : (

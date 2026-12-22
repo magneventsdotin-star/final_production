@@ -143,7 +143,6 @@ export const useArtists = (itemsPerPage = 15) => {
         throw queryError;
       }
 
-      // --- TIER 2: If 0 artists found in selected city & 100km radius, fallback to nationwide performers ---
       if ((!data || data.length === 0) && city !== 'All Cities') {
         const fallbackRes = await runSafeArtistQuery(supabase, (cols) => {
           let fq = supabase

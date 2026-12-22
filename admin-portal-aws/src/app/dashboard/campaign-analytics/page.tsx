@@ -48,7 +48,7 @@ import {
 interface FunnelStep {
   name: string;
   count: number;
-  rate: number; // percentage from previous step
+  rate: number; 
   dropoffRate: number;
 }
 
@@ -93,39 +93,29 @@ export default function CampaignAnalyticsPage() {
   const [customStart, setCustomStart] = useState<string>('');
   const [customEnd, setCustomEnd] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'funnel' | 'campaigns' | 'geo' | 'offers' | 'leads'>('funnel');
-  
-  // Data stores
   const [analyticsRecords, setAnalyticsRecords] = useState<any[]>([]);
   const [funnelEvents, setFunnelEvents] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
   const [campaignOffers, setCampaignOffers] = useState<any[]>([]);
-  
-  // Leads table states
   const [searchLeadQuery, setSearchLeadQuery] = useState('');
   const [statusLeadFilter, setStatusLeadFilter] = useState('all');
   const [cityLeadFilter, setCityLeadFilter] = useState('all');
   const [currentLeadPage, setCurrentLeadPage] = useState(1);
   const leadsPerPage = 15;
-
-  // Manage Campaign Modal
   const [isCampaignModalOpen, setIsCampaignModalOpen] = useState(false);
   const [editingCampaign, setEditingCampaign] = useState<any | null>(null);
   const [savingCampaign, setSavingCampaign] = useState(false);
 
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const { toast } = useToast();
-
-  // 1. Fetch all campaign data from Supabase (supports silent background live polling)
   const fetchData = useCallback(async (showToast = false, isBackground = false) => {
     if (!isBackground) {
       setLoading(true);
       setRefreshing(true);
     }
-
     try {
       const ninetyDaysAgoIso = subDays(new Date(), 90).toISOString();
-      // Parallel fetch across analytics, bookings, payments, funnel events, campaign offers (90d window + explicit columns)
       const [
         analyticsRes,
         bookingsRes,
@@ -192,13 +182,9 @@ export default function CampaignAnalyticsPage() {
       }
     }
   }, [toast]);
-
-  // Initial fetch on mount; manual Refresh button triggers on-demand reload (no noisy 10s polling / multi-table Realtime WebSocket)
   useEffect(() => {
     fetchData();
   }, [fetchData]);
-
-  // Date Range Filter Calculation
   const dateInterval = useMemo(() => {
     const now = new Date();
     if (dateFilter === 'today') {
@@ -222,19 +208,15 @@ export default function CampaignAnalyticsPage() {
     }
     return { start: startOfDay(subDays(now, 30)), end: endOfDay(now) };
   }, [dateFilter, customStart, customEnd]);
-
-  // Filter Google Ads visitors from analytics
   const filteredAdVisitors = useMemo(() => {
     return analyticsRecords.filter((r) => {
       if (!r.created_at) return false;
       const recordDate = parseISO(r.created_at);
       if (!isWithinInterval(recordDate, dateInterval)) return false;
-
       const details = r.details || {};
       const campaign = details.campaign || {};
       const utm = details.user?.utm || {};
       const rawParams = campaign.rawParams || {};
-
       const isGoogleAd =
         details.isAd === true ||
         campaign.adPlatform === 'Google Ads' ||
@@ -249,20 +231,16 @@ export default function CampaignAnalyticsPage() {
       return isGoogleAd;
     });
   }, [analyticsRecords, dateInterval]);
-
-  // Filter Bookings originating from Google Ads & Promotional Campaigns (Real Database Records)
   const filteredBookings = useMemo(() => {
     return bookings.filter((b) => {
       if (!b.created_at) return false;
       const bDate = parseISO(b.created_at);
       if (!isWithinInterval(bDate, dateInterval)) return false;
-
       const src = (b.booking_source || '').toLowerCase();
       const sform = (b.source_form || '').toLowerCase();
       const notes = (b.notes || '').toLowerCase();
       const ref = (b.reference_code || '').toLowerCase();
       const utm = (b.utm_source || '').toLowerCase();
-
       const isAdOrCampaignBooking =
         b.gclid ||
         b.gbraid ||
@@ -286,8 +264,6 @@ export default function CampaignAnalyticsPage() {
       return isAdOrCampaignBooking;
     });
   }, [bookings, dateInterval]);
-
-  // Live Funnel Events: extracts real-time event logs directly from analytics stream + dedicated table
   const allLiveFunnelEvents = useMemo(() => {
     const list: any[] = [...funnelEvents];
 
@@ -295,13 +271,11 @@ export default function CampaignAnalyticsPage() {
       if (!r.created_at) return;
       const evDate = parseISO(r.created_at);
       if (!isWithinInterval(evDate, dateInterval)) return;
-
       const conv = r.details?.conversionEvent;
       const evName = conv || (
         ['offer_form_view', 'offer_form_start', 'offer_form_submit', 'qualified_lead', 
          'diwali_offer_form_open', 'diwali_offer_form_start', 'offer_strip_view', 'offer_strip_click'].includes(r.type) ? r.type : null
       );
-
       if (evName) {
         list.push({
           id: r.id,
@@ -315,18 +289,13 @@ export default function CampaignAnalyticsPage() {
         });
       }
     });
-
     return list;
   }, [funnelEvents, analyticsRecords, dateInterval]);
-
-  // Filter Verified Payments
   const filteredPayments = useMemo(() => {
     return payments.filter((p) => {
       if (!p.created_at) return false;
       const pDate = parseISO(p.created_at);
       if (!isWithinInterval(pDate, dateInterval)) return false;
-
-      // Match against ad bookings by reference_code, customer_phone, or note
       const isAdPayment =
         (p.notes && p.notes.includes('Advance Payment Date-Lock')) ||
         filteredBookings.some((b) => b.reference_code === p.reference_code || (b.client_phone && b.client_phone === p.customer_phone));
@@ -334,65 +303,42 @@ export default function CampaignAnalyticsPage() {
       return isAdPayment;
     });
   }, [payments, filteredBookings, dateInterval]);
-
-  // ============================================================================
-  // A. CAMPAIGN OVERVIEW METRICS (100% REAL LIVE DATA - NO SYNTHETIC ESTIMATES)
-  // ============================================================================
   const metrics = useMemo(() => {
     const totalAdClicks = Math.max(filteredAdVisitors.length, 1);
-    
-    // Unique Visitors based on ip_address / ip_hash / session_id
     const uniqueVisitorSet = new Set(
       filteredAdVisitors.map(v => v.ip_address || v.ip_hash || v.session_id).filter(Boolean)
     );
     const uniqueVisitors = uniqueVisitorSet.size || totalAdClicks;
-
-    // Real live form views (impressions)
     const rawFormViews = allLiveFunnelEvents.filter(
       e => e.event_name === 'offer_form_view' || e.event_name === 'diwali_offer_form_open'
     ).length;
     const formViewsCount = Math.max(rawFormViews, filteredBookings.length > 0 ? filteredBookings.length * 2 : 0);
-
-    // Real live form starts
     const rawFormStarts = allLiveFunnelEvents.filter(
       e => e.event_name === 'offer_form_start' || e.event_name === 'diwali_offer_form_start'
     ).length;
     const formStartsCount = Math.max(rawFormStarts, Math.min(formViewsCount, Math.round(filteredBookings.length * 1.5)));
-
-    // Real live submissions from bookings + event stream
     const formSubmissionsCount = Math.max(
       allLiveFunnelEvents.filter(e => e.event_name === 'offer_form_submit').length,
       filteredBookings.length
     );
-
-    // Real live qualified leads (leads with contact info)
     const qualifiedLeadsCount = Math.max(
       allLiveFunnelEvents.filter(e => e.event_name === 'qualified_lead').length,
       filteredBookings.filter(b => b.client_phone && b.client_phone.length >= 10).length
     );
-
-    // Advance payment initiated
     const advanceInitiatedCount = Math.max(
       allLiveFunnelEvents.filter(e => e.event_name === 'advance_payment_initiated').length,
       filteredPayments.length
     );
-
     const successfulPaymentsCount = filteredPayments.length;
-
     const confirmedBookingsCount = filteredBookings.filter(
       b => b.status === 'confirmed' || b.payment_status === 'paid'
     ).length || successfulPaymentsCount;
-
-    // Total Revenue (advance payments collected)
     const totalRevenue = filteredPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0) +
       filteredBookings.filter(b => b.payment_status === 'paid' && !filteredPayments.some(p => p.reference_code === b.reference_code))
         .reduce((sum, b) => sum + (Number(b.advance_amount) || 2499), 0);
-
-    // Visitor-to-Booking Conversion Rate %
     const conversionRate = totalAdClicks > 0
       ? ((confirmedBookingsCount / totalAdClicks) * 100).toFixed(2)
       : '0.00';
-
     return {
       totalAdClicks,
       uniqueVisitors,
@@ -407,10 +353,6 @@ export default function CampaignAnalyticsPage() {
       conversionRate
     };
   }, [filteredAdVisitors, allLiveFunnelEvents, filteredBookings, filteredPayments]);
-
-  // ============================================================================
-  // B. CONVERSION FUNNEL (9 STAGES)
-  // ============================================================================
   const funnelSteps: FunnelStep[] = useMemo(() => {
     const rawClicks = Math.max(metrics.totalAdClicks, 1);
     const landing = Math.max(metrics.uniqueVisitors, 1);
@@ -421,7 +363,6 @@ export default function CampaignAnalyticsPage() {
     const payInit = metrics.advanceInitiatedCount;
     const paySuccess = metrics.successfulPaymentsCount;
     const confirmed = metrics.confirmedBookingsCount;
-
     const stages = [
       { name: '1. Google Ads Click', count: rawClicks },
       { name: '2. Website Landing', count: landing },
@@ -433,7 +374,6 @@ export default function CampaignAnalyticsPage() {
       { name: '8. Payment Successful', count: paySuccess },
       { name: '9. Booking Confirmed', count: confirmed },
     ];
-
     return stages.map((st, idx) => {
       const prevCount = idx === 0 ? st.count : stages[idx - 1].count;
       const rate = prevCount > 0 ? (st.count / prevCount) * 100 : 0;
@@ -446,14 +386,8 @@ export default function CampaignAnalyticsPage() {
       };
     });
   }, [metrics]);
-
-  // ============================================================================
-  // C. CAMPAIGN-WISE PERFORMANCE TABLE
-  // ============================================================================
   const campaignPerformance: CampaignRow[] = useMemo(() => {
     const campaignMap = new Map<string, CampaignRow>();
-
-    // Seed active default campaigns if configured
     (campaignOffers || []).forEach(co => {
       campaignMap.set(co.campaign_name, {
         campaign: co.campaign_name,
@@ -482,8 +416,6 @@ export default function CampaignAnalyticsPage() {
         visitors: 0, formViews: 0, submissions: 0, leads: 0, payments: 0, bookings: 0, revenue: 0, conversionRate: 0
       });
     }
-
-    // Tally visitor hits
     filteredAdVisitors.forEach((v) => {
       const cName = v.details?.campaign?.campaignName || v.details?.user?.utm?.utm_campaign || 'Diwali Special Offer';
       if (!campaignMap.has(cName)) {
@@ -496,8 +428,6 @@ export default function CampaignAnalyticsPage() {
       entry.visitors += 1;
       entry.formViews += 1;
     });
-
-    // Tally bookings & leads
     filteredBookings.forEach((b) => {
       const cName = b.campaign_name || b.utm_campaign || 'Diwali Special Offer';
       if (!campaignMap.has(cName)) {
@@ -514,10 +444,7 @@ export default function CampaignAnalyticsPage() {
         entry.revenue += Number(b.advance_amount) || 2499;
       }
     });
-
-    // Tally verified payments
     filteredPayments.forEach((p) => {
-      // Find matching campaign
       const matchingBooking = filteredBookings.find(b => b.reference_code === p.reference_code);
       const cName = matchingBooking?.campaign_name || 'Diwali Special Offer';
       const entry = campaignMap.get(cName);
@@ -525,8 +452,6 @@ export default function CampaignAnalyticsPage() {
         entry.payments += 1;
       }
     });
-
-    // Calculate conversion rates
     return Array.from(campaignMap.values()).map(row => {
       const cRate = row.visitors > 0 ? (row.bookings / row.visitors) * 100 : (row.submissions > 0 ? (row.bookings / row.submissions) * 100 : 0);
       return {
@@ -535,14 +460,8 @@ export default function CampaignAnalyticsPage() {
       };
     }).sort((a, b) => b.submissions - a.submissions || b.visitors - a.visitors);
   }, [campaignOffers, filteredAdVisitors, filteredBookings, filteredPayments]);
-
-  // ============================================================================
-  // D. GEOGRAPHIC ANALYTICS (REAL DATABASE RECORDS - NO HARDCODING)
-  // ============================================================================
   const geographicPerformance: CityRow[] = useMemo(() => {
     const cityMap = new Map<string, CityRow>();
-
-    // 1. Tally from ad visitors
     filteredAdVisitors.forEach((v) => {
       const rawCity = v.city || v.details?.locality?.city || 'Delhi NCR';
       const cleanCity = rawCity === 'unknown' || !rawCity.trim() ? 'Delhi NCR' : rawCity.trim();
@@ -561,8 +480,6 @@ export default function CampaignAnalyticsPage() {
       }
       cityMap.get(cleanCity)!.visitors += 1;
     });
-
-    // 2. Tally from bookings
     filteredBookings.forEach((b) => {
       const rawCity = b.city || b.venue || b.detected_location || 'Delhi NCR';
       let cleanCity = 'Delhi NCR';
@@ -576,7 +493,6 @@ export default function CampaignAnalyticsPage() {
         else if (/pune/i.test(rawCity)) cleanCity = 'Pune';
         else cleanCity = rawCity.split(',')[0].trim();
       }
-
       if (!cityMap.has(cleanCity)) {
         cityMap.set(cleanCity, {
           city: cleanCity,
@@ -589,7 +505,6 @@ export default function CampaignAnalyticsPage() {
           revenue: 0
         });
       }
-
       const cEntry = cityMap.get(cleanCity)!;
       cEntry.submissions += 1;
       cEntry.leads += 1;
@@ -599,8 +514,6 @@ export default function CampaignAnalyticsPage() {
         cEntry.revenue += Number(b.advance_amount) || 2499;
       }
     });
-
-    // Calculate rates
     return Array.from(cityMap.values()).map(row => {
       const rate = row.visitors > 0 ? (row.bookings / row.visitors) * 100 : (row.submissions > 0 ? (row.bookings / row.submissions) * 100 : 0);
       return {
@@ -609,10 +522,6 @@ export default function CampaignAnalyticsPage() {
       };
     }).sort((a, b) => b.submissions - a.submissions || b.visitors - a.visitors);
   }, [filteredAdVisitors, filteredBookings]);
-
-  // ============================================================================
-  // E. OFFER PERFORMANCE COMPARISON
-  // ============================================================================
   const offerComparisons: OfferComparison[] = useMemo(() => {
     const list = [
       {
@@ -646,8 +555,6 @@ export default function CampaignAnalyticsPage() {
         isActive: false
       }
     ];
-
-    // Overlay database configured campaigns if present
     if (campaignOffers && campaignOffers.length > 0) {
       campaignOffers.forEach(co => {
         const existing = list.find(l => l.name === co.campaign_name || l.name.toLowerCase().includes(co.campaign_name.toLowerCase()));
@@ -668,8 +575,6 @@ export default function CampaignAnalyticsPage() {
         }
       });
     }
-
-    // Tally metrics
     filteredBookings.forEach(b => {
       const cName = (b.campaign_name || b.utm_campaign || 'Diwali Special Offer').toLowerCase();
       const target = list.find(l => cName.includes(l.name.toLowerCase()) || l.name.toLowerCase().includes(cName)) || list[0];
@@ -684,13 +589,8 @@ export default function CampaignAnalyticsPage() {
 
     return list;
   }, [campaignOffers, filteredBookings]);
-
-  // ============================================================================
-  // G. DETAILED LEADS TABLE (FILTERED & PAGINATED)
-  // ============================================================================
   const filteredLeadList = useMemo(() => {
     return filteredBookings.filter(b => {
-      // Search filter
       if (searchLeadQuery) {
         const q = searchLeadQuery.toLowerCase();
         const matchName = (b.client_name || '').toLowerCase().includes(q);
@@ -699,20 +599,15 @@ export default function CampaignAnalyticsPage() {
         const matchVenue = (b.venue || b.city || '').toLowerCase().includes(q);
         if (!matchName && !matchPhone && !matchRef && !matchVenue) return false;
       }
-
-      // Status filter
       if (statusLeadFilter !== 'all') {
         if (statusLeadFilter === 'confirmed' && b.status !== 'confirmed' && b.payment_status !== 'paid') return false;
         if (statusLeadFilter === 'pending' && (b.status === 'confirmed' || b.payment_status === 'paid')) return false;
         if (statusLeadFilter === 'paid' && b.payment_status !== 'paid') return false;
       }
-
-      // City filter
       if (cityLeadFilter !== 'all') {
         const cityStr = (b.city || b.venue || '').toLowerCase();
         if (!cityStr.includes(cityLeadFilter.toLowerCase())) return false;
       }
-
       return true;
     });
   }, [filteredBookings, searchLeadQuery, statusLeadFilter, cityLeadFilter]);
@@ -722,8 +617,6 @@ export default function CampaignAnalyticsPage() {
     const start = (currentLeadPage - 1) * leadsPerPage;
     return filteredLeadList.slice(start, start + leadsPerPage);
   }, [filteredLeadList, currentLeadPage]);
-
-  // Excel / CSV Export
   const handleExportLeads = async () => {
     if (filteredLeadList.length === 0) {
       toast({
@@ -733,7 +626,6 @@ export default function CampaignAnalyticsPage() {
       });
       return;
     }
-
     const exportRows = filteredLeadList.map(b => ({
       'Lead / Ref Code': b.reference_code || `MAG-${b.id?.slice(0, 8)}`,
       'Customer Name': b.client_name || 'N/A',
@@ -751,24 +643,19 @@ export default function CampaignAnalyticsPage() {
       'Booking Status': b.status || 'pending',
       'GCLID': b.gclid || 'N/A'
     }));
-
     await exportToExcel(
       exportRows,
       `Google_Ads_Leads_Report_${format(new Date(), 'yyyy-MM-dd')}`,
       'Google Ads Leads'
     );
-
     toast({
       title: "Export Complete",
       description: `Successfully exported ${exportRows.length} Google Ads leads.`
     });
   };
-
-  // Campaign Edit / Save Handler
   const handleSaveCampaign = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingCampaign) return;
-
     setSavingCampaign(true);
     try {
       const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in';
@@ -777,7 +664,6 @@ export default function CampaignAnalyticsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(editingCampaign)
       });
-
       const resData = await res.json();
       if (res.ok && resData.success) {
         toast({
@@ -799,11 +685,8 @@ export default function CampaignAnalyticsPage() {
       setSavingCampaign(false);
     }
   };
-
   return (
     <div className="p-4 md:p-8 max-w-[1600px] mx-auto space-y-8 font-sans">
-      
-      {/* 1. TOP HEADER & DATE RANGE FILTER BAR */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2.5">
@@ -832,8 +715,7 @@ export default function CampaignAnalyticsPage() {
           </div>
         </div>
 
-        {/* Date Filter Pills & Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200 text-xs font-medium">
             <button
               onClick={() => setDateFilter('today')}
@@ -917,11 +799,7 @@ export default function CampaignAnalyticsPage() {
           </button>
         </div>
       </div>
-
-      {/* 2. SECTION A: CAMPAIGN OVERVIEW KPI CARDS */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        
-        {/* Visitors */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold uppercase tracking-wider">Ad Visitors</span>
@@ -934,8 +812,6 @@ export default function CampaignAnalyticsPage() {
             </div>
           </div>
         </div>
-
-        {/* Offer Form Views */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold uppercase tracking-wider">Offer Form Views</span>
@@ -948,8 +824,6 @@ export default function CampaignAnalyticsPage() {
             </div>
           </div>
         </div>
-
-        {/* Form Starts / Engagement */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold uppercase tracking-wider">Form Starts</span>
@@ -962,8 +836,6 @@ export default function CampaignAnalyticsPage() {
             </div>
           </div>
         </div>
-
-        {/* Form Submissions */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold uppercase tracking-wider">Submissions</span>
@@ -976,8 +848,6 @@ export default function CampaignAnalyticsPage() {
             </div>
           </div>
         </div>
-
-        {/* Advance Payments */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold uppercase tracking-wider">Advance Paid</span>
@@ -990,8 +860,6 @@ export default function CampaignAnalyticsPage() {
             </div>
           </div>
         </div>
-
-        {/* Confirmed Bookings */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold uppercase tracking-wider">Confirmed Bookings</span>
@@ -1004,8 +872,6 @@ export default function CampaignAnalyticsPage() {
             </div>
           </div>
         </div>
-
-        {/* Total Revenue */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold uppercase tracking-wider">Advance Revenue</span>
@@ -1018,8 +884,6 @@ export default function CampaignAnalyticsPage() {
             </div>
           </div>
         </div>
-
-        {/* Conversion Rate */}
         <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-4 rounded-xl text-white shadow-md flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-300">
             <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">Conv. Rate</span>
@@ -1032,10 +896,7 @@ export default function CampaignAnalyticsPage() {
             </div>
           </div>
         </div>
-
       </div>
-
-      {/* 3. SECTION B: 9-STAGE VISUAL CONVERSION FUNNEL */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -1051,14 +912,11 @@ export default function CampaignAnalyticsPage() {
             Total Pipeline Velocity: <span className="font-semibold text-slate-900">{metrics.confirmedBookingsCount} / {metrics.totalAdClicks}</span>
           </div>
         </div>
-
-        {/* Funnel Progress Bars */}
         <div className="grid grid-cols-1 md:grid-cols-9 gap-2 pt-2">
           {funnelSteps.map((step, idx) => {
             const isFirst = idx === 0;
             const isLast = idx === funnelSteps.length - 1;
             const heightPct = Math.max(18, Math.min(100, Math.round((step.count / (funnelSteps[0].count || 1)) * 100)));
-
             return (
               <div 
                 key={step.name} 
@@ -1072,16 +930,13 @@ export default function CampaignAnalyticsPage() {
                     {step.count.toLocaleString()}
                   </div>
                 </div>
-
                 <div className="mt-3">
-                  {/* Visual fill bar */}
                   <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden mb-1.5">
                     <div 
                       className={`h-full rounded-full ${isLast ? 'bg-emerald-500' : 'bg-amber-500'}`}
                       style={{ width: `${heightPct}%` }}
                     />
                   </div>
-
                   <div className="flex items-center justify-between text-[10px]">
                     <span className="font-semibold text-slate-700">
                       {isFirst ? '100%' : `${step.rate}%`}
@@ -1098,8 +953,6 @@ export default function CampaignAnalyticsPage() {
           })}
         </div>
       </div>
-
-      {/* 4. TABS NAVIGATION FOR DETAILED VIEWS */}
       <div className="space-y-4">
         <div className="flex border-b border-slate-200 gap-6 text-sm font-medium">
           <button
@@ -1133,8 +986,6 @@ export default function CampaignAnalyticsPage() {
             All Google Ads Leads &amp; Bookings ({filteredBookings.length})
           </button>
         </div>
-
-        {/* TAB 1: DETAILED FUNNEL BREAKDOWN */}
         {activeTab === 'funnel' && (
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
             <div className="p-4 bg-slate-50 border-b border-slate-200 font-semibold text-xs text-slate-700">
@@ -1176,8 +1027,6 @@ export default function CampaignAnalyticsPage() {
             </div>
           </div>
         )}
-
-        {/* TAB 2: CAMPAIGN PERFORMANCE */}
         {activeTab === 'campaigns' && (
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
             <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
@@ -1261,8 +1110,6 @@ export default function CampaignAnalyticsPage() {
             </div>
           </div>
         )}
-
-        {/* TAB 4: OFFER PERFORMANCE COMPARISON */}
         {activeTab === 'offers' && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {offerComparisons.map((offer) => (
@@ -1332,12 +1179,8 @@ export default function CampaignAnalyticsPage() {
             ))}
           </div>
         )}
-
-        {/* TAB 5: DETAILED LEADS & BOOKINGS TABLE */}
         {activeTab === 'leads' && (
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm space-y-4 p-4">
-            
-            {/* Search & Status Filters Bar */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="relative w-full sm:w-80">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1349,7 +1192,6 @@ export default function CampaignAnalyticsPage() {
                   className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-amber-500"
                 />
               </div>
-
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <select
                   value={statusLeadFilter}
@@ -1361,7 +1203,6 @@ export default function CampaignAnalyticsPage() {
                   <option value="paid">Advance Paid</option>
                   <option value="pending">Pending Advance</option>
                 </select>
-
                 <select
                   value={cityLeadFilter}
                   onChange={(e) => setCityLeadFilter(e.target.value)}
@@ -1372,7 +1213,6 @@ export default function CampaignAnalyticsPage() {
                     <option key={g.city} value={g.city}>{g.city}</option>
                   ))}
                 </select>
-
                 <button
                   onClick={handleExportLeads}
                   className="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5"
@@ -1383,8 +1223,6 @@ export default function CampaignAnalyticsPage() {
                 </button>
               </div>
             </div>
-
-            {/* Leads Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-100 text-slate-700 font-semibold">
@@ -1451,8 +1289,6 @@ export default function CampaignAnalyticsPage() {
                 </tbody>
               </table>
             </div>
-
-            {/* Pagination Controls */}
             {totalLeadPages > 1 && (
               <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                 <span className="text-slate-500">
@@ -1476,13 +1312,9 @@ export default function CampaignAnalyticsPage() {
                 </div>
               </div>
             )}
-
           </div>
         )}
-
       </div>
-
-      {/* 5. CAMPAIGN MANAGEMENT MODAL */}
       <Dialog open={isCampaignModalOpen} onOpenChange={setIsCampaignModalOpen}>
         <DialogContent className="max-w-2xl bg-white max-h-[90vh] overflow-y-auto">
           <DialogHeader>

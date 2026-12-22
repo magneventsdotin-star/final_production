@@ -23,15 +23,12 @@ export default function ArtistManagement() {
   const [filters, setFilters] = useState<ArtistFilterState>(INITIAL_FILTER_STATE);
   const [activeTab, setActiveTab] = useState<'all' | 'original' | 'duplicate' | 'date' | 'live' | 'hidden'>('all');
   const [expandedGroupId, setExpandedGroupId] = useState<string | null>(null);
-
-  // Export State
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportMode, setExportMode] = useState<'select' | 'range' | 'single' | 'today' | 'all'>('select');
   const [exportStartDate, setExportStartDate] = useState('');
   const [exportEndDate, setExportEndDate] = useState('');
   const [exportSingleDate, setExportSingleDate] = useState('');
   const [exportFilterType, setExportFilterType] = useState('all');
-
   const ITEMS_PER_PAGE = 10;
   const { toast } = useToast();
   const router = useRouter();
@@ -42,11 +39,12 @@ export default function ArtistManagement() {
     const fetchUser = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        if (session?.user) {
-          const { data } = await supabase.from('profiles').select('role, can_view_all_artists').eq('id', session.user.id).single();
+        const user = (session as any)?.user;
+        if (user) {
+          const { data } = await supabase.from('profiles').select('role, can_view_all_artists').eq('id', user.id).single();
           const profileData = data as any;
-          const isSuperAdmin = profileData?.role === 'super_admin' || session.user.email?.toLowerCase() === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL?.toLowerCase();
-          setCurrentUser({ id: session.user.id, canViewAll: !!(isSuperAdmin || profileData?.can_view_all_artists) });
+          const isSuperAdmin = profileData?.role === 'super_admin' || user.email?.toLowerCase() === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL?.toLowerCase();
+          setCurrentUser({ id: user.id, canViewAll: !!(isSuperAdmin || profileData?.can_view_all_artists) });
         }
       } catch (e) {
         console.error(e);
@@ -298,7 +296,6 @@ export default function ArtistManagement() {
       toast({ variant: 'destructive', title: 'Export Error', description: err.message });
     }
   };
-
   const handleExportAllData = async () => {
     try {
       const exportCols = 'artist_no, name, alias, category, contact_person, phone_no, email, city, state, price_range, price_min, price_max, performing_language, is_trending, is_artist_of_month, is_live, created_at';
@@ -436,14 +433,9 @@ export default function ArtistManagement() {
     try {
       setLoading(true);
       const artistIds = artistsInBatch.map(a => a.id);
-      
-      // Delete images first
       await (supabase.from('artist_images') as any).delete().in('artist_id', artistIds);
-      
-      // Delete artists
       const { error } = await (supabase.from('artists') as any).delete().in('id', artistIds);
       if (error) throw error;
-      
       toast({ title: 'Batch Deleted', description: `Successfully removed ${artistsInBatch.length} profiles.` });
       fetchArtists();
     } catch (error: any) {
@@ -451,22 +443,18 @@ export default function ArtistManagement() {
       setLoading(false);
     }
   };
-
   const handleToggleArtistOfMonth = async (artist: any) => {
     try {
       if (artist.is_artist_of_month) {
-        // Toggle off
         const { error } = await (supabase.from('artists') as any)
           .update({ is_artist_of_month: false })
           .eq('id', artist.id);
         if (error) throw error;
         toast({ title: 'Updated', description: `${artist.name} is no longer the Artist of the Month.` });
       } else {
-        // Toggle on: first turn off all others
         const { data: currentAOMs } = await (supabase.from('artists') as any)
           .select('id')
           .eq('is_artist_of_month', true);
-        
         if (currentAOMs && currentAOMs.length > 0) {
           const idsToTurnOff = currentAOMs.map((a: any) => a.id).filter((id: string) => id !== artist.id);
           if (idsToTurnOff.length > 0) {
@@ -476,13 +464,10 @@ export default function ArtistManagement() {
             if (error1) throw error1;
           }
         }
-
-        // Set this one to true
         const { error: error2 } = await (supabase.from('artists') as any)
           .update({ is_artist_of_month: true })
           .eq('id', artist.id);
         if (error2) throw error2;
-        
         toast({ title: 'Updated', description: `${artist.name} is now the Artist of the Month.` });
       }
       fetchArtists(false);
@@ -490,7 +475,6 @@ export default function ArtistManagement() {
       toast({ variant: 'destructive', title: 'Error', description: error.message || 'Failed to update artist of the month.' });
     }
   };
-
   const handleViewDetails = (artistName: string) => {
     router.push(`/dashboard/browse?search=${encodeURIComponent(artistName)}`);
   };
@@ -520,7 +504,6 @@ export default function ArtistManagement() {
       setTimeout(() => setEditingArtist(null), 200);
     }
   };
-
   const renderArtistRow = (artist: any, index: number, isChild: boolean = false) => (
     <TableRow key={artist.id} className={`group border-slate-50 hover:bg-slate-50/50 transition-colors cursor-pointer ${isChild ? 'bg-amber-50/40' : ''}`} onClick={() => handleEditArtist(artist)}>
       <TableCell className={`py-5 ${isChild ? 'pl-12 relative' : 'pl-8'}`}>
@@ -795,7 +778,6 @@ export default function ArtistManagement() {
 
       <div className="space-y-6">
         <ArtistFilters onFilterChange={setFilters} />
-        
         <div className="flex bg-slate-100/60 p-1.5 rounded-2xl w-fit max-w-full overflow-x-auto shadow-inner scrollbar-hide gap-1">
           <button 
             className={`px-4 py-2 rounded-xl flex items-center gap-2.5 transition-all whitespace-nowrap border border-transparent ${activeTab === 'all' ? 'bg-white text-slate-900 shadow-sm border-slate-200/60' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/40'}`}
@@ -809,7 +791,6 @@ export default function ArtistManagement() {
               {artists.length}
             </span>
           </button>
-
           <button 
             className={`px-4 py-2 rounded-xl flex items-center gap-2.5 transition-all whitespace-nowrap border border-transparent ${activeTab === 'original' ? 'bg-white text-slate-900 shadow-sm border-slate-200/60' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/40'}`}
             onClick={() => { setActiveTab('original'); setCurrentPage(1); setExpandedGroupId(null); }}
@@ -822,7 +803,6 @@ export default function ArtistManagement() {
               {originalArtists.length}
             </span>
           </button>
-
           <button 
             className={`px-4 py-2 rounded-xl flex items-center gap-2.5 transition-all whitespace-nowrap border border-transparent ${activeTab === 'duplicate' ? 'bg-white text-slate-900 shadow-sm border-slate-200/60' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/40'}`}
             onClick={() => { setActiveTab('duplicate'); setCurrentPage(1); setExpandedGroupId(null); }}

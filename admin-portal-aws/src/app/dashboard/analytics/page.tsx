@@ -175,8 +175,8 @@ export default function AnalyticsPage() {
     const ip = r.ip_address || r.details?.ip || '';
     const city = r.city || r.details?.locality?.city || '';
     const path = r.path || '';
-    const fullUrl = r.details?.user?.fullUrl || r.details?.fullUrl || '';
-    const referrer = r.details?.user?.referrer || r.details?.referrer || r.referrer || '';
+    const fullUrl = r.details?.user?.fullUrl || (r.details as any)?.fullUrl || '';
+    const referrer = r.details?.user?.referrer || (r.details as any)?.referrer || r.referrer || '';
     const isp = r.details?.locality?.isp || '';
     const screen = r.details?.user?.screen || '';
 
@@ -225,8 +225,6 @@ export default function AnalyticsPage() {
   useEffect(() => {
     fetchRecords();
   }, []);
-
-  // Optional visibility-gated auto refresh (60s when toggled on)
   useEffect(() => {
     if (!autoRefresh) return;
     const interval = setInterval(() => {
@@ -241,8 +239,6 @@ export default function AnalyticsPage() {
     setCopiedIp(text);
     setTimeout(() => setCopiedIp(null), 2000);
   };
-
-  // Helper to extract rich visitor and ad/campaign data
   const getRecordData = (record: AnalyticsRecord) => {
     const ip = record.ip_address || record.details?.ip || 'N/A';
     const locality = record.details?.locality || {};
@@ -445,8 +441,6 @@ export default function AnalyticsPage() {
   const maxHitsInChart = useMemo(() => {
     return Math.max(...chartDays.map((d) => d.totalHits), 1);
   }, [chartDays]);
-
-  // All-time visit count per IP across all loaded records
   const ipHitCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     records.forEach((r) => {
@@ -459,8 +453,6 @@ export default function AnalyticsPage() {
     });
     return counts;
   }, [records]);
-
-  // Active visit count per IP within the currently selected date & filters
   const activeIpHitCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     records.forEach((r) => {
@@ -486,37 +478,27 @@ export default function AnalyticsPage() {
     });
     return counts;
   }, [records, selectedDate, deviceFilter, channelFilter]);
-
-  // 2. Filtered and sorted records for the visitor log stream
   const filteredRecords = useMemo(() => {
     const list = records.filter((r) => {
       if (isLocalRecord(r)) return false;
       const data = getRecordData(r);
       const q = searchQuery.toLowerCase().trim();
-
-      // Date filter
       if (selectedDate && data.dateKey !== selectedDate) {
         return false;
       }
-
-      // Device filter
       if (deviceFilter !== 'all') {
         if (deviceFilter === 'bot' && !data.isBot) return false;
         if (deviceFilter === 'mobile' && data.deviceType.toLowerCase() !== 'mobile') return false;
         if (deviceFilter === 'desktop' && data.deviceType.toLowerCase() !== 'desktop') return false;
         if (deviceFilter === 'tablet' && data.deviceType.toLowerCase() !== 'tablet') return false;
       }
-
-      // Channel / Ad filter
       if (channelFilter !== 'all') {
         if (channelFilter === 'ad' && !data.isAd) return false;
         if (channelFilter === 'organic' && data.channelCategory !== 'organic') return false;
         if (channelFilter === 'social' && data.channelCategory !== 'social') return false;
         if (channelFilter === 'direct' && (data.channelCategory !== 'direct' || data.isAd)) return false;
       }
-
       if (!q) return true;
-
       return (
         data.ip.toLowerCase().includes(q) ||
         data.city.toLowerCase().includes(q) ||
@@ -532,8 +514,6 @@ export default function AnalyticsPage() {
         r.path.toLowerCase().includes(q)
       );
     });
-
-    // Unique IPs filter: keep only the latest visit for each unique IP
     let processed = list;
     if (uniqueIpOnly) {
       const seenIps = new Set<string>();
@@ -544,44 +524,33 @@ export default function AnalyticsPage() {
         return true;
       });
     }
-
-    // Sort records based on user selection (IP Hits, Date, IP Address, etc.)
     return [...processed].sort((a, b) => {
       const ipA = a.ip_address || a.details?.ip || 'N/A';
       const ipB = b.ip_address || b.details?.ip || 'N/A';
       const hitsA = activeIpHitCounts[ipA] || ipHitCounts[ipA] || 0;
       const hitsB = activeIpHitCounts[ipB] || ipHitCounts[ipB] || 0;
-
       if (sortBy === 'most_hits') {
         if (hitsB !== hitsA) return hitsB - hitsA;
         if (ipA !== ipB) return ipA.localeCompare(ipB);
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       }
-
       if (sortBy === 'least_hits') {
         if (hitsA !== hitsB) return hitsA - hitsB;
         if (ipA !== ipB) return ipA.localeCompare(ipB);
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       }
-
       if (sortBy === 'ip_asc') {
         if (ipA !== ipB) return ipA.localeCompare(ipB);
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       }
-
       if (sortBy === 'oldest') {
         return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
       }
-
-      // Default: 'latest' (newest first)
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
   }, [records, searchQuery, deviceFilter, channelFilter, selectedDate, uniqueIpOnly, sortBy, activeIpHitCounts, ipHitCounts]);
-
-  // Aggregated IP breakdown list
   const ipStatsList: IpStats[] = useMemo(() => {
     const groups: Record<string, AnalyticsRecord[]> = {};
-
     records.forEach((r) => {
       if (isLocalRecord(r)) return;
       const data = getRecordData(r);
@@ -598,7 +567,6 @@ export default function AnalyticsPage() {
         if (channelFilter === 'social' && data.channelCategory !== 'social') return;
         if (channelFilter === 'direct' && (data.channelCategory !== 'direct' || data.isAd)) return;
       }
-
       const ip = data.ip;
       if (!groups[ip]) groups[ip] = [];
       groups[ip].push(r);
@@ -635,7 +603,6 @@ export default function AnalyticsPage() {
 
       const sortedPaths = Object.entries(pathCounts).sort((a, b) => b[1] - a[1]);
       const topLandingPage = sortedPaths[0] ? sortedPaths[0][0] : '/';
-
       return {
         ip,
         totalHits: sortedRecords.length,
@@ -657,11 +624,8 @@ export default function AnalyticsPage() {
         records: sortedRecords
       };
     });
-
     return entries.sort((a, b) => b.totalHits - a.totalHits);
   }, [records, selectedDate, deviceFilter, channelFilter]);
-
-  // Filtered and sorted IP stats for the IP breakdown tab
   const filteredIpStats = useMemo(() => {
     let list = ipStatsList;
     if (ipSearchQuery.trim()) {
@@ -676,7 +640,6 @@ export default function AnalyticsPage() {
         item.campaigns.some((c) => c.toLowerCase().includes(q))
       );
     }
-
     return [...list].sort((a, b) => {
       if (ipTableSort === 'hits_desc') return b.totalHits - a.totalHits;
       if (ipTableSort === 'hits_asc') return a.totalHits - b.totalHits;
@@ -686,12 +649,8 @@ export default function AnalyticsPage() {
       return b.totalHits - a.totalHits;
     });
   }, [ipStatsList, ipSearchQuery, ipTableSort]);
-
-  // Pagination for Visitor Hits (default: 50 items per page)
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(50);
-
-  // Automatically reset to page 1 when search query, filter options, sort, or items per page change
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, deviceFilter, channelFilter, selectedDate, uniqueIpOnly, itemsPerPage, sortBy]);
@@ -717,8 +676,6 @@ export default function AnalyticsPage() {
       section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
-
-  // Pagination & metrics for IP breakdown table
   const ipTotalPages = Math.max(1, Math.ceil(filteredIpStats.length / (ipItemsPerPage || 25)));
   const ipSafeCurrentPage = Math.min(Math.max(1, ipCurrentPage), ipTotalPages);
   const ipStartIndex = (ipSafeCurrentPage - 1) * ipItemsPerPage;
@@ -748,8 +705,6 @@ export default function AnalyticsPage() {
   const repeatVisitorsCount = useMemo(() => {
     return filteredIpStats.filter((item) => item.totalHits > 1).length;
   }, [filteredIpStats]);
-
-  // Overall summary metrics
   const stats = useMemo(() => {
     const totalHits = records.length;
     const uniqueIps = new Set(records.map((r) => r.ip_address || r.details?.ip || r.ip_hash)).size;
@@ -774,8 +729,6 @@ export default function AnalyticsPage() {
       adPercentage
     };
   }, [records, dailyStatsList]);
-
-  // Helper to map record into a clean, rich Excel row
   const formatRecordForExcel = (r: AnalyticsRecord, customHitCounts?: Record<string, number>) => {
     const d = getRecordData(r);
     const hitCount = customHitCounts
@@ -807,8 +760,6 @@ export default function AnalyticsPage() {
       'Full Referrer URL': d.channelCategory !== 'direct' ? (r.referrer || d.trafficSource) : 'Direct'
     };
   };
-
-  // 1. Export All Loaded Visitor Logs (All Days & Requests)
   const handleExportAllVisitorLogsExcel = async () => {
     if (records.length === 0) {
       toast({ variant: 'destructive', title: 'No Data', description: 'No visitor logs to export.' });
@@ -829,8 +780,6 @@ export default function AnalyticsPage() {
       setExportStatusText('Exporting...');
     }
   };
-
-  // 2. Export Filtered View Logs to Excel (Matches active filter / selected day)
   const handleExportFilteredLogsExcel = async () => {
     if (filteredRecords.length === 0) {
       toast({ variant: 'destructive', title: 'No Data', description: 'No visitor logs match current filter.' });
@@ -852,8 +801,6 @@ export default function AnalyticsPage() {
       setExportStatusText('Exporting...');
     }
   };
-
-  // 3. Export Complete Database History (All Historical Records)
   const handleExportFullDatabaseExcel = async () => {
     setExportingExcel(true);
     setExportStatusText('Fetching DB...');
@@ -864,7 +811,6 @@ export default function AnalyticsPage() {
       const chunkSize = 1000;
       const numChunks = Math.min(Math.ceil(total / chunkSize), 25);
       const exportColumns = 'id, created_at, path, type, user_agent, ip_hash, session_id, ip_address, city, region, country, device_type, browser, os, referrer, details';
-      
       const chunkPromises = [];
       for (let i = 0; i < numChunks; i++) {
         chunkPromises.push(
@@ -877,7 +823,6 @@ export default function AnalyticsPage() {
       }
       const results = await Promise.all(chunkPromises);
       const allDbRecords = results.flatMap((r) => r.data || []);
-      
       setExportStatusText('Building Excel...');
       const fullDbHitCounts: Record<string, number> = {};
       allDbRecords.forEach((r) => {
@@ -898,8 +843,6 @@ export default function AnalyticsPage() {
       setExportStatusText('Exporting...');
     }
   };
-
-  // 4. Export Day-Wise Summary to Excel (.xlsx)
   const handleExportDailySummaryExcel = async () => {
     if (dailyStatsList.length === 0) {
       toast({ variant: 'destructive', title: 'No Data', description: 'No daily records to export.' });
@@ -934,13 +877,10 @@ export default function AnalyticsPage() {
       setExportStatusText('Exporting...');
     }
   };
-
-  // 5. Export IP-Wise Hit Ranking to Excel (.xlsx)
   const handleExportIpBreakdownExcel = async () => {
     if (filteredIpStats.length === 0) {
       toast({ variant: 'destructive', title: 'No Data', description: 'No IP ranking data to export.' });
-      return;
-    }
+      return; }
     setExportingExcel(true);
     setExportStatusText('Exporting IPs...');
     try {
@@ -976,8 +916,6 @@ export default function AnalyticsPage() {
       setExportStatusText('Exporting...');
     }
   };
-
-  // Export Daily Summary as CSV
   const exportCsv = () => {
     const headers = ['Date', 'Total Hits', 'Unique Visitors', 'Ad Hits', 'Organic/Direct Hits', 'Top City', 'Mobile %', 'Top Page'];
     const rows = dailyStatsList.map((d) => [
@@ -990,7 +928,6 @@ export default function AnalyticsPage() {
       `${d.mobilePercent}%`,
       `"${d.topPage}"`
     ]);
-
     const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
@@ -1004,7 +941,6 @@ export default function AnalyticsPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
@@ -1015,7 +951,6 @@ export default function AnalyticsPage() {
             Real-time IP extraction, locality (city/region/country), and Ad vs Direct search attribution
           </p>
         </div>
-
         <div className="flex flex-wrap items-center gap-2.5">
           <label className="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
             <input 
@@ -1026,8 +961,6 @@ export default function AnalyticsPage() {
             />
             Auto-refresh (15s)
           </label>
-
-          {/* Export Dropdown (Excel & CSV) */}
           <div className="relative">
             <button
               onClick={() => setExportMenuOpen(!exportMenuOpen)}
@@ -1039,7 +972,6 @@ export default function AnalyticsPage() {
               <span>{exportingExcel ? exportStatusText : 'Export Excel'}</span>
               <ChevronDown className="h-3 w-3 text-emerald-200" />
             </button>
-
             {exportMenuOpen && (
               <div 
                 className="absolute right-0 mt-1.5 w-72 bg-white rounded-xl shadow-xl border border-slate-200 z-50 py-1.5 animate-in fade-in slide-in-from-top-1"
@@ -1049,8 +981,6 @@ export default function AnalyticsPage() {
                   <span>Excel & Data Reports</span>
                   <span className="text-[9px] bg-emerald-50 text-emerald-700 px-1 rounded font-bold">.XLSX</span>
                 </div>
-
-                {/* Option 1: All Loaded Visitor Logs */}
                 <button
                   onClick={() => { setExportMenuOpen(false); handleExportAllVisitorLogsExcel(); }}
                   className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-800 flex items-center gap-2.5 transition"
@@ -1061,8 +991,6 @@ export default function AnalyticsPage() {
                     <div className="text-[10px] text-slate-400 font-normal">All past days, IPs, ad tags & channels</div>
                   </div>
                 </button>
-
-                {/* Option 2: Filtered View */}
                 <button
                   onClick={() => { setExportMenuOpen(false); handleExportFilteredLogsExcel(); }}
                   className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-800 flex items-center gap-2.5 transition"
@@ -1075,8 +1003,6 @@ export default function AnalyticsPage() {
                     </div>
                   </div>
                 </button>
-
-                {/* Option 3: Full Database History */}
                 <button
                   onClick={() => { setExportMenuOpen(false); handleExportFullDatabaseExcel(); }}
                   className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-800 flex items-center gap-2.5 transition"
@@ -1087,8 +1013,6 @@ export default function AnalyticsPage() {
                     <div className="text-[10px] text-slate-400 font-normal">Every single visitor request in database</div>
                   </div>
                 </button>
-
-                {/* Option 4: IP-Wise Hit Ranking */}
                 <button
                   onClick={() => { setExportMenuOpen(false); handleExportIpBreakdownExcel(); }}
                   className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-amber-50 hover:text-amber-800 flex items-center gap-2.5 transition"
@@ -1099,10 +1023,7 @@ export default function AnalyticsPage() {
                     <div className="text-[10px] text-slate-400 font-normal">Rank IPs by hits, ad attribution & location</div>
                   </div>
                 </button>
-
                 <div className="border-t border-slate-100 my-1" />
-
-                {/* Option 5: Day-Wise Summary */}
                 <button
                   onClick={() => { setExportMenuOpen(false); handleExportDailySummaryExcel(); }}
                   className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-800 flex items-center gap-2.5 transition"
@@ -1113,9 +1034,7 @@ export default function AnalyticsPage() {
                     <div className="text-[10px] text-slate-400 font-normal">Daily totals, hits & ad performance</div>
                   </div>
                 </button>
-
                 <div className="border-t border-slate-100 my-1" />
-
                 <button
                   onClick={() => { setExportMenuOpen(false); exportCsv(); }}
                   className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 flex items-center gap-2.5 transition"
@@ -1126,13 +1045,11 @@ export default function AnalyticsPage() {
               </div>
             )}
           </div>
-
           {totalDbCount && (
             <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200 hidden sm:inline-flex items-center gap-1">
               <span>{records.length} logs ({totalDbCount} total in DB)</span>
             </span>
           )}
-
           <button
             onClick={() => fetchRecords(true)}
             disabled={loading}
@@ -1143,10 +1060,7 @@ export default function AnalyticsPage() {
           </button>
         </div>
       </div>
-
-      {/* Top KPI Cards (Including Ad Campaign Tracking) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Today's Traffic */}
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Today&apos;s Traffic</span>
@@ -1157,8 +1071,6 @@ export default function AnalyticsPage() {
             <span className="font-semibold text-emerald-600">{stats.todayUnique}</span> unique IPs today
           </div>
         </div>
-
-        {/* Ad Campaign Traffic */}
         <div className="bg-white p-4 rounded-xl border border-purple-200 bg-gradient-to-br from-white to-purple-50/40 shadow-sm">
           <div className="flex items-center justify-between text-purple-600 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-1">
@@ -1171,8 +1083,6 @@ export default function AnalyticsPage() {
             <span>{stats.adPercentage}% of total traffic from ads</span>
           </div>
         </div>
-
-        {/* Top Locality */}
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Top Locality (Today)</span>
@@ -1183,8 +1093,6 @@ export default function AnalyticsPage() {
           </div>
           <p className="text-xs text-slate-400 mt-1">Most frequent visitor city</p>
         </div>
-
-        {/* Total Hits Recorded */}
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Total Unique Visitors</span>
@@ -1194,8 +1102,6 @@ export default function AnalyticsPage() {
           <p className="text-xs text-slate-400 mt-1">Across all logged days</p>
         </div>
       </div>
-
-      {/* Main Tabs Navigation */}
       <div className="flex items-center gap-2 border-b border-slate-200">
         <button
           onClick={() => setActiveTab('stream')}
@@ -1238,11 +1144,8 @@ export default function AnalyticsPage() {
           Day-Wise Breakdown ({dailyStatsList.length} Days)
         </button>
       </div>
-
-      {/* TAB 1: LIVE VISITOR STREAM */}
       {activeTab === 'stream' && (
         <div className="space-y-4">
-          {/* Active Date Filter Banner if set */}
           {selectedDate && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-amber-900">
@@ -1257,10 +1160,7 @@ export default function AnalyticsPage() {
               </button>
             </div>
           )}
-
-          {/* Search and Filters Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
-            {/* Search Input */}
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
@@ -1280,8 +1180,6 @@ export default function AnalyticsPage() {
                 </button>
               )}
             </div>
-
-            {/* Ad / Traffic Source Filter */}
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={channelFilter}
@@ -1294,8 +1192,6 @@ export default function AnalyticsPage() {
                 <option value="direct">🔗 Direct Search / Visit</option>
                 <option value="social">📱 Social Media Only</option>
               </select>
-
-              {/* Device Filter */}
               <select
                 value={deviceFilter}
                 onChange={(e) => setDeviceFilter(e.target.value)}
@@ -1307,8 +1203,6 @@ export default function AnalyticsPage() {
                 <option value="tablet">📱 Tablet Only</option>
                 <option value="bot">🤖 Bots Only</option>
               </select>
-
-              {/* Unique IPs Filter Dropdown */}
               <select
                 value={uniqueIpOnly ? 'unique' : 'all'}
                 onChange={(e) => setUniqueIpOnly(e.target.value === 'unique')}
@@ -1322,8 +1216,6 @@ export default function AnalyticsPage() {
                 <option value="all" className="bg-white text-slate-800">👥 All Visitor Hits</option>
                 <option value="unique" className="bg-white text-slate-800">✨ Unique IPs Only</option>
               </select>
-
-              {/* Day Selector */}
               <select
                 value={selectedDate || ''}
                 onChange={(e) => setSelectedDate(e.target.value || null)}
@@ -1336,8 +1228,6 @@ export default function AnalyticsPage() {
                   </option>
                 ))}
               </select>
-
-              {/* Sort Selector: IP Hits & Date */}
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
@@ -1356,8 +1246,6 @@ export default function AnalyticsPage() {
               </select>
             </div>
           </div>
-
-          {/* Visitor List Card */}
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div id="visitor-hits-section" className="px-4 py-3 border-b border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -1409,7 +1297,6 @@ export default function AnalyticsPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                {/* 1-Click Toggle for Sort by IP Hits */}
                 <button
                   onClick={() => setSortBy(sortBy === 'most_hits' ? 'latest' : 'most_hits')}
                   className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg border transition shadow-xs ${
@@ -1422,8 +1309,6 @@ export default function AnalyticsPage() {
                   <TrendingUp className="h-3 w-3 text-amber-600" />
                   <span>{sortBy === 'most_hits' ? 'Sorted by IP Hits' : 'Sort by IP Hits'}</span>
                 </button>
-
-                {/* Per Page Quick Selector */}
                 <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-white border border-slate-200 px-2 py-1 rounded-lg shadow-sm">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Per Page:</span>
                   <select
@@ -1437,8 +1322,6 @@ export default function AnalyticsPage() {
                     <option value={200}>200</option>
                   </select>
                 </div>
-
-                {/* Quick Prev / Next Buttons */}
                 {totalPages > 1 && (
                   <div className="flex items-center gap-1">
                     <button
@@ -1497,10 +1380,8 @@ export default function AnalyticsPage() {
                   return (
                     <div key={record.id} className="p-4 hover:bg-slate-50/80 transition space-y-2">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        {/* Left: IP & Locality & AD BADGE */}
                         <div className="space-y-1.5 flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            {/* IP Badge */}
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 text-white font-mono text-xs font-bold rounded-md">
                               {data.ip}
                               <button
@@ -1511,8 +1392,6 @@ export default function AnalyticsPage() {
                                 {copiedIp === data.ip ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
                               </button>
                             </span>
-
-                            {/* Prominent IP Hits Badge */}
                             <button
                               onClick={() => setSearchQuery(data.ip)}
                               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold transition border shadow-xs ${
@@ -1532,14 +1411,10 @@ export default function AnalyticsPage() {
                                 <span className="text-[10px] text-amber-700 font-normal">({totalHits} total)</span>
                               )}
                             </button>
-
-                            {/* Locality Badge */}
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium rounded-md">
                               <MapPin className="h-3 w-3 text-rose-500 shrink-0" />
                               {[data.city, data.region, data.country].filter(Boolean).join(', ') || 'Unknown Locality'}
                             </span>
-
-                            {/* Google Maps Link if coords exist */}
                             {data.mapLink && (
                               <a
                                 href={data.mapLink}
@@ -1551,8 +1426,6 @@ export default function AnalyticsPage() {
                                 Map
                               </a>
                             )}
-
-                            {/* Quick Filter IP Link */}
                             {searchQuery !== data.ip ? (
                               <button
                                 onClick={() => setSearchQuery(data.ip)}
@@ -1570,8 +1443,6 @@ export default function AnalyticsPage() {
                                 Filtered <X className="h-2.5 w-2.5" />
                               </button>
                             )}
-
-                            {/* AD / TRAFFIC ORIGIN BADGE */}
                             {data.isAd ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-purple-100 text-purple-900 border border-purple-300 text-xs font-extrabold rounded-md shadow-sm">
                                 <Target className="h-3.5 w-3.5 text-purple-700 animate-pulse" />
@@ -1593,8 +1464,6 @@ export default function AnalyticsPage() {
                                 <span>Direct Search / Visit</span>
                               </span>
                             )}
-
-                            {/* ISP */}
                             {data.isp && (
                               <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
                                 <Wifi className="h-2.5 w-2.5 text-slate-400" />
@@ -1602,8 +1471,6 @@ export default function AnalyticsPage() {
                               </span>
                             )}
                           </div>
-
-                          {/* Visited URL & Source Details */}
                           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
                             <a
                               href={record.path?.startsWith('http') ? record.path : `https://www.magnevents.in${record.path || '/'}`}
@@ -1629,8 +1496,6 @@ export default function AnalyticsPage() {
                             )}
                           </div>
                         </div>
-
-                        {/* Right: Device details & Time */}
                         <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-1.5 shrink-0">
                           <div className="flex items-center gap-1.5">
                             <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 bg-slate-100 text-slate-700 rounded-md">
@@ -1643,12 +1508,10 @@ export default function AnalyticsPage() {
                               )}
                               {data.deviceLabel}
                             </span>
-
                             <span className="text-xs text-slate-600 bg-slate-100 px-2 py-1 rounded-md">
                               {data.browser} • {data.os}
                             </span>
                           </div>
-
                           <div className="flex items-center gap-2 text-xs text-slate-400">
                             <span>
                               {format(new Date(record.created_at), 'hh:mm:ss a')} • {formatDistanceToNow(new Date(record.created_at), { addSuffix: true })}
@@ -1662,41 +1525,32 @@ export default function AnalyticsPage() {
                           </div>
                         </div>
                       </div>
-
-                      {/* Prominent Ad / Campaign Bar if this visitor used an Ad */}
                       {data.isAd && (
                         <div className="bg-purple-50/70 border border-purple-200 rounded-lg p-2.5 text-xs text-purple-950 flex flex-wrap items-center gap-3">
                           <span className="font-extrabold uppercase text-[10px] tracking-wider bg-purple-200 text-purple-900 px-2 py-0.5 rounded">
                             Ad Intelligence
                           </span>
-
                           {data.adPlatform && (
                             <span>Platform: <strong>{data.adPlatform}</strong></span>
                           )}
-
                           {data.campaignName && (
                             <span>Campaign Name: <strong>{data.campaignName}</strong></span>
                           )}
-
                           {data.campaignId && (
                             <span className="flex items-center gap-1">
                               Campaign ID: <code className="bg-white px-1.5 py-0.5 rounded border border-purple-200 font-mono text-[11px] font-bold">{data.campaignId}</code>
                             </span>
                           )}
-
                           {data.adClickId && (
                             <span className="flex items-center gap-1">
                               Click ID: <code className="bg-white px-1.5 py-0.5 rounded border border-purple-200 font-mono text-[11px] truncate max-w-[150px] inline-block">{data.adClickId}</code>
                             </span>
                           )}
-
                           {data.keyword && (
                             <span>Search Keyword: <em>&ldquo;{data.keyword}&rdquo;</em></span>
                           )}
                         </div>
                       )}
-
-                      {/* Expanded JSON inspector */}
                       {isExpanded && (
                         <div className="mt-3 p-3 bg-slate-900 rounded-lg text-slate-100 text-xs font-mono overflow-x-auto">
                           <pre>{JSON.stringify(record.details || record, null, 2)}</pre>
@@ -1707,8 +1561,6 @@ export default function AnalyticsPage() {
                 })}
               </div>
             )}
-
-            {/* Bottom Pagination Bar */}
             {!loading && filteredRecords.length > 0 && (
               <div className="flex flex-col sm:flex-row items-center justify-between px-4 py-3.5 border-t border-slate-200 bg-slate-50/70 gap-4">
                 <div className="flex items-center gap-3 text-xs text-slate-600 flex-wrap">
@@ -1735,8 +1587,6 @@ export default function AnalyticsPage() {
                     </select>
                   </div>
                 </div>
-
-                {/* Page Navigation Controls */}
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <button
                     onClick={() => handlePageChange(1)}
@@ -1746,7 +1596,6 @@ export default function AnalyticsPage() {
                   >
                     First
                   </button>
-
                   <button
                     onClick={() => handlePageChange(safeCurrentPage - 1)}
                     disabled={safeCurrentPage === 1}
@@ -1754,8 +1603,6 @@ export default function AnalyticsPage() {
                   >
                     <ChevronLeft className="h-4 w-4" /> Previous
                   </button>
-
-                  {/* Page Numbers */}
                   {totalPages > 1 && (
                     <div className="flex items-center gap-1">
                       {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -1804,11 +1651,8 @@ export default function AnalyticsPage() {
           </div>
         </div>
       )}
-
-      {/* TAB 2: IP-WISE HIT BREAKDOWN */}
       {activeTab === 'ip-ranking' && (
         <div className="space-y-6">
-          {/* Active Date Filter Banner if set */}
           {selectedDate && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-amber-900">
@@ -1823,8 +1667,6 @@ export default function AnalyticsPage() {
               </button>
             </div>
           )}
-
-          {/* IP Ranking Quick Stats / KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
               <div className="flex items-center justify-between text-slate-500 mb-2">
@@ -1836,7 +1678,6 @@ export default function AnalyticsPage() {
                 {selectedDate ? `On ${selectedDate}` : 'Across all loaded records'}
               </p>
             </div>
-
             <div className="bg-white p-4 rounded-xl border border-amber-200 bg-gradient-to-br from-white to-amber-50/30 shadow-sm">
               <div className="flex items-center justify-between text-amber-700 mb-2">
                 <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-1">
@@ -1869,7 +1710,6 @@ export default function AnalyticsPage() {
                   : '0%'}
               </p>
             </div>
-
             <div className="bg-white p-4 rounded-xl border border-purple-200 bg-gradient-to-br from-white to-purple-50/30 shadow-sm">
               <div className="flex items-center justify-between text-purple-700 mb-2">
                 <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-1">
@@ -1883,8 +1723,6 @@ export default function AnalyticsPage() {
               </p>
             </div>
           </div>
-
-          {/* IP Table Card */}
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div id="ip-hits-section" className="p-4 border-b border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
@@ -1896,10 +1734,7 @@ export default function AnalyticsPage() {
                   Ranked by volume of requests generated per IP address with full geo and campaign attribution
                 </p>
               </div>
-
-              {/* IP Table Search & Sorting Controls */}
               <div className="flex flex-wrap items-center gap-2">
-                {/* Search in IP Table */}
                 <div className="relative min-w-[200px] sm:min-w-[240px]">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                   <input
@@ -1918,8 +1753,6 @@ export default function AnalyticsPage() {
                     </button>
                   )}
                 </div>
-
-                {/* Sort IP Table */}
                 <select
                   value={ipTableSort}
                   onChange={(e) => setIpTableSort(e.target.value as any)}
@@ -1931,8 +1764,6 @@ export default function AnalyticsPage() {
                   <option value="recent">🕒 Recently Active</option>
                   <option value="ip_asc">🌐 IP Address (A → Z)</option>
                 </select>
-
-                {/* Download IP Excel */}
                 <button
                   onClick={handleExportIpBreakdownExcel}
                   disabled={exportingExcel || filteredIpStats.length === 0}
@@ -1944,8 +1775,6 @@ export default function AnalyticsPage() {
                 </button>
               </div>
             </div>
-
-            {/* Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
@@ -1974,11 +1803,9 @@ export default function AnalyticsPage() {
                       const absoluteRank = ipStartIndex + index + 1;
                       const percentOfMax = Math.max(Math.round((item.totalHits / maxHitsInIpView) * 100), 4);
                       const percentOfTotal = totalHitsInIpView > 0 ? ((item.totalHits / totalHitsInIpView) * 100).toFixed(1) : '0';
-
                       return (
                         <tr key={item.ip} className="hover:bg-slate-50/80 transition">
-                          {/* Rank */}
-                          <td className="py-3.5 px-3 text-center">
+                           <td className="py-3.5 px-3 text-center">
                             {absoluteRank === 1 ? (
                               <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-xs shadow-xs">
                                 🥇 1
@@ -1997,8 +1824,6 @@ export default function AnalyticsPage() {
                               </span>
                             )}
                           </td>
-
-                          {/* IP Address & ISP */}
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
@@ -2019,8 +1844,6 @@ export default function AnalyticsPage() {
                               </div>
                             )}
                           </td>
-
-                          {/* Hits Generated */}
                           <td className="py-3.5 px-4 text-center">
                             <div className="flex flex-col items-center">
                               <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-mono text-xs font-black shadow-xs ${
@@ -2033,8 +1856,6 @@ export default function AnalyticsPage() {
                                 {item.totalHits > 1 && <TrendingUp className="h-3 w-3 text-current" />}
                                 {item.totalHits} {item.totalHits === 1 ? 'Hit' : 'Hits'}
                               </span>
-
-                              {/* Hit Frequency Percentage Bar */}
                               <div className="w-20 bg-slate-100 rounded-full h-1.5 overflow-hidden mt-1.5" title={`${percentOfTotal}% of all hits`}>
                                 <div
                                   className={`h-full ${item.totalHits >= 10 ? 'bg-amber-500' : 'bg-blue-500'}`}
@@ -2046,8 +1867,6 @@ export default function AnalyticsPage() {
                               </span>
                             </div>
                           </td>
-
-                          {/* Traffic Origin */}
                           <td className="py-3.5 px-4">
                             <div className="space-y-1 text-xs">
                               {item.adHits > 0 && (
@@ -2075,8 +1894,6 @@ export default function AnalyticsPage() {
                               )}
                             </div>
                           </td>
-
-                          {/* Locality */}
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-1 text-xs font-semibold text-slate-800">
                               <MapPin className="h-3.5 w-3.5 text-rose-500 shrink-0" />
@@ -2094,8 +1911,6 @@ export default function AnalyticsPage() {
                               </a>
                             )}
                           </td>
-
-                          {/* Device & OS */}
                           <td className="py-3.5 px-4 text-xs text-slate-600">
                             <div className="flex flex-wrap items-center gap-1">
                               {item.devices.map((dev, i) => (
@@ -2108,15 +1923,11 @@ export default function AnalyticsPage() {
                               {item.browsers.join(', ') || 'Browser'}
                             </div>
                           </td>
-
-                          {/* Top Landing Page */}
                           <td className="py-3.5 px-4">
                             <code className="text-xs font-mono bg-slate-100 text-slate-800 px-2 py-0.5 rounded truncate max-w-[140px] inline-block">
                               {item.topLandingPage}
                             </code>
                           </td>
-
-                          {/* Last Active */}
                           <td className="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">
                             <div className="font-semibold text-slate-800">
                               {formatDistanceToNow(new Date(item.lastSeen), { addSuffix: true })}
@@ -2125,8 +1936,6 @@ export default function AnalyticsPage() {
                               {format(new Date(item.lastSeen), 'MMM d, hh:mm a')}
                             </div>
                           </td>
-
-                          {/* Action */}
                           <td className="py-3.5 px-4 text-right">
                             <button
                               onClick={() => {
@@ -2147,8 +1956,6 @@ export default function AnalyticsPage() {
                 </tbody>
               </table>
             </div>
-
-            {/* Bottom Pagination for IP Breakdown */}
             {filteredIpStats.length > 0 && (
               <div className="flex flex-col sm:flex-row items-center justify-between px-4 py-3.5 border-t border-slate-200 bg-slate-50/70 gap-4">
                 <div className="flex items-center gap-3 text-xs text-slate-600 flex-wrap">
@@ -2170,8 +1977,6 @@ export default function AnalyticsPage() {
                     </select>
                   </div>
                 </div>
-
-                {/* Page Navigation Controls */}
                 {ipTotalPages > 1 && (
                   <div className="flex items-center gap-1.5">
                     <button
@@ -2199,10 +2004,8 @@ export default function AnalyticsPage() {
         </div>
       )}
 
-      {/* TAB 3: DAY-WISE BREAKDOWN & TREND CHART */}
       {activeTab === 'daily' && (
         <div className="space-y-6">
-          {/* Daily Interactive Chart Card */}
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -2231,8 +2034,6 @@ export default function AnalyticsPage() {
                 ))}
               </div>
             </div>
-
-            {/* Daily Bar Chart Visualization */}
             {chartDays.length === 0 ? (
               <div className="py-12 text-center text-slate-400 text-sm">
                 No traffic data recorded in this period.
@@ -2257,9 +2058,7 @@ export default function AnalyticsPage() {
                         }`}
                         title={`${day.dayLabel}: ${day.totalHits} Hits, ${day.adCount} from Ads, ${day.uniqueIps} Unique IPs`}
                       >
-                        {/* Bars container */}
-                        <div className="w-full max-w-[28px] flex items-end justify-center gap-1 h-full">
-                          {/* Hits Bar */}
+                <div className="w-full max-w-[28px] flex items-end justify-center gap-1 h-full">
                           <div
                             style={{ height: `${hitHeightPercent}%` }}
                             className={`w-3 rounded-t-md transition-all ${
@@ -2270,14 +2069,11 @@ export default function AnalyticsPage() {
                                 : 'bg-slate-800 group-hover:bg-slate-900'
                             }`}
                           />
-                          {/* Unique IPs Bar */}
                           <div
                             style={{ height: `${uniqueHeightPercent}%` }}
                             className="w-3 rounded-t-md bg-emerald-500/80 group-hover:bg-emerald-600 transition-all"
                           />
                         </div>
-
-                        {/* Date label */}
                         <span className={`text-[10px] mt-2 whitespace-nowrap font-medium ${
                           day.isToday ? 'font-bold text-amber-600' : 'text-slate-500'
                         }`}>
@@ -2287,9 +2083,7 @@ export default function AnalyticsPage() {
                     );
                   })}
                 </div>
-
-                {/* Chart Legend */}
-                <div className="flex items-center justify-end gap-4 pt-3 text-xs text-slate-500">
+         <div className="flex items-center justify-end gap-4 pt-3 text-xs text-slate-500">
                   <div className="flex items-center gap-1.5">
                     <span className="w-3 h-3 rounded-sm bg-slate-800 inline-block" />
                     <span>Total Hits</span>
@@ -2306,8 +2100,6 @@ export default function AnalyticsPage() {
               </div>
             )}
           </div>
-
-          {/* Day-Wise Data Table with Ad Attribution */}
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
@@ -2372,10 +2164,9 @@ export default function AnalyticsPage() {
                       <tr 
                         key={day.dateKey}
                         className={`hover:bg-slate-50/80 transition cursor-pointer ${
-                          selectedDate === day.dateKey ? 'bg-amber-50/60 font-medium' : ''
+                   selectedDate === day.dateKey ? 'bg-amber-50/60 font-medium' : ''
                         }`}
                       >
-                        {/* Date */}
                         <td className="py-3.5 px-4 font-semibold text-slate-900">
                           <div className="flex items-center gap-2">
                             <span>{day.dayLabel}</span>
@@ -2389,22 +2180,16 @@ export default function AnalyticsPage() {
                             {day.formattedDate}
                           </span>
                         </td>
-
-                        {/* Total Hits */}
                         <td className="py-3.5 px-4 text-center">
                           <span className="inline-block px-2.5 py-1 bg-slate-900 text-white font-mono font-bold text-xs rounded-md">
                             {day.totalHits}
                           </span>
                         </td>
-
-                        {/* Unique IPs */}
                         <td className="py-3.5 px-4 text-center">
                           <span className="inline-block px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono font-bold text-xs rounded-md">
                             {day.uniqueIps}
                           </span>
                         </td>
-
-                        {/* Traffic Origin: Ads vs Direct */}
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2 text-xs">
                             {day.adCount > 0 ? (
@@ -2421,9 +2206,7 @@ export default function AnalyticsPage() {
                             </span>
                           </div>
                         </td>
-
-                        {/* Top Locality */}
-                        <td className="py-3.5 px-4">
+                           <td className="py-3.5 px-4">
                           <span className="inline-flex items-center gap-1 font-medium text-slate-800">
                             <MapPin className="h-3.5 w-3.5 text-rose-500 shrink-0" />
                             {day.topCity}
@@ -2434,8 +2217,6 @@ export default function AnalyticsPage() {
                             )}
                           </span>
                         </td>
-
-                        {/* Device Split */}
                         <td className="py-3.5 px-4 text-xs text-slate-600">
                           <div className="flex items-center gap-2">
                             <span>📱 {day.mobilePercent}%</span>
@@ -2449,15 +2230,11 @@ export default function AnalyticsPage() {
                             />
                           </div>
                         </td>
-
-                        {/* Top Page */}
                         <td className="py-3.5 px-4">
                           <code className="text-xs bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-mono truncate max-w-[150px] inline-block">
                             {day.topPage}
                           </code>
                         </td>
-
-                        {/* Action: Drilldown */}
                         <td className="py-3.5 px-4 text-right">
                           <button
                             onClick={(e) => {

@@ -39,8 +39,6 @@ export async function POST(req) {
   }
 
   try {
-
-    // 1. Honeypot check
     if (data._hp_check || data.honeypot || data.website_url_check) {
       return NextResponse.json({
         success: true,
@@ -68,11 +66,8 @@ export async function POST(req) {
     const deviceStr = parseDevice(userAgent, data.deviceType || data.device);
     
     const clientIp = extractClientIp(req, data.ip);
-// 3. Lead Source Classification (Bifurcation between Google Ads, Quick Ad, Main Site, Artist Portal)
     const leadClassification = resolveLeadClassification(data);
     let subjectPrefix = leadClassification.prefix;
-
-    // 4. Calculate numeric budget
     let numericBudget = 0;
     if (data.budgetAmount && !isNaN(Number(data.budgetAmount))) {
       numericBudget = Number(data.budgetAmount);
@@ -104,7 +99,6 @@ export async function POST(req) {
       if (!isNaN(num)) numericBudget = num;
     }
 
-    // 5. Notes & Metadata compilation
     let evType = isRegister ? 'Artist Registration' : (isCallRequest ? 'Call Request' : (data.eventType || 'Event Booking'));
     let notesArray = [];
     if (data.message) notesArray.push(`Message: ${data.message}`);
@@ -137,8 +131,6 @@ export async function POST(req) {
     if (data.campaignId || data.campaign_id) notesArray.push(`Campaign ID: ${data.campaignId || data.campaign_id}`);
     if (data.campaignName || data.campaign_name) notesArray.push(`Campaign Name: ${data.campaignName || data.campaign_name}`);
     if (data.advanceAmount) notesArray.push(`Advance Token: ₹${data.advanceAmount}`);
-
-    // Parse and sanitize date strictly for SQL date column
     let validEventDate = null;
     if (data.date) {
       const dStr = String(data.date).trim();
@@ -155,8 +147,6 @@ export async function POST(req) {
     }
 
     let extraNotes = notesArray.join('\n') || 'No additional notes.';
-
-    // Extract Vercel geo headers directly (0ms)
     const vercelCity = req.headers.get('x-vercel-ip-city') || '';
     const vercelRegion = req.headers.get('x-vercel-ip-country-region') || '';
     const vercelCountry = req.headers.get('x-vercel-ip-country') || '';
@@ -171,7 +161,7 @@ export async function POST(req) {
     let country = data.country || vercelCountry || '';
     let isp = data.isp || '';
 
-    // Server-side Geolocation fallback if client geolocation was blocked by ad-blocker or missed
+  
     if ((!city || !latitude || !detectedLocation) && clientIp && clientIp !== '127.0.0.1' && clientIp !== '::1' && !clientIp.startsWith('::ffff:127.0.0.1')) {
       try {
         const locality = await extractLocality(req, clientIp);
@@ -198,8 +188,6 @@ export async function POST(req) {
 
     const evCity = city || data.city || data.location || (detectedLocation !== 'Unknown' ? detectedLocation : '') || 'Not specified';
     const evDate = validEventDate || data.date || 'Flexible';
-
-    // Mutate data object for email template
     data.latitude = latitude;
     data.longitude = longitude;
     data.detectedLocation = detectedLocation;
@@ -213,7 +201,6 @@ export async function POST(req) {
     if (fullSelectedBudget) {
       data.budget = fullSelectedBudget;
     }
-
     const bookingData = {
       client_name: clientName,
       client_email: clientEmail,
@@ -258,8 +245,6 @@ export async function POST(req) {
         }
       } catch (aErr) {}
     }
-
-    // 6. DIRECT DATABASE PERSISTENCE: Save directly to DynamoDB 'bookings'
     const bookingId = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     let dbSaveError = '';
     try {
@@ -279,8 +264,6 @@ export async function POST(req) {
         if (artistData) dbArtistInfo = artistData;
       } catch (fErr) {}
     }
-
-    // Fallback: If cover_image_url is missing, grab first image
     if (dbArtistInfo && !dbArtistInfo.cover_image_url) {
       try {
         const { data: artistImages } = await supabase.from('artist_images').select('image_url').eq('artist_id', dbArtistInfo.id).limit(1);
@@ -289,8 +272,6 @@ export async function POST(req) {
         }
       } catch (imgErr) {}
     }
-
-    // 7. PREPARE EMAIL CONTENT & RICH PREVIEW
     let coverPhotoHtml = '';
     const adminUrl = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://admin.magnevents.in';
     const bId = bookingId || 'new';
@@ -340,8 +321,6 @@ export async function POST(req) {
         row('Description', s.desc)
       );
     }
-
-    // Action button links
     const premiumBtnBase = "display: block; width: 100%; box-sizing: border-box; color: #ffffff; padding: 14px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 15px; margin-bottom: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.1);";
     let rawPhoneDigits = (data.phone || '').replace(/[^0-9]/g, '');
     if (rawPhoneDigits.startsWith('0') && rawPhoneDigits.length === 11) {
@@ -391,11 +370,7 @@ export async function POST(req) {
         <a href="${rejectLink}" target="_blank" rel="noopener noreferrer" style="${premiumBtnBase} background-color: #dc2626; box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.2);">❌ Reject / Not Possible</a>
       `;
     }
-
-    // Build informative requirement snippet for email subject
     let requirementSnippet = '';
-    
-    // Extract page category and city if landing page was an SEO city page (e.g. /singer-in-kolkata)
     let pageCategory = '';
     let pageCity = '';
     const pageUrlOrPath = data.pagePath || data.pageUrl || '';
@@ -426,8 +401,6 @@ export async function POST(req) {
     } else {
       requirementSnippet = 'Live Entertainment';
     }
-
-    // Client Name or smart descriptor for subject line
     let clientNameInSubject = '';
     const hasCustomName = rawName && !/^(event host|direct client|anonymous user|client)$/i.test(rawName.trim());
     if (hasCustomName) {
@@ -443,8 +416,6 @@ export async function POST(req) {
         clientNameInSubject = 'Direct Client';
       }
     }
-
-    // Budget snippet for subject line
     let budgetSnippet = '';
     if (numericBudget > 0) {
       budgetSnippet = `₹${numericBudget.toLocaleString('en-IN')}`;
@@ -524,10 +495,6 @@ export async function POST(req) {
       </body>
       </html>
     `;
-
-    // 8. DIRECT SMTP DISPATCH: Send email immediately
-    // Deliver admin lead alerts directly to ADMIN_ALERT_EMAIL or smtpUser so Gmail
-    // doesn't deduplicate messages looped back through @magnevents.in forwarding.
     const smtpUser = process.env.EMAIL_USER || '';
     const emailPass = process.env.EMAIL_PASS || '';
     const adminRecipient = process.env.ADMIN_ALERT_EMAIL || smtpUser;
@@ -551,7 +518,6 @@ export async function POST(req) {
           html: htmlBody,
         });
 
-        // Log in emails table
         try {
           await putItem('analytics_events', { pk: 'email#' + Date.now(), sk: new Date().toISOString(),
             booking_id: bookingId,
@@ -565,13 +531,8 @@ export async function POST(req) {
         } catch (eLogErr) {
           console.error('[ContactAPI] Error logging sent email to Supabase:', eLogErr.message);
         }
-
-        // Automatic customer reply email permanently disabled per user request
-        // (No automatic confirmation emails will be dispatched to customer email addresses)
-
       } catch (mailErr) {
         console.error('[ContactAPI] Direct SMTP Email Send Error:', mailErr.message);
-        // Log failed attempt in emails table so admin sees it in Dashboard Email Logs
         try {
           await putItem('analytics_events', { pk: 'email#' + Date.now(), sk: new Date().toISOString(),
             booking_id: bookingId,
@@ -588,8 +549,6 @@ export async function POST(req) {
         }
       }
     }
-
-    // 9. Send WhatsApp notification to admin
     try {
       await sendAdminWhatsAppNotification({
         data,
@@ -602,8 +561,6 @@ export async function POST(req) {
     } catch (wpErr) {
       console.warn('[ContactAPI] WhatsApp notification notice:', wpErr.message);
     }
-
-    // 10. Track API hit asynchronously
     try {
       const origin = new URL(req.url).origin;
       fetch(`${origin}/api/analytics`, {
@@ -617,8 +574,6 @@ export async function POST(req) {
         })
       }).catch(() => {});
     } catch (anErr) {}
-
-    // 11. Immediate Response
     return NextResponse.json({
       success: true,
       bookingId,

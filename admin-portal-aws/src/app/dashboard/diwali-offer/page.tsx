@@ -52,7 +52,6 @@ interface DiwaliSettings {
   expiryDate: string;
   updatedAt?: string;
 }
-
 const DEFAULT_SETTINGS: DiwaliSettings = {
   isVisible: true,
   leftText: "🎁 A Diwali Gift for You! Get 10% EXTRA OFF",
@@ -68,26 +67,15 @@ const DEFAULT_SETTINGS: DiwaliSettings = {
   startDate: "2026-10-01",
   expiryDate: "2026-11-30"
 };
-
 export default function DiwaliOfferManagementPage() {
   const { toast } = useToast();
-
-  // Active view tab
   const [activeTab, setActiveTab] = useState<'config' | 'preview' | 'analytics' | 'leads'>('config');
-
-  // Configuration state
   const [settings, setSettings] = useState<DiwaliSettings>(DEFAULT_SETTINGS);
   const [loadingSettings, setLoadingSettings] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
-
-  // Live preview device switcher
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [previewFormOpen, setPreviewFormOpen] = useState(false);
-
-  // Sandbox simulation test budget
   const [testBudget, setTestBudget] = useState<number>(15000);
-
-  // Analytics states
   const [loadingAnalytics, setLoadingAnalytics] = useState(true);
   const [refreshingAnalytics, setRefreshingAnalytics] = useState(false);
   const [dateFilter, setDateFilter] = useState<'today' | 'yesterday' | '7days' | '30days' | '90days' | 'all' | 'custom'>('30days');
@@ -127,7 +115,6 @@ export default function DiwaliOfferManagementPage() {
           updatedAt: data.updated_at
         });
       } else {
-        // Fallback fetch via public API
         const baseUrl = process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in');
         const res = await fetch(`${baseUrl}/api/settings/diwali-offer`).then(r => r.json()).catch(() => null);
         if (res) {
@@ -140,8 +127,6 @@ export default function DiwaliOfferManagementPage() {
       setLoadingSettings(false);
     }
   }, []);
-
-  // 2. Fetch live analytics events & bookings
   const fetchAnalytics = useCallback(async (showToast = false) => {
     setLoadingAnalytics(true);
     setRefreshingAnalytics(true);
@@ -158,7 +143,6 @@ export default function DiwaliOfferManagementPage() {
           .order('created_at', { ascending: false })
           .limit(3000)
       ]);
-
       setFunnelEvents(eventsRes.data || []);
       setLeads(bookingsRes.data || []);
 
@@ -180,13 +164,10 @@ export default function DiwaliOfferManagementPage() {
       setRefreshingAnalytics(false);
     }
   }, [toast]);
-
   useEffect(() => {
     fetchSettings();
     fetchAnalytics();
   }, [fetchSettings, fetchAnalytics]);
-
-  // 3. Save Configuration Handler
   const handleSaveSettings = async (overrideVisibility?: boolean) => {
     setSavingSettings(true);
     const updatedVisible = typeof overrideVisibility === 'boolean' ? overrideVisibility : settings.isVisible;
@@ -195,11 +176,8 @@ export default function DiwaliOfferManagementPage() {
       isVisible: updatedVisible,
       updatedAt: new Date().toISOString()
     };
-
     try {
       const jsonStr = JSON.stringify(newSettings);
-
-      // Save to Supabase top_ad_settings id=3
       const { error } = await (supabase.from('top_ad_settings') as any).upsert({
         id: 3,
         is_visible: updatedVisible,
@@ -207,12 +185,9 @@ export default function DiwaliOfferManagementPage() {
         text_mobile: jsonStr,
         updated_at: new Date().toISOString()
       });
-
       if (error) {
         throw error;
       }
-
-      // Also trigger API update for local caches
       try {
         const baseUrl = process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in');
         await fetch(`${baseUrl}/api/settings/diwali-offer`, {
@@ -240,8 +215,6 @@ export default function DiwaliOfferManagementPage() {
       setSavingSettings(false);
     }
   };
-
-  // 4. Date Interval Calculation
   const dateInterval = useMemo(() => {
     const now = new Date();
     switch (dateFilter) {
@@ -267,8 +240,6 @@ export default function DiwaliOfferManagementPage() {
         return null;
     }
   }, [dateFilter, customStart, customEnd]);
-
-  // Filter events and leads within the selected date window
   const isWithinDate = useCallback((dateStr: string) => {
     if (!dateInterval) return true;
     if (!dateStr) return false;
@@ -279,10 +250,7 @@ export default function DiwaliOfferManagementPage() {
       return false;
     }
   }, [dateInterval]);
-
-  // 5. Aggregate Analytics Metrics
   const metrics = useMemo(() => {
-    // Relevant events for diwali campaign
     const diwaliEvents = funnelEvents.filter(ev => {
       const matchCampaign =
         ev.campaign_id === 'diwali-special' ||
@@ -293,16 +261,12 @@ export default function DiwaliOfferManagementPage() {
         ev.event_name === 'offer_strip_click';
       return matchCampaign && isWithinDate(ev.created_at);
     });
-
-    // Count specific event types
     const stripImpressions = diwaliEvents.filter(e => e.event_name === 'offer_strip_view').length;
     const stripClicks = diwaliEvents.filter(e => e.event_name === 'offer_strip_click').length;
     const formOpens = diwaliEvents.filter(e => e.event_name === 'diwali_offer_form_open' || e.event_name === 'offer_form_view').length;
     const formStarts = diwaliEvents.filter(e => e.event_name === 'diwali_offer_form_start' || e.event_name === 'offer_form_start').length;
     const formSubmissionsEvent = diwaliEvents.filter(e => e.event_name === 'diwali_offer_form_submit' || e.event_name === 'offer_form_submit').length;
     const couponAppliedEvent = diwaliEvents.filter(e => e.event_name === 'diwali_coupon_applied').length;
-
-    // Filter leads table for diwali enquiries
     const diwaliLeads = leads.filter(b => {
       const isDiwali =
         b.type === 'diwali_offer_lead' ||
@@ -313,20 +277,14 @@ export default function DiwaliOfferManagementPage() {
         (b.campaign_name && b.campaign_name.toLowerCase().includes('diwali'));
       return isDiwali && isWithinDate(b.created_at);
     });
-
     const totalSubmissions = Math.max(formSubmissionsEvent, diwaliLeads.length);
     const totalCouponApplications = Math.max(couponAppliedEvent, diwaliLeads.length);
-
-    // Compute CTR and conversion rates
     const stripCTR = stripImpressions > 0 ? ((stripClicks / stripImpressions) * 100).toFixed(1) : '0.0';
     const clickToFormRate = stripClicks > 0 ? ((formOpens / stripClicks) * 100).toFixed(1) : '0.0';
     const formToSubmitRate = formOpens > 0 ? ((totalSubmissions / formOpens) * 100).toFixed(1) : '0.0';
     const overallConversionRate = stripClicks > 0 ? ((totalSubmissions / stripClicks) * 100).toFixed(1) : '0.0';
-
-    // Financial pipeline aggregations
     let grossPipeline = 0;
     let totalDiscountGranted = 0;
-
     diwaliLeads.forEach(lead => {
       const budgetNum = typeof lead.budget === 'string'
         ? Number(lead.budget.replace(/[^0-9]/g, ''))
@@ -339,11 +297,8 @@ export default function DiwaliOfferManagementPage() {
         totalDiscountGranted += Math.round(effectiveBudget * (settings.discountPercent / 100));
       }
     });
-
     const netPipeline = grossPipeline - totalDiscountGranted;
     const avgBookingValue = diwaliLeads.length > 0 ? Math.round(grossPipeline / diwaliLeads.length) : 0;
-
-    // Breakdown by category
     const categoryMap: Record<string, { count: number; pipeline: number }> = {};
     diwaliLeads.forEach(l => {
       const cat = l.event_type || l.category || 'Wedding';
@@ -355,7 +310,6 @@ export default function DiwaliOfferManagementPage() {
       categoryMap[cat].count += 1;
       categoryMap[cat].pipeline += budgetNum;
     });
-
     const categoryBreakdown = Object.entries(categoryMap)
       .map(([category, val]) => ({
         category,
@@ -364,8 +318,6 @@ export default function DiwaliOfferManagementPage() {
         share: diwaliLeads.length > 0 ? Math.round((val.count / diwaliLeads.length) * 100) : 0
       }))
       .sort((a, b) => b.leads - a.leads);
-
-    // Breakdown by cities
     const cityMap: Record<string, { count: number; pipeline: number }> = {};
     diwaliLeads.forEach(l => {
       const city = l.location || l.city || 'Delhi NCR';
@@ -377,7 +329,6 @@ export default function DiwaliOfferManagementPage() {
       cityMap[city].count += 1;
       cityMap[city].pipeline += budgetNum;
     });
-
     const cityBreakdown = Object.entries(cityMap)
       .map(([city, val]) => ({
         city,
@@ -385,7 +336,6 @@ export default function DiwaliOfferManagementPage() {
         pipeline: val.pipeline
       }))
       .sort((a, b) => b.leads - a.leads);
-
     return {
       stripImpressions,
       stripClicks,
@@ -406,12 +356,9 @@ export default function DiwaliOfferManagementPage() {
       diwaliLeads
     };
   }, [funnelEvents, leads, settings, isWithinDate]);
-
-  // Sandbox simulation computed savings with tiered (+2% per tier)
   const testSavings = useMemo(() => {
     const amount = Number(testBudget) || 0;
     const isEligible = amount >= settings.minBookingValue;
-
     let pct = Number(settings.discountPercent) || 10;
     if (isEligible) {
       if (amount >= 200000) pct = 28;
@@ -427,7 +374,6 @@ export default function DiwaliOfferManagementPage() {
     } else {
       pct = 0;
     }
-
     const discountAmt = isEligible ? Math.round(amount * (pct / 100)) : 0;
     const finalAmt = isEligible ? amount - discountAmt : amount;
     return {
@@ -438,8 +384,6 @@ export default function DiwaliOfferManagementPage() {
       pct
     };
   }, [testBudget, settings.minBookingValue, settings.discountPercent]);
-
-  // Filtered Leads Table records
   const filteredLeads = useMemo(() => {
     return metrics.diwaliLeads.filter(lead => {
       const q = searchLeadQuery.toLowerCase().trim();
@@ -449,7 +393,6 @@ export default function DiwaliOfferManagementPage() {
         lead.phone?.toLowerCase().includes(q) ||
         lead.location?.toLowerCase().includes(q) ||
         lead.reference_code?.toLowerCase().includes(q);
-
       const matchCategory =
         categoryLeadFilter === 'all' ||
         (lead.event_type || lead.category)?.toLowerCase() === categoryLeadFilter.toLowerCase();
@@ -457,15 +400,11 @@ export default function DiwaliOfferManagementPage() {
       return matchSearch && matchCategory;
     });
   }, [metrics.diwaliLeads, searchLeadQuery, categoryLeadFilter]);
-
-  // Pagination for Leads
   const totalPages = Math.max(1, Math.ceil(filteredLeads.length / leadsPerPage));
   const paginatedLeads = useMemo(() => {
     const start = (currentLeadPage - 1) * leadsPerPage;
     return filteredLeads.slice(start, start + leadsPerPage);
   }, [filteredLeads, currentLeadPage]);
-
-  // Export to Excel Handler
   const handleExportExcel = () => {
     if (filteredLeads.length === 0) {
       toast({
@@ -475,16 +414,13 @@ export default function DiwaliOfferManagementPage() {
       });
       return;
     }
-
     const exportRows = filteredLeads.map((item, idx) => {
       const budgetNum = typeof item.budget === 'string'
         ? Number(item.budget.replace(/[^0-9]/g, ''))
         : (Number(item.budget) || 0);
-
       const discountVal = budgetNum >= settings.minBookingValue
         ? Math.round(budgetNum * (settings.discountPercent / 100))
         : 0;
-
       return {
         'S.No': idx + 1,
         'Reference Code': item.reference_code || `MAG-DIW-${item.id}`,
@@ -502,18 +438,14 @@ export default function DiwaliOfferManagementPage() {
         'Created At': item.created_at ? format(new Date(item.created_at), 'yyyy-MM-dd HH:mm:ss') : 'N/A'
       };
     });
-
     exportToExcel(exportRows, `Diwali_Offer_DIW100_Leads_${format(new Date(), 'yyyy-MM-dd')}`, 'Diwali Leads');
-
     toast({
       title: "Export Generated",
       description: `Successfully exported ${exportRows.length} Diwali campaign records to Excel.`,
     });
   };
-
   return (
     <div className="space-y-8 pb-16">
-      {/* 1. Header Bar with Status & Master Switch */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 border border-amber-500/20">
@@ -535,8 +467,6 @@ export default function DiwaliOfferManagementPage() {
             </p>
           </div>
         </div>
-
-        {/* Master Actions */}
         <div className="flex items-center flex-wrap gap-3">
           <button
             onClick={() => handleSaveSettings(!settings.isVisible)}
@@ -549,7 +479,6 @@ export default function DiwaliOfferManagementPage() {
           >
             {settings.isVisible ? 'Disable Announcement Strip' : 'Activate Announcement Strip'}
           </button>
-
           <button
             onClick={() => handleSaveSettings()}
             disabled={savingSettings || loadingSettings}
@@ -558,7 +487,6 @@ export default function DiwaliOfferManagementPage() {
             <Save className="w-4 h-4" />
             {savingSettings ? 'Saving...' : 'Save Changes'}
           </button>
-
           <button
             onClick={() => {
               fetchSettings();
@@ -572,8 +500,6 @@ export default function DiwaliOfferManagementPage() {
           </button>
         </div>
       </div>
-
-      {/* 2. Navigation Tabs */}
       <div className="flex border-b border-gray-200 gap-2 overflow-x-auto">
         <button
           onClick={() => setActiveTab('config')}
@@ -586,7 +512,6 @@ export default function DiwaliOfferManagementPage() {
           <Sliders className="w-4 h-4" />
           Offer & Strip Configuration
         </button>
-
         <button
           onClick={() => setActiveTab('preview')}
           className={`pb-3.5 px-4 text-sm font-semibold border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${
@@ -598,7 +523,6 @@ export default function DiwaliOfferManagementPage() {
           <Eye className="w-4 h-4" />
           Live Interactive Preview
         </button>
-
         <button
           onClick={() => setActiveTab('analytics')}
           className={`pb-3.5 px-4 text-sm font-semibold border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${
@@ -610,7 +534,6 @@ export default function DiwaliOfferManagementPage() {
           <TrendingUp className="w-4 h-4" />
           Campaign Analytics & Funnel
         </button>
-
         <button
           onClick={() => setActiveTab('leads')}
           className={`pb-3.5 px-4 text-sm font-semibold border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${
@@ -623,19 +546,14 @@ export default function DiwaliOfferManagementPage() {
           Diwali Campaign Leads ({metrics.diwaliLeads.length})
         </button>
       </div>
-
-      {/* 3. TAB 1: OFFER & STRIP CONFIGURATION */}
       {activeTab === 'config' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Form: Strip & Coupon Rules (2 Cols) */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Announcement Strip Copy */}
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-5">
               <div className="flex items-center gap-2 pb-3 border-b border-gray-100">
                 <Gift className="w-5 h-5 text-amber-500" />
                 <h2 className="text-lg font-bold text-gray-900">Announcement Strip Copy (Top Bar)</h2>
               </div>
-
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
@@ -650,7 +568,6 @@ export default function DiwaliOfferManagementPage() {
                   />
                   <p className="text-xs text-gray-400 mt-1.5">Includes emoji and main value hook</p>
                 </div>
-
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
                     Right Action / Coupon Text
@@ -666,8 +583,6 @@ export default function DiwaliOfferManagementPage() {
                 </div>
               </div>
             </div>
-
-            {/* Coupon & Validation Parameters */}
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-5">
               <div className="flex items-center gap-2 pb-3 border-b border-gray-100">
                 <Tag className="w-5 h-5 text-amber-500" />

@@ -39,10 +39,7 @@ export function CoverPhotoUploader({ value, onChange }: CoverPhotoUploaderProps)
         URL.revokeObjectURL(objectUrl);
         const width = img.width;
         const height = img.height;
-        
-        // Target aspect ratio is landscape (approx 16:9 or 1.77)
-        // We reject if the image is too portrait-like or square (e.g., width / height < 1.33)
-        // because it would get heavily cropped (stolen data > 25%).
+      
         const aspectRatio = width / height;
         
         if (aspectRatio < 1.33) {

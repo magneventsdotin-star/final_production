@@ -26,7 +26,6 @@ export async function GET(req: NextRequest) {
       (b: any) => new Date(b.created_at || 0).getTime() >= cutoff
     );
 
-    // 1. Hourly Traffic & Lead Pulse (00..23 IST)
     const hourly = Array.from({ length: 24 }, (_, h) => ({
       hour: `${String(h).padStart(2, '0')}:00`,
       humans: 0,

@@ -1,6 +1,6 @@
 'use server';
 
-import { updateItem } from '@/lib/aws/dynamo';
+import { updateItem, deleteItem } from '@/lib/aws/dynamo';
 
 export async function toggleBlogPublishStatus(id: string, newStatus: boolean) {
   const data = await updateItem('blogs', { id }, {
@@ -8,4 +8,9 @@ export async function toggleBlogPublishStatus(id: string, newStatus: boolean) {
     updated_at: new Date().toISOString(),
   });
   return data;
+}
+
+export async function deleteBlogPostAction(id: string) {
+  await deleteItem('blogs', { id });
+  return { success: true };
 }

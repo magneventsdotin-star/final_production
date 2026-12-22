@@ -42,7 +42,6 @@ export default function BlogManagement() {
       setLoading(false);
     }
   }, []);
-
   useEffect(() => {
     fetchBlogs();
   }, [fetchBlogs]);
@@ -69,9 +68,7 @@ export default function BlogManagement() {
 
   const handleSavePost = async (data: any) => {
     try {
-      // Create a slug from title if not editing
       const slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-
       if (editingPost) {
         const { error } = await (supabase.from('blogs') as any).update({
           title: data.title,
@@ -80,7 +77,6 @@ export default function BlogManagement() {
           content: data.content,
           slug: editingPost.slug || slug
         }).eq('id', editingPost.id);
-        
         if (error) throw error;
         toast({ title: 'Updated', description: 'Blog post updated successfully.' });
       } else {

@@ -2,7 +2,6 @@
 
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useState, useEffect, useCallback, Suspense } from 'react';
-// Migrated from Supabase to Amazon DynamoDB (/api/db)
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Mail, Search, RefreshCw, Eye, Calendar, Clock, X, Trash2, AlertCircle, Download , ArrowLeft, CalendarCheck, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
@@ -13,16 +12,11 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-
 const formatExportData = (data: any[]) => {
   return data.map((e: any, index: number) => {
-    // Replace <br> and <p> with newlines before stripping other HTML to preserve structure
     let bodyText = e.body ? e.body.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n') : '';
     bodyText = bodyText.replace(/<[^>]*>?/gm, '');
-    
-    // Clean up excessive newlines for the Email Body column
     const formattedEmailBody = bodyText.replace(/\n\s*\n/g, '\n\n').trim();
-    
     let extractedName = '';
     let extractedPhone = '';
     let extractedEmail = '';
@@ -30,31 +24,22 @@ const formatExportData = (data: any[]) => {
     let extractedPrice = '';
     let extractedPortfolio = '';
     let extractedBio = '';
-    
     let eventType = '';
     let eventDate = '';
     let location = '';
     let requestedType = '';
     let budget = '';
     let message = '';
-    
     const nameMatch = bodyText.match(/(?:Artist Name|Name)[\s]+([^\n\r]+)/i);
     if (nameMatch) extractedName = nameMatch[1].trim();
-    
     const phoneMatch = bodyText.match(/Phone[\s]+([^\n\r]+)/i);
     if (phoneMatch) extractedPhone = phoneMatch[1].trim();
-    
     const emailMatch = bodyText.match(/Email[\s]+([^\n\r]+)/i);
     if (emailMatch) extractedEmail = emailMatch[1].trim();
-    
     const categoryMatch = bodyText.match(/Category[\s]+([^\n\r]+)/i);
     if (categoryMatch) extractedCategory = categoryMatch[1].trim();
-    
     const priceMatch = bodyText.match(/Price[\s]+([^\n\r]+)/i);
     if (priceMatch) extractedPrice = priceMatch[1].trim();
-    
-    // Use negative lookahead so we don't match the "Portfolio & Socials" header
-    // Also look for "Link" which was used in the previous email template
     const portfolioMatch = bodyText.match(/(?<!Request\s*)(?:Portfolio|Link)(?!\s*&)\s+([^\n\r]+)/i);
     if (portfolioMatch) {
       const val = portfolioMatch[1].trim();
@@ -62,28 +47,20 @@ const formatExportData = (data: any[]) => {
         extractedPortfolio = val;
       }
     }
-    
     const bioMatch = bodyText.match(/Bio\s*&\s*Experience[\s]+([\s\S]*?)(?=\s*(?:ARTIST REVIEW|QUICK ACTIONS|This email was generated|Sent securely|$))/i);
     if (bioMatch) extractedBio = bioMatch[1].trim().replace(/\s+/g, ' ');
-    
     const eventTypeMatch = bodyText.match(/Event Type[\s]+([^\n\r]+)/i);
     if (eventTypeMatch) eventType = eventTypeMatch[1].trim();
-    
     const eventDateMatch = bodyText.match(/Event Date[\s]+([^\n\r]+)/i);
     if (eventDateMatch) eventDate = eventDateMatch[1].trim();
-    
     const locMatch = bodyText.match(/Location[\s]+([^\n\r]+)/i);
     if (locMatch) location = locMatch[1].trim();
-    
     const reqTypeMatch = bodyText.match(/Requested Type[\s]+([^\n\r]+)/i);
     if (reqTypeMatch) requestedType = reqTypeMatch[1].trim();
-    
     const budgetMatch = bodyText.match(/Budget[\s]+([^\n\r]+)/i);
     if (budgetMatch) budget = budgetMatch[1].trim();
-    
     const msgMatch = bodyText.match(/(?:Additional Message|Message)[\s]+([\s\S]*?)(?=\s*(?:ARTIST REVIEW|QUICK ACTIONS|✨|📝|This email was generated|Sent securely|$))/i);
     if (msgMatch) message = msgMatch[1].trim().replace(/\s+/g, ' ');
-
     return {
       'S.No': index + 1,
       'Subject': e.subject || 'N/A',
@@ -109,7 +86,6 @@ const formatExportData = (data: any[]) => {
     };
   });
 };
-
 export default function EmailsPage() {
   return (
     <Suspense fallback={<div className="p-8 flex items-center justify-center"><Loader2 className="animate-spin text-sky-500" /></div>}>
@@ -117,7 +93,6 @@ export default function EmailsPage() {
     </Suspense>
   );
 }
-
 function EmailsContent() {
   const { confirmAction } = useConfirm();
   const [emails, setEmails] = useState<any[]>([]);
@@ -137,7 +112,6 @@ function EmailsContent() {
   const [resendingId, setResendingId] = useState<string | null>(null);
   const [resendingAll, setResendingAll] = useState(false);
   const { toast } = useToast();
-
   const fetchEmails = useCallback(async () => {
     setLoading(true);
     try {
@@ -176,7 +150,6 @@ function EmailsContent() {
       setLoading(false);
     }
   }, [searchQuery, sortOrder, filterType, toast]);
-
   const handleResendEmail = async (emailId: string) => {
     setResendingId(emailId);
     try {
@@ -207,7 +180,6 @@ function EmailsContent() {
       setResendingId(null);
     }
   };
-
   const handleResendAllFailed = async () => {
     const failedEmails = emails.filter(e => e.status === 'failed');
     if (failedEmails.length === 0) return;
@@ -235,7 +207,6 @@ function EmailsContent() {
       setResendingAll(false);
     }
   };
-
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchEmails();
@@ -261,7 +232,6 @@ function EmailsContent() {
       toast({ variant: 'destructive', title: 'Error', description: error.message });
     }
   };
-
   const handleDeleteAll = async () => {
     try {
       const res = await fetch('/api/db', {
@@ -288,24 +258,19 @@ function EmailsContent() {
       toast({ variant: 'destructive', title: 'Error', description: error.message });
     }
   };
-
   const handleDownloadSingle = () => {
     if (!selectedEmail) return;
     const plainTextBody = selectedEmail.body ? selectedEmail.body.replace(/<[^>]*>?/gm, '').replace(/\n\s*\n/g, '\n\n') : 'No Content';
-    
     const content = `Subject: ${selectedEmail.subject}
 To: ${selectedEmail.recipient_email}
 Date: ${new Date(selectedEmail.sent_at).toLocaleString()}
 Type: ${selectedEmail.email_type}
 Status: ${selectedEmail.status || 'sent'}
 Client: ${selectedEmail.bookings?.client_name || 'N/A'}
-
 --------------------------------------------------
 EMAIL CONTENT
 --------------------------------------------------
-
 ${plainTextBody}`;
-    
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -318,7 +283,6 @@ ${plainTextBody}`;
     
     toast({ title: 'Downloaded!', description: 'Email details downloaded successfully.' });
   };
-
   const handleExportRange = async () => {
     try {
       if (!exportStartDate || !exportEndDate) {
@@ -329,7 +293,6 @@ ${plainTextBody}`;
       start.setHours(0, 0, 0, 0);
       const end = new Date(exportEndDate);
       end.setHours(23, 59, 59, 999);
-      
       const res = await fetch('/api/db', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -347,15 +310,12 @@ ${plainTextBody}`;
           return true;
         })
         .sort((a: any, b: any) => new Date(b.sent_at || b.created_at || 0).getTime() - new Date(a.sent_at || a.created_at || 0).getTime());
-      
       if (!data || data.length === 0) {
         toast({ variant: 'destructive', title: 'No Data', description: 'No emails found in this date range.' });
         return;
       }
-
       const { exportToExcel } = await import('@/lib/exportExcel');
       const exportData = formatExportData(data);
-      
       await exportToExcel(exportData, `Emails_${exportStartDate}_to_${exportEndDate}`, 'Emails');
       toast({ title: 'Downloaded!', description: "Today's emails exported successfully." });
       setExportModalOpen(false);
@@ -364,7 +324,6 @@ ${plainTextBody}`;
       toast({ variant: 'destructive', title: 'Export Error', description: err.message });
     }
   };
-
   const handleExportDay = async (dateStr: string, typeFilter = 'all') => {
     try {
       const dateObj = new Date(dateStr);
@@ -372,7 +331,6 @@ ${plainTextBody}`;
       start.setHours(0, 0, 0, 0);
       const end = new Date(dateObj);
       end.setHours(23, 59, 59, 999);
-      
       const res = await fetch('/api/db', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -395,10 +353,8 @@ ${plainTextBody}`;
         toast({ variant: 'destructive', title: 'No Data', description: 'No emails found for this date.' });
         return;
       }
-
       const { exportToExcel } = await import('@/lib/exportExcel');
       const exportData = formatExportData(data);
-      
       const formattedDate = format(dateObj, 'yyyy-MM-dd');
       await exportToExcel(exportData, `Emails_${formattedDate}`, `Emails_${formattedDate}`);
       toast({ title: 'Downloaded!', description: `Emails for ${dateStr} exported successfully.` });
@@ -408,7 +364,6 @@ ${plainTextBody}`;
       toast({ variant: 'destructive', title: 'Export Error', description: err.message });
     }
   };
-
   const handleExportAllData = async () => {
     try {
       const res = await fetch('/api/db', {
@@ -425,10 +380,8 @@ ${plainTextBody}`;
         toast({ variant: 'destructive', title: 'No Data', description: 'No emails found.' });
         return;
       }
-
       const { exportToExcel } = await import('@/lib/exportExcel');
       const exportData = formatExportData(data);
-      
       await exportToExcel(exportData, `All_Emails_${new Date().toISOString().split('T')[0]}`, `All_Emails`);
       toast({ title: 'Downloaded!', description: `All emails exported successfully.` });
       setExportModalOpen(false);
@@ -437,14 +390,12 @@ ${plainTextBody}`;
       toast({ variant: 'destructive', title: 'Export Error', description: err.message });
     }
   };
-
   const handleExportTodayData = async () => {
     const todayStr = new Date().toISOString().split('T')[0];
     await handleExportDay(todayStr, exportFilterType);
     setExportModalOpen(false);
     setExportMode('select');
   };
-
   const getEmailTypeColor = (type: string) => {
     switch (type) {
       case 'custom': return 'bg-indigo-50 text-indigo-600 border-indigo-200';
@@ -457,7 +408,6 @@ ${plainTextBody}`;
       default: return 'bg-slate-50 text-slate-600 border-slate-200';
     }
   };
-
   const openEmailModal = async (email: any) => {
     setSelectedEmail(email);
     setModalOpen(true);
@@ -476,7 +426,6 @@ ${plainTextBody}`;
       } catch (e) {}
     }
   };
-
   return (
     <div className="space-y-6 pb-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -522,7 +471,6 @@ ${plainTextBody}`;
           </button>
         </div>
       </div>
-
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div className="relative group w-full max-w-md">
           <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
@@ -536,7 +484,6 @@ ${plainTextBody}`;
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-
         {emails.filter(e => e.status === 'failed').length > 0 && (
           <div className="flex items-center justify-between gap-3 px-4 py-2 bg-rose-50 border border-rose-200 rounded-xl text-rose-700">
             <div className="flex items-center gap-2">
@@ -574,7 +521,6 @@ ${plainTextBody}`;
               const dateStr = format(new Date(email.sent_at), 'MMM d, yyyy');
               const prevDateStr = index > 0 ? format(new Date(emails[index - 1].sent_at), 'MMM d, yyyy') : null;
               const showHeader = dateStr !== prevDateStr;
-
               return (
                 <div key={email.id} className="flex flex-col">
                   {showHeader && (
@@ -663,7 +609,6 @@ ${plainTextBody}`;
           </div>
         )}
       </div>
-
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-w-3xl rounded-[24px] shadow-2xl p-0 max-h-[90dvh] overflow-y-auto bg-slate-50 border-none">
           {exportMode !== 'select' && (
@@ -674,7 +619,6 @@ ${plainTextBody}`;
               <ArrowLeft size={20} />
             </button>
           )}
-
           {selectedEmail && (
             <div className="flex flex-col h-[80vh]">
               <div className="bg-slate-900 p-6 text-white flex justify-between items-start flex-shrink-0 rounded-t-[24px]">
@@ -696,7 +640,6 @@ ${plainTextBody}`;
                   </DialogDescription>
                 </div>
               </div>
-
               {selectedEmail.error_message && (
                 <div className="m-6 mb-0 p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-800 flex items-start gap-3">
                   <AlertCircle size={16} className="text-rose-500 flex-shrink-0 mt-0.5" />
@@ -706,10 +649,8 @@ ${plainTextBody}`;
                   </div>
                 </div>
               )}
-
               <div className="p-6 overflow-y-auto flex-1 bg-white">
                 <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                  {/* Using dangerouslySetInnerHTML because we store the raw HTML of the email */}
                   <div 
                     dangerouslySetInnerHTML={{ __html: selectedEmail.body }} 
                     className="w-full"
@@ -751,7 +692,6 @@ ${plainTextBody}`;
           )}
         </DialogContent>
       </Dialog>
-
       <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
         <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl p-0 max-h-[90dvh] overflow-y-auto">
           <div className="bg-slate-900 p-8 text-white relative text-center rounded-t-[32px]">
@@ -776,7 +716,6 @@ ${plainTextBody}`;
           </div>
         </DialogContent>
       </Dialog>
-
       <Dialog open={exportModalOpen} onOpenChange={(open) => { setExportModalOpen(open); if(!open) setExportMode('select'); }}>
         <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl p-0 max-h-[90dvh] overflow-y-auto">
           <div className="bg-emerald-600 p-8 text-white relative text-center">
@@ -803,13 +742,11 @@ ${plainTextBody}`;
                 >
                   <Clock size={18} /> Date Range Wise
                 </button>
-                
                 <div className="relative flex items-center py-2">
                   <div className="flex-grow border-t border-slate-200"></div>
                   <span className="flex-shrink-0 mx-4 text-slate-400 text-xs font-bold uppercase tracking-widest">Or</span>
                   <div className="flex-grow border-t border-slate-200"></div>
                 </div>
-
                 <div className="flex gap-4 w-full">
                   <button 
                     onClick={() => setExportMode('today')}

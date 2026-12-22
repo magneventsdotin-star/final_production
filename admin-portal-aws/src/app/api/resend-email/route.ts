@@ -60,8 +60,7 @@ export async function POST(req: Request) {
           subject: emailRecord.subject,
           ...(isHtml ? { html: emailRecord.body } : { text: emailRecord.body }),
         });
-
-        // Update database log as sent
+        
         await supabase
           .from('emails')
           .update({

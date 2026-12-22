@@ -1,13 +1,7 @@
-/**
- * MAGNEVENTS ADMIN PORTAL AUTOMATED TEST SUITE
- * Tests Phase 3 Admin Integration: Campaign Toggle, Settings Updates,
- * Discount Bounds, Analytics Aggregation
- */
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert');
 
-// Admin Campaign Configuration Validator
 function validateCampaignConfig(config) {
   const errors = [];
   if (typeof config.isVisible !== 'boolean') {
@@ -48,7 +42,7 @@ describe('Admin Portal — Diwali Campaign Management (Phase 3)', () => {
     const invalidConfig = {
       isVisible: true,
       couponCode: 'DIW100',
-      discountPercent: 120, // Invalid: exceeds 90%
+      discountPercent: 120, 
       minBookingValue: 10000
     };
     const validation = validateCampaignConfig(invalidConfig);
@@ -66,9 +60,9 @@ describe('Admin Portal — Diwali Campaign Management (Phase 3)', () => {
     const leadConversionRate = (leads / clicks) * 100;
     const bookingRate = (conversions / leads) * 100;
 
-    assert.strictEqual(ctr, 25); // 25% CTR
-    assert.strictEqual(leadConversionRate, 30); // 30% Click-to-Lead
-    assert.strictEqual(bookingRate, 40); // 40% Lead-to-Booking
+    assert.strictEqual(ctr, 25);
+    assert.strictEqual(leadConversionRate, 30); 
+    assert.strictEqual(bookingRate, 40); 
   });
 });
 

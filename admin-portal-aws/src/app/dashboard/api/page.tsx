@@ -208,8 +208,6 @@ export default function ApiDashboard() {
   const [activeCategory, setActiveCategory] = useState<'All' | 'Admin Panel' | 'Artist Page'>('Admin Panel');
   const [selectedApi, setSelectedApi] = useState<any | null>(null);
   const [isTestPanelOpen, setIsTestPanelOpen] = useState(false);
-  
-  // Test State
   const [testLoading, setTestLoading] = useState(false);
   const [testResponse, setTestResponse] = useState<any>(null);
   const [testStatus, setTestStatus] = useState<number | null>(null);
@@ -228,7 +226,6 @@ export default function ApiDashboard() {
       default: return 'bg-slate-50 text-slate-600 border-slate-200';
     }
   };
-
   const handleRunApiClick = (api: any) => {
     setSelectedApi(api);
     setTestResponse(null);
@@ -238,7 +235,6 @@ export default function ApiDashboard() {
     setTestHeaders(null);
     setIsTestPanelOpen(true);
   };
-
   const executeApi = async () => {
     if (!selectedApi) return;
     setTestLoading(true);
@@ -255,26 +251,19 @@ export default function ApiDashboard() {
       if (selectedApi.method !== 'GET' && selectedApi.sampleBody) {
         options.body = JSON.stringify(selectedApi.sampleBody);
       }
-
       const res = await fetch(selectedApi.endpoint, options);
       const endTime = performance.now();
-      
       setTestTime(Math.round(endTime - startTime));
       setTestStatus(res.status);
-
-      // Extract headers
       const headersObj: any = {};
       res.headers.forEach((value, key) => {
         headersObj[key] = value;
       });
       setTestHeaders(headersObj);
-
       const data = await res.json().catch(() => null);
-      
       if (!res.ok) {
         throw new Error(data?.error || data?.message || `HTTP Error ${res.status}`);
       }
-
       setTestResponse(data);
     } catch (err: any) {
       setTestError(err.message);
@@ -299,8 +288,6 @@ export default function ApiDashboard() {
 
   return (
     <div className="space-y-6 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
-      {/* Refined Header & Health Check */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
           <div className="flex items-center gap-3 mb-1">
@@ -313,7 +300,6 @@ export default function ApiDashboard() {
             Test, monitor, and manage backend endpoints for the platform.
           </p>
         </div>
-        
         <Link 
           href="/dashboard/health"
           className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold shadow-md transition-all active:scale-95 whitespace-nowrap"
@@ -393,9 +379,6 @@ export default function ApiDashboard() {
           </div>
         ))}
       </div>
-
-
-      {/* API Testing Slide-over Panel */}
       {isTestPanelOpen && selectedApi && (
         <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
           <div className="absolute inset-0 bg-slate-900/20 backdrop-blur-sm" onClick={() => setIsTestPanelOpen(false)} />
@@ -417,13 +400,10 @@ export default function ApiDashboard() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              
-              {/* Request Configuration */}
               <div className="space-y-4">
                 <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
                   <ChevronRight size={16} className="text-sky-500" /> Request Details
                 </h3>
-                
                 <div className="flex items-center gap-3 p-1 bg-slate-50 border border-slate-100 rounded-xl overflow-hidden">
                   <span className={cn("px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest ml-1", getMethodColor(selectedApi.method))}>
                     {selectedApi.method}
@@ -446,7 +426,6 @@ export default function ApiDashboard() {
                     </div>
                   </div>
                 )}
-
                 {selectedApi.headers && Object.keys(selectedApi.headers).length > 0 && (
                   <div className="mt-4">
                     <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Headers</p>
@@ -461,8 +440,6 @@ export default function ApiDashboard() {
                   </div>
                 )}
               </div>
-
-              {/* Action Button */}
               <div className="flex justify-center border-y border-slate-100 py-6">
                 <button
                   onClick={executeApi}
@@ -476,15 +453,12 @@ export default function ApiDashboard() {
                   )}
                 </button>
               </div>
-
-              {/* Response Section */}
               {testStatus !== null && (
                 <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
                       <ChevronRight size={16} className="text-emerald-500" /> Response
                     </h3>
-                    
                     <div className="flex items-center gap-4">
                       <div className="flex items-center gap-2 text-[10px] font-bold">
                         <span className="text-slate-400 uppercase tracking-widest">Status:</span>
@@ -501,7 +475,6 @@ export default function ApiDashboard() {
                       </div>
                     </div>
                   </div>
-
                   <div className="flex justify-end gap-2 mb-2">
                     <button onClick={downloadJson} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all shadow-sm">
                       <Download size={14} /> Download JSON
@@ -510,9 +483,7 @@ export default function ApiDashboard() {
                       <XCircle size={14} /> Clear Response
                     </button>
                   </div>
-
                   <JsonViewer data={testResponse} />
-                  
                   {testHeaders && (
                      <div className="mt-4">
                         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Response Headers</p>

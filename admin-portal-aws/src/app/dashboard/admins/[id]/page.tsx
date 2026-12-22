@@ -40,8 +40,6 @@ export default function AdminProfileDashboard() {
   
   const [isArtistModalOpen, setIsArtistModalOpen] = useState(false);
   const [editingArtist, setEditingArtist] = useState<any>(null);
-
-  // Mock Stats to give the premium dashboard feel
   const [stats, setStats] = useState({
     cardsUploaded: 0,
     hoursActive: 0,
@@ -108,12 +106,11 @@ export default function AdminProfileDashboard() {
         const allProfiles = [...fetchedArtists, ...mappedDuplicates].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
         setUploadedArtists(allProfiles);
 
-        // Generate deterministic mock stats based on user id length/chars to keep them stable
         const charSum = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
         setStats({
-          cardsUploaded: allProfiles.length, // Now dynamic with duplicates!
-          hoursActive: (charSum % 100) + 45, // 45 to 144
-          recentLogins: (charSum % 10) + 2, // 2 to 11
+          cardsUploaded: allProfiles.length, 
+          hoursActive: (charSum % 100) + 45, 
+          recentLogins: (charSum % 10) + 2, 
         });
       } catch (error) {
         toast({
@@ -163,8 +160,7 @@ export default function AdminProfileDashboard() {
 
   return (
     <div className="space-y-8 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
-      {/* Header / Navigation */}
+    
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link 
@@ -188,8 +184,6 @@ export default function AdminProfileDashboard() {
           <span className="hidden sm:inline">Edit Profile</span>
         </button>
       </div>
-
-      {/* Main Profile Card (Glassmorphism + Gradients) */}
       <div className="relative overflow-hidden rounded-3xl bg-white border border-slate-100 shadow-luxe">
         <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-rose-500/5 opacity-50" />
         
@@ -235,11 +229,7 @@ export default function AdminProfileDashboard() {
           </div>
         </div>
       </div>
-
-      {/* Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        {/* Metric 1 */}
         <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow group relative overflow-hidden">
           <div className="absolute -right-6 -top-6 w-24 h-24 bg-indigo-50 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500" />
           <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-[#7578F2] mb-6 border border-indigo-100">
@@ -250,8 +240,6 @@ export default function AdminProfileDashboard() {
             <h3 className="text-4xl font-black text-slate-900">{stats.cardsUploaded}</h3>
           </div>
         </div>
-
-        {/* Metric 2 */}
         <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow group relative overflow-hidden">
           <div className="absolute -right-6 -top-6 w-24 h-24 bg-rose-50 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500" />
           <div className="w-14 h-14 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-500 mb-6 border border-rose-100">
@@ -263,8 +251,6 @@ export default function AdminProfileDashboard() {
             <span className="text-sm font-bold text-rose-500 mb-1">Steady</span>
           </div>
         </div>
-
-        {/* Metric 3 */}
         <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow group relative overflow-hidden">
           <div className="absolute -right-6 -top-6 w-24 h-24 bg-amber-50 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500" />
           <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500 mb-6 border border-amber-100">
@@ -276,10 +262,7 @@ export default function AdminProfileDashboard() {
             <span className="text-sm font-bold text-emerald-500 mb-1">Events logged</span>
           </div>
         </div>
-
       </div>
-
-      {/* Uploaded Profiles List */}
       <div className="bg-white border border-slate-100 rounded-[32px] p-8 md:p-10 shadow-sm relative overflow-hidden">
         <div className="flex flex-col mb-10 gap-6">
           <h3 className="text-[13px] font-black tracking-[0.25em] text-slate-900 uppercase">
@@ -380,14 +363,11 @@ export default function AdminProfileDashboard() {
           )}
         </div>
       </div>
-      
-      {/* Modals */}
       <EditAdminModal
         open={isEditModalOpen}
         onOpenChange={setIsEditModalOpen}
         adminData={admin}
         onSuccess={() => {
-          // Give API a moment to persist, then reload to fetch fresh admin info
           setTimeout(() => window.location.reload(), 500);
         }}
       />

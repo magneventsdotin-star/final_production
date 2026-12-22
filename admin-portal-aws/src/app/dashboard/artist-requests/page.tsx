@@ -37,7 +37,6 @@ const getStatusBadge = (status: string) => {
       return { bg: 'bg-slate-50', text: 'text-slate-500', border: 'border-slate-200/50', icon: AlertCircle };
   }
 };
-
 export default function ArtistRequestsPage() {
   return (
     <Suspense fallback={<div className="p-8 flex items-center justify-center"><Loader2 className="animate-spin text-sky-500" /></div>}>
@@ -45,7 +44,6 @@ export default function ArtistRequestsPage() {
     </Suspense>
   );
 }
-
 function ArtistRequestsContent() {
   const { confirmAction } = useConfirm();
   const router = useRouter();
@@ -64,56 +62,44 @@ function ArtistRequestsContent() {
   const [itemsPerPage, setItemsPerPage] = useState(50);
   const [sortBy, setSortBy] = useState('created_at');
   const [sortOrder, setSortOrder] = useState('desc');
-
-  // Export State
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportMode, setExportMode] = useState<'select' | 'range' | 'single' | 'today' | 'all'>('select');
   const [exportStartDate, setExportStartDate] = useState('');
   const [exportEndDate, setExportEndDate] = useState('');
   const [exportSingleDate, setExportSingleDate] = useState('');
   const [exportFilterType, setExportFilterType] = useState('all');
-
   const [internalNotes, setInternalNotes] = useState('');
-
-  // Custom Email State
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [emailSubject, setEmailSubject] = useState('Update on your Magnevents Request');
   const [emailMessage, setEmailMessage] = useState('');
   const [emailActionStatus, setEmailActionStatus] = useState('pending');
   const [sendingEmail, setSendingEmail] = useState(false);
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
-
   const ITEMS_PER_PAGE = 50;
   const { toast } = useToast();
-
   const fetchRequests = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
-
       let query = (supabase
         .from('bookings') as any)
         .select('id, created_at, artist_id, client_name, client_email, client_phone, event_type, event_date, venue, budget, notes, status, booking_source, source_form, artists(id, name, alias, category, city, price_min, price_max, is_trending, is_artist_of_month, artist_images!fk_artist_id(image_url))')
         .eq('booking_source', 'client')
         .eq('event_type', 'Artist Registration')
         .not('status', 'in', '("completed")');
-
       if (searchQuery) {
         query = query.or(
           `client_name.ilike.%${searchQuery}%,client_email.ilike.%${searchQuery}%,event_type.ilike.%${searchQuery}%,venue.ilike.%${searchQuery}%`
         );
       }
-
       if (statusFilter) {
         query = query.eq('status', statusFilter);
       }
-
       const { data, error } = await query
         .order(sortBy, { ascending: sortOrder === 'asc' })
         .limit(300);
-
       if (error) throw error;
       setRequests(data || []);
-      setCurrentPage(1); // Reset page on new data fetch
+      setCurrentPage(1);
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -131,8 +117,6 @@ function ArtistRequestsContent() {
     }, 300);
     return () => clearTimeout(timer);
   }, [fetchRequests]);
-
-  // Auto-open email modal if reply param is present
   useEffect(() => {
     if (replyId && requests.length > 0) {
       const req = requests.find(r => r.id === replyId);
@@ -140,17 +124,14 @@ function ArtistRequestsContent() {
         setSelectedRequest(req);
         setInternalNotes(''); 
         setDetailOpen(true); 
-        
         if (!actionType) {
           router.replace('/dashboard/artist-requests', { scroll: false });
           return;
         }
-
         let subject = 'Update on your Magnevents Request';
         let msg = '';
         let newActionStatus = 'pending';
         const artistName = req.artists?.name ? ` for ${req.artists.name}` : '';
-
         if (actionType === 'confirm' || actionType === 'approve' || actionType === 'approve_artist') {
           subject = 'Your Magnevents Booking is Confirmed!';
           msg = `Great news! Your booking request${artistName} has been approved and confirmed by our team. We will reach out shortly with the final contract and next steps.`;
@@ -181,7 +162,6 @@ function ArtistRequestsContent() {
           subject = '';
           msg = '';
         }
-
         setEmailSubject(subject);
         setEmailMessage(msg);
         setEmailActionStatus(newActionStatus);
@@ -191,8 +171,6 @@ function ArtistRequestsContent() {
         } else {
           setEmailModalOpen(true);
         }
-
-        // Clean up the URL
         router.replace('/dashboard/artist-requests', { scroll: false });
       }
     }
@@ -210,20 +188,15 @@ function ArtistRequestsContent() {
       if (internalNotes.trim()) {
         finalNotes = finalNotes ? `${finalNotes}\n\n[Admin Verification Notes]:\n${internalNotes.trim()}` : `[Admin Verification Notes]:\n${internalNotes.trim()}`;
       }
-
       const { error } = await (supabase
         .from('bookings') as any)
         .update({ status: newStatus, notes: finalNotes })
         .eq('id', id);
-
       if (error) throw error;
-
       if (newStatus === 'confirmed' || newStatus === 'completed') {
-        
         if (selectedRequest && selectedRequest.event_type === 'Artist Registration' && newStatus === 'confirmed') {
            toast({ title: '✅ Approved!', description: 'Artist has been approved! The approval email has been sent.' });
            setSelectedRequest({ ...selectedRequest, status: 'confirmed' });
-           // Keep modal open so they can click "Add to Database"
            if (statusFilter !== 'confirmed') {
              setRequests(prev => prev.filter(r => r.id !== id));
            } else {
@@ -248,7 +221,6 @@ function ArtistRequestsContent() {
       toast({ variant: 'destructive', title: 'Error', description: error.message });
     }
   };
-
   const handleAddArtistToDatabase = async (request: any) => {
     try {
       if (!request) return;
@@ -280,10 +252,7 @@ function ArtistRequestsContent() {
         },
         async (payloadToInsert) => (supabase.from('artists') as any).insert([payloadToInsert])
       );
-      
       if (artistError) throw artistError;
-
-      // Update the request status to 'completed'
       const { error: updateError } = await (supabase.from('bookings') as any).update({ status: 'completed' }).eq('id', request.id);
       if (updateError) throw updateError;
 
@@ -305,7 +274,6 @@ function ArtistRequestsContent() {
     }
     setConfirmModalOpen(true);
   };
-
   const handleSendCustomEmail = async () => {
     if (!selectedRequest || !emailSubject || !emailMessage) return;
     
@@ -328,14 +296,9 @@ function ArtistRequestsContent() {
         const errText = await res.text();
         throw new Error(errText || 'Failed to send email');
       }
-
-      // We no longer auto create artist profile if approved via email link.
-      // They will just see it in the Approved tab and can add it manually.
-
       toast({ title: 'Email Sent!', description: 'Your custom reply has been dispatched to the client.' });
       setEmailModalOpen(false);
       setDetailOpen(false);
-      
       if (['confirmed', 'completed', 'cancelled'].includes(emailActionStatus)) {
         setRequests(prev => prev.filter(r => r.id !== selectedRequest.id));
       } else {
@@ -374,7 +337,6 @@ function ArtistRequestsContent() {
       start.setHours(0, 0, 0, 0);
       const end = new Date(exportEndDate);
       end.setHours(23, 59, 59, 999);
-      
       let query = (supabase.from('bookings') as any)
         .select('*, artists(name, category)')
         .eq('booking_source', 'client')
@@ -382,7 +344,6 @@ function ArtistRequestsContent() {
         .not('status', 'in', '("confirmed","completed")')
         .gte('created_at', start.toISOString())
         .lte('created_at', end.toISOString());
-        
       if (exportFilterType !== 'all') {
          query = query.eq('status', exportFilterType);
       }
@@ -418,7 +379,6 @@ function ArtistRequestsContent() {
       toast({ variant: 'destructive', title: 'Export Error', description: err.message });
     }
   };
-
   const handleExportTodayData = async () => {
     try {
       const today = new Date();
@@ -470,7 +430,6 @@ function ArtistRequestsContent() {
       toast({ variant: 'destructive', title: 'Export Error', description: err.message });
     }
   };
-
   const handleExportAllData = async () => {
     try {
       let query = (supabase.from('bookings') as any)
@@ -521,7 +480,6 @@ function ArtistRequestsContent() {
       start.setHours(0, 0, 0, 0);
       const end = new Date(dateStr);
       end.setHours(23, 59, 59, 999);
-      
       let query = (supabase.from('bookings') as any)
         .select('*, artists(name, category)')
         .eq('booking_source', 'client')
@@ -529,7 +487,6 @@ function ArtistRequestsContent() {
         .not('status', 'in', '("confirmed","completed")')
         .gte('created_at', start.toISOString())
         .lte('created_at', end.toISOString());
-        
       if (statusFilter !== 'all') {
          query = query.eq('status', statusFilter);
       }
@@ -565,7 +522,6 @@ function ArtistRequestsContent() {
       toast({ variant: 'destructive', title: 'Export Error', description: err.message });
     }
   };
-
   return (
     <div className="space-y-6 pb-8">
       <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 xl:-mx-10 -mt-4 sm:-mt-6 lg:-mt-8 xl:-mt-10 px-4 sm:px-6 lg:px-8 xl:px-10 pt-8 pb-6 bg-gradient-to-b from-slate-50 to-transparent border-b border-white mb-2 text-center sm:text-left">
@@ -574,7 +530,6 @@ function ArtistRequestsContent() {
             <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-2">Artist Requests & Verifications</h1>
             <p className="text-sm font-medium text-slate-500">Manage incoming performer applications, ID verifications, and onboarding requests.</p>
           </div>
-          
           {mainTab === 'legacy' && (
             <button
               onClick={() => { setExportMode('select'); setExportModalOpen(true); }}
@@ -585,8 +540,6 @@ function ArtistRequestsContent() {
             </button>
           )}
         </div>
-
-        {/* Primary Top Tab Switcher */}
         <div className="flex items-center gap-2 bg-slate-200/70 p-1.5 rounded-2xl w-fit border border-slate-300/40 mt-6">
           <button
             onClick={() => setMainTab('portal')}
@@ -614,7 +567,6 @@ function ArtistRequestsContent() {
           </button>
         </div>
       </div>
-
       {mainTab === 'portal' ? (
         <PortalArtistVerificationView />
       ) : (
@@ -633,7 +585,6 @@ function ArtistRequestsContent() {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex p-1 bg-slate-200/50 backdrop-blur-md rounded-[20px] border border-white items-center overflow-x-auto scrollbar-hide">
               {STATUS_OPTIONS.map((opt) => (
@@ -651,7 +602,6 @@ function ArtistRequestsContent() {
                 </button>
               ))}
             </div>
-
             <div className="flex items-center gap-4 bg-white/70 backdrop-blur-md p-1.5 rounded-[22px] border border-white shadow-sm ml-auto">
               <div className="flex items-center gap-3 px-4 py-1.5 bg-slate-50/50 rounded-[18px]">
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sort:</span>
@@ -712,7 +662,6 @@ function ArtistRequestsContent() {
                 showHeader = dateStr !== prevDateStr;
                 headerText = dateStr;
               }
-
               return (
                 <div key={request.id} className="flex flex-col">
                   {showHeader && (
@@ -766,8 +715,6 @@ function ArtistRequestsContent() {
             })}
           </div>
         )}
-        
-        {/* Pagination Bar */}
         {requests.length > 0 && (
           <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 border-t border-slate-200/80 bg-slate-50/90 gap-4 rounded-b-xl">
             <div className="flex items-center gap-3 text-xs font-medium text-slate-600 flex-wrap">
@@ -793,16 +740,14 @@ function ArtistRequestsContent() {
                 </select>
               </div>
             </div>
-
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1 || itemsPerPage === -1}
                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm active:scale-95"
               >
-                <ChevronLeft size={16} /> Previous
+         <ChevronLeft size={16} /> Previous
               </button>
-
               {itemsPerPage !== -1 && totalPages > 1 && (
                 <div className="flex items-center gap-1">
                   {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -829,7 +774,6 @@ function ArtistRequestsContent() {
                     })}
                 </div>
               )}
-
               <button
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages || itemsPerPage === -1}
@@ -841,7 +785,6 @@ function ArtistRequestsContent() {
           </div>
         )}
       </div>
-
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
         <DialogContent className="max-w-2xl rounded-[32px] border-none shadow-2xl p-0 max-h-[90dvh] overflow-y-auto">
           {exportMode !== 'select' && (
@@ -852,7 +795,6 @@ function ArtistRequestsContent() {
               <ArrowLeft size={20} />
             </button>
           )}
-
           {selectedRequest && (
             <>
               <div className="bg-slate-900 p-8 text-white relative rounded-t-[32px]">
@@ -860,7 +802,6 @@ function ArtistRequestsContent() {
                  <DialogTitle className="text-2xl font-black mb-1">Artist Application Details</DialogTitle>
                  <DialogDescription className="text-slate-400 font-medium font-display">Review information submitted by the artist during registration.</DialogDescription>
               </div>
-
               <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
                  <div className="grid grid-cols-2 gap-6">
                     <div className="col-span-2 sm:col-span-1 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
@@ -882,7 +823,6 @@ function ArtistRequestsContent() {
                          <p className="text-xs text-slate-600 flex items-center gap-2"><MapPin size={14} className="text-slate-400" /> {selectedRequest.venue || 'N/A'}</p>
                        </div>
                     </div>
-                    
                     <div className="col-span-2 sm:col-span-1 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2"><Star size={14} /> Professional Information</p>
                        <div className="space-y-4">
@@ -901,7 +841,6 @@ function ArtistRequestsContent() {
                        </div>
                     </div>
                  </div>
-
                  <div className="grid grid-cols-2 gap-6">
                     <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 border-dashed">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Uploaded Documents</p>
@@ -912,7 +851,6 @@ function ArtistRequestsContent() {
                       <p className="text-xs text-slate-500 italic">Pricing details not provided during initial registration.</p>
                     </div>
                  </div>
-
                  <div className="p-5 rounded-2xl bg-amber-50/50 border border-amber-100">
                     <p className="text-[10px] font-black text-amber-600 uppercase mb-2">Verification Section</p>
                     <textarea 
@@ -922,7 +860,6 @@ function ArtistRequestsContent() {
                       className="w-full bg-white border border-amber-200 rounded-xl p-3 text-sm text-slate-700 resize-none h-24 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
                     ></textarea>
                  </div>
-
                  <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-slate-100">
                     <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                       {selectedRequest.client_phone && (
@@ -948,7 +885,6 @@ function ArtistRequestsContent() {
                         <Mail size={16} /> <span>Request More Info</span>
                       </button>
                     </div>
-
                     <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
                       {selectedRequest.status !== 'confirmed' && (
                         <button
@@ -1021,7 +957,6 @@ function ArtistRequestsContent() {
           )}
         </DialogContent>
       </Dialog>
-
       <Dialog open={confirmModalOpen} onOpenChange={setConfirmModalOpen}>
         <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl p-0 max-h-[90dvh] overflow-y-auto">
           <div className="bg-slate-900 p-8 text-white relative text-center rounded-t-[32px]">
@@ -1043,7 +978,6 @@ function ArtistRequestsContent() {
           </div>
         </DialogContent>
       </Dialog>
-
       <Dialog open={exportModalOpen} onOpenChange={(open) => { setExportModalOpen(open); if(!open) setExportMode('select'); }}>
         <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl p-0 max-h-[90dvh] overflow-y-auto">
           <div className="bg-emerald-600 p-8 text-white relative text-center">
@@ -1070,13 +1004,11 @@ function ArtistRequestsContent() {
                 >
                   <Clock size={18} /> Date Range Wise
                 </button>
-                
                 <div className="relative flex items-center py-2">
                   <div className="flex-grow border-t border-slate-200"></div>
                   <span className="flex-shrink-0 mx-4 text-slate-400 text-xs font-bold uppercase tracking-widest">Or</span>
                   <div className="flex-grow border-t border-slate-200"></div>
                 </div>
-
                 <div className="flex gap-4 w-full">
                   <button 
                     onClick={() => setExportMode('today')}

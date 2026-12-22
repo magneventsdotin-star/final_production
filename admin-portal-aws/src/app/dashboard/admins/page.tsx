@@ -37,7 +37,7 @@ export default function AdminManagement() {
     const getAuthUser = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        const user = session?.user;
+        const user = (session as any)?.user;
 
         if (user) {
           setCurrentUserEmail(user.email || '');
@@ -118,7 +118,7 @@ export default function AdminManagement() {
         title: "Error",
         description: err.message || "Failed to update permission",
       });
-      fetchAdmins(); // Revert on error
+      fetchAdmins();
     }
   };
 

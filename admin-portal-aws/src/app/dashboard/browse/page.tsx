@@ -30,10 +30,11 @@ function BrowseArtistsContent() {
     const fetchUser = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        if (session?.user) {
-          const { data } = await (supabase.from('profiles') as any).select('role, can_view_all_artists').eq('id', session.user.id).single();
-          const isSuperAdmin = data?.role === 'super_admin' || session.user.email?.toLowerCase() === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL?.toLowerCase();
-          setCurrentUser({ id: session.user.id, canViewAll: !!(isSuperAdmin || data?.can_view_all_artists) });
+        const user = (session as any)?.user;
+        if (user) {
+          const { data } = await (supabase.from('profiles') as any).select('role, can_view_all_artists').eq('id', user.id).single();
+          const isSuperAdmin = data?.role === 'super_admin' || user.email?.toLowerCase() === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL?.toLowerCase();
+          setCurrentUser({ id: user.id, canViewAll: !!(isSuperAdmin || data?.can_view_all_artists) });
         }
       } catch (e) {
         console.error(e);
@@ -101,7 +102,6 @@ function BrowseArtistsContent() {
       }
 
       if (filters.languages && filters.languages.length > 0) {
-        // Intersection Type Filter: Artist must satisfy ALL selected languages
         filters.languages.forEach(lang => {
           query = query.ilike('performing_language', `%${lang}%`);
         });
@@ -109,29 +109,21 @@ function BrowseArtistsContent() {
 
       if (filters.state !== 'all') query = query.eq('state', filters.state);
       if (filters.city !== 'all') query = query.eq('city', filters.city);
-      
-      // Strict Budget Satisfaction Logic: 
-      // Show artist if: artist.price_min <= user_budget <= artist.price_max
       if (filters.budget) {
         const userBudget = parseInt(filters.budget);
         query = query.lte('price_min', userBudget);
         query = query.gte('price_max', userBudget);
       }
-      
-      // Strict Member Satisfaction Logic:
-      // Show artist if: artist.members_min <= user_count <= artist.members_max
       if (filters.memberCount) {
         const userCount = parseInt(filters.memberCount);
         query = query.lte('members_min', userCount);
         query = query.gte('members_max', userCount);
       }
-
       if (filters.isStandard) {
         query = query.eq('is_trending', false).eq('is_artist_of_month', false);
       }
       if (filters.isPopular) query = query.eq('is_trending', true);
       if (filters.isArtistOfMonth) query = query.eq('is_artist_of_month', true);
-
       const { data, error } = await query.order('name', { ascending: true });
       if (error) throw error;
       setFilteredArtists(data || []);
@@ -152,34 +144,27 @@ function BrowseArtistsContent() {
       setLoading(false);
     }
   }, [filters, currentUser, toast]);
-
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchArtists();
     }, 300);
     return () => clearTimeout(timer);
   }, [fetchArtists]);
-
   useEffect(() => {
     setCurrentPage(1);
   }, [filters]);
-
   const totalPages = Math.ceil(filteredArtists.length / ITEMS_PER_PAGE);
   const paginatedArtists = filteredArtists.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
   );
-
   const handleDeleteArtist = async (id: string, name: string) => {
     if (!await confirmAction('Admin Verification Required', `Are you sure you want to delete ${name}? This will also remove all their images from storage.`, 'danger')) return;
     try {
-      // 1. Fetch all image URLs for this artist before deleting
-      const { data: images } = await (supabase
+          const { data: images } = await (supabase
         .from('artist_images') as any)
         .select('image_url')
         .eq('artist_id', id);
-
-      // 2. Delete images from Cloudflare R2
       if (images && images.length > 0) {
         const imageUrls = images.map((img: any) => img.image_url).filter(Boolean);
         await fetch('/api/delete-image', {
@@ -188,14 +173,9 @@ function BrowseArtistsContent() {
           body: JSON.stringify({ imageUrls }),
         });
       }
-
-      // 3. Delete artist_images rows from Supabase
       await (supabase.from('artist_images') as any).delete().eq('artist_id', id);
-
-      // 4. Delete the artist record
       const { error } = await (supabase.from('artists') as any).delete().eq('id', id);
       if (error) throw error;
-
       toast({ title: 'Deleted', description: `${name} and all their images have been removed.` });
       setDetailOpen(false);
       fetchArtists();
@@ -211,7 +191,6 @@ function BrowseArtistsContent() {
         description: "Profile link has been copied to your clipboard.",
       });
     }).catch(() => {
-      // Fallback
       window.open(url, '_blank');
     });
     window.open(url, '_blank');
@@ -220,14 +199,12 @@ function BrowseArtistsContent() {
     setSelectedArtist(artist);
     setDetailOpen(true);
   };
-
   const getYoutubeId = (url: string) => {
     if (!url) return null;
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|shorts\/)([^#\&?]*).*/;
     const match = url.match(regExp);
     return (match && match[2].length === 11) ? match[2] : null;
   };
-
   return (
     <div className="space-y-6 pb-12">
       <div className="section-header flex flex-col sm:flex-row sm:justify-between sm:items-end gap-2">
@@ -248,9 +225,7 @@ function BrowseArtistsContent() {
           </button>
         </div>
       </div>
-
       <ArtistFilters onFilterChange={setFilters} />
-
       <div className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--text-secondary)' }}>
         <span className="font-semibold">{filteredArtists.length}</span> artists found
       </div>

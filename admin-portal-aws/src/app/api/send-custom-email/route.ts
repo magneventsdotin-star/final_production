@@ -9,14 +9,10 @@ export async function POST(req: Request) {
     if (!bookingId || !to || !subject || !message) {
       return new NextResponse('Missing required parameters', { status: 400 });
     }
-
-    // Create a server-side client with service role to bypass RLS if possible
     const { createClient } = require('@supabase/supabase-js');
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
     const serverSupabase = createClient(supabaseUrl, supabaseKey);
-
-    // Fetch booking details for context
     const { data: booking, error: fetchErr } = await serverSupabase
       .from('bookings')
       .select('*, artists(name)')
@@ -31,16 +27,11 @@ export async function POST(req: Request) {
     if (!booking) {
       return new NextResponse('Booking not found', { status: 404 });
     }
-
-    // Update booking status
     const { error: err } = await serverSupabase
       .from('bookings')
       .update({ status: newStatus })
       .eq('id', bookingId);
-
     if (err) throw err;
-
-    // Send custom email
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
@@ -179,8 +170,6 @@ export async function POST(req: Request) {
       console.error("Failed to send custom email:", mailErr);
       emailStatus = 'failed';
     }
-    
-    // Log email to database
     try {
       let logType = 'custom';
       if (subject.toLowerCase().includes('reject')) logType = 'reject';

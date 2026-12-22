@@ -12,7 +12,6 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { ManualBookingModal } from '@/components/bookings/ManualBookingModal';
-
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All Bookings', color: 'bg-slate-100 text-slate-600' },
   { value: 'pending', label: 'Pending', color: 'bg-amber-50 text-amber-600' },
@@ -20,7 +19,6 @@ const STATUS_OPTIONS = [
   { value: 'completed', label: 'Completed', color: 'bg-blue-50 text-blue-600' },
   { value: 'cancelled', label: 'Cancelled', color: 'bg-rose-50 text-rose-600' },
 ];
-
 const getStatusBadge = (status: string) => {
   switch (status?.toLowerCase()) {
     case 'confirmed':
@@ -35,7 +33,6 @@ const getStatusBadge = (status: string) => {
       return { bg: 'bg-slate-50', text: 'text-slate-500', border: 'border-slate-200/50', icon: AlertCircle };
   }
 };
-
 export default function BookingsPage() {
   const { confirmAction } = useConfirm();
   const [bookings, setBookings] = useState<any[]>([]);
@@ -49,24 +46,17 @@ export default function BookingsPage() {
   const [stats, setStats] = useState({ total: 0, pending: 0, confirmed: 0, completed: 0, cancelled: 0 });
   const [sortBy, setSortBy] = useState('created_at');
   const [sortOrder, setSortOrder] = useState('desc');
-
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportMode, setExportMode] = useState<'select' | 'range' | 'single' | 'today' | 'all'>('select');
   const [exportStartDate, setExportStartDate] = useState('');
   const [exportEndDate, setExportEndDate] = useState('');
   const [exportSingleDate, setExportSingleDate] = useState('');
   const [exportFilterType, setExportFilterType] = useState('all');
-  
   const ITEMS_PER_PAGE = 10;
   const { toast } = useToast();
-
   const fetchBookings = useCallback(async () => {
     setLoading(true);
     try {
-
-
-
-
       let query = (supabase
         .from('bookings') as any)
         .select('id, created_at, artist_id, client_name, client_email, client_phone, event_type, event_date, venue, budget, notes, status, booking_source, source_form, reference_code, detected_location, payment_status, advance_amount, artists(id, name, alias, category, city, contact_person, phone_no, email, is_trending, is_artist_of_month, artist_images!fk_artist_id(image_url))')
@@ -76,21 +66,17 @@ export default function BookingsPage() {
       query = query.or(
         `booking_source.eq.manual,and(booking_source.eq.client,status.neq.pending)`
       );
-
       if (searchQuery) {
         query = query.or(
           `client_name.ilike.%${searchQuery}%,client_email.ilike.%${searchQuery}%,event_type.ilike.%${searchQuery}%,venue.ilike.%${searchQuery}%`
         );
       }
-
       if (statusFilter !== 'all') {
         query = query.eq('status', statusFilter);
       }
-
       const { data, error } = await query
         .order(sortBy, { ascending: sortOrder === 'asc' })
         .limit(300);
-
       if (error) throw error;
       const filtered = (data || []).filter((b: any) =>
         b.booking_source !== 'wedding_invitation_service' &&
@@ -111,7 +97,6 @@ export default function BookingsPage() {
       setLoading(false);
     }
   }, [searchQuery, statusFilter]);
-
   const fetchStats = useCallback(async () => {
     try {
       const { data } = await (supabase.from('bookings') as any)
@@ -119,7 +104,6 @@ export default function BookingsPage() {
         .neq('booking_source', 'wedding_invitation_service')
         .not('event_type', 'ilike', '%Wedding Invitation%')
         .limit(5000);
-
       const rows = data || [];
       let pending = 0;
       let confirmed = 0;
@@ -131,7 +115,6 @@ export default function BookingsPage() {
         else if (r.status === 'completed') completed += 1;
         else if (r.status === 'cancelled') cancelled += 1;
       }
-
       setStats({
         total: rows.length,
         pending,
@@ -140,7 +123,6 @@ export default function BookingsPage() {
         cancelled,
       });
     } catch (error) {
-
     }
   }, []);
 
@@ -1096,7 +1078,6 @@ export default function BookingsPage() {
                 </button>
               </>
             )}
-
             <button 
               onClick={() => {
                 if (exportMode !== 'select') setExportMode('select');
