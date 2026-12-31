@@ -36,8 +36,9 @@ export default function CoupleOfferModal() {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '16px',
-        background: 'rgba(0, 0, 0, 0.72)',
-        backdropFilter: 'blur(6px)',
+        background: 'rgba(15, 10, 12, 0.78)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
       }}
     >
       <div

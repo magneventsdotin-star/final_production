@@ -5,7 +5,7 @@ import { getGoogleAdsAttribution } from '@/app/utils/googleAdsAttribution';
 
 export default function CoupleOfferForm({
   title = 'Feb Special Couple Offer',
-  subtitle = 'Extra 20% OFF + 1 Complimentary Dedicated Song for the Couple',
+  subtitle = 'Lock your February date in 10 seconds to unlock exclusive couple perks.',
   couponCode = 'COUPLE20',
   onSuccess,
 }) {
@@ -14,6 +14,7 @@ export default function CoupleOfferForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [focusedField, setFocusedField] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -21,11 +22,11 @@ export default function CoupleOfferForm({
 
     const digits = phone.replace(/\D/g, '').slice(0, 10);
     if (digits.length !== 10) {
-      setError('Please enter a valid 10-digit phone or WhatsApp number.');
+      setError('Please enter a valid 10-digit WhatsApp number.');
       return;
     }
     if (!eventDate) {
-      setError('Please select your event date.');
+      setError('Please select your February event date.');
       return;
     }
 
@@ -67,34 +68,57 @@ export default function CoupleOfferForm({
     }
   };
 
-  const containerStyle = {
-    background: 'linear-gradient(160deg, #1E1315 0%, #140D0F 100%)',
-    border: '1px solid rgba(232, 185, 67, 0.35)',
-    borderRadius: '18px',
-    padding: '22px 20px',
-    maxWidth: '420px',
+  const cardStyle = {
+    position: 'relative',
+    background: 'linear-gradient(165deg, #241317 0%, #160C0F 55%, #11090B 100%)',
+    border: '1px solid rgba(232, 185, 67, 0.38)',
+    borderRadius: '20px',
+    padding: '26px 22px 22px',
+    maxWidth: '410px',
     width: '100%',
     color: '#F5F0E9',
-    boxShadow: '0 16px 40px rgba(0, 0, 0, 0.45)',
+    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(196, 62, 63, 0.15) inset',
     margin: '0 auto',
+    overflow: 'hidden',
+  };
+
+  const perkPillStyle = {
+    flex: 1,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '6px',
+    background: 'rgba(232, 185, 67, 0.08)',
+    border: '1px solid rgba(232, 185, 67, 0.28)',
+    borderRadius: '10px',
+    padding: '8px 10px',
+    fontSize: '11.5px',
+    fontWeight: 700,
+    color: '#FDE08D',
+    whiteSpace: 'nowrap',
   };
 
   const labelStyle = {
     display: 'block',
     fontSize: '12px',
     fontWeight: 600,
-    color: 'rgba(245, 240, 233, 0.85)',
+    color: 'rgba(245, 240, 233, 0.88)',
     marginBottom: '6px',
+    letterSpacing: '0.2px',
   };
 
-  const inputWrapStyle = {
+  const getInputWrapStyle = (field) => ({
     display: 'flex',
     alignItems: 'center',
-    background: 'rgba(255, 255, 255, 0.06)',
-    border: '1px solid rgba(245, 240, 233, 0.18)',
-    borderRadius: '10px',
+    background: 'rgba(255, 255, 255, 0.05)',
+    border: focusedField === field
+      ? '1px solid rgba(232, 185, 67, 0.75)'
+      : '1px solid rgba(245, 240, 233, 0.18)',
+    boxShadow: focusedField === field ? '0 0 0 3px rgba(232, 185, 67, 0.14)' : 'none',
+    borderRadius: '12px',
     overflow: 'hidden',
-  };
+    transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
+  });
 
   const inputStyle = {
     width: '100%',
@@ -102,21 +126,38 @@ export default function CoupleOfferForm({
     border: 'none',
     outline: 'none',
     color: '#FFFFFF',
-    fontSize: '14px',
-    padding: '12px',
+    fontSize: '14.5px',
+    fontWeight: 500,
+    padding: '13px 14px',
     colorScheme: 'dark',
   };
 
   if (submitted) {
     return (
-      <div style={{ ...containerStyle, textAlign: 'center' }}>
-        <div style={{ fontSize: '30px', marginBottom: '8px' }}>💕🎶</div>
-        <h3 style={{ margin: '0 0 6px', fontSize: '18px', fontWeight: 700, color: '#FDE08D' }}>
-          Offer Unlocked!
+      <div style={{ ...cardStyle, textAlign: 'center', padding: '32px 24px' }}>
+        <div
+          style={{
+            width: '56px',
+            height: '56px',
+            margin: '0 auto 14px',
+            borderRadius: '999px',
+            background: 'linear-gradient(135deg, rgba(196, 62, 63, 0.35), rgba(232, 185, 67, 0.28))',
+            border: '1px solid rgba(232, 185, 67, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '26px',
+          }}
+        >
+          💕
+        </div>
+        <h3 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 800, color: '#FDE08D' }}>
+          Offer Locked In!
         </h3>
-        <p style={{ margin: '0 0 12px', fontSize: '13.5px', color: 'rgba(245, 240, 233, 0.88)', lineHeight: 1.45 }}>
+        <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: 'rgba(245, 240, 233, 0.88)', lineHeight: 1.5 }}>
           Your <strong>Extra 20% OFF + 1 Free Dedicated Song</strong> ({couponCode}) is reserved for{' '}
-          <strong>{eventDate}</strong>. Our team will WhatsApp you shortly on <strong>+91 {phone}</strong>.
+          <strong style={{ color: '#FFFFFF' }}>{eventDate}</strong>. We&apos;ll reach out on WhatsApp at{' '}
+          <strong style={{ color: '#FFFFFF' }}>+91 {phone}</strong>.
         </p>
         <button
           type="button"
@@ -126,122 +167,202 @@ export default function CoupleOfferForm({
             setEventDate('');
           }}
           style={{
-            background: 'rgba(245, 240, 233, 0.1)',
+            background: 'rgba(245, 240, 233, 0.08)',
             color: '#F5F0E9',
-            border: '1px solid rgba(245, 240, 233, 0.25)',
+            border: '1px solid rgba(245, 240, 233, 0.24)',
             borderRadius: '10px',
-            padding: '8px 16px',
+            padding: '10px 18px',
             fontSize: '13px',
             fontWeight: 600,
             cursor: 'pointer',
           }}
         >
-          Book Another Date
+          Reserve Another Date
         </button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} style={containerStyle} aria-label="Feb Special Couple Offer Form">
+    <form onSubmit={handleSubmit} style={cardStyle} aria-label="Feb Special Couple Offer Form">
       <div
+        aria-hidden="true"
         style={{
-          display: 'inline-block',
-          background: 'rgba(196, 62, 63, 0.25)',
-          border: '1px solid rgba(232, 185, 67, 0.45)',
-          color: '#FDE08D',
-          fontSize: '11px',
-          fontWeight: 700,
-          letterSpacing: '0.4px',
-          padding: '4px 10px',
-          borderRadius: '999px',
-          marginBottom: '10px',
+          position: 'absolute',
+          top: '-60px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: '240px',
+          height: '120px',
+          background: 'radial-gradient(circle, rgba(196, 62, 63, 0.32) 0%, transparent 72%)',
+          pointerEvents: 'none',
         }}
-      >
-        💕 {couponCode} • EXTRA 20% OFF + 1 FREE SONG
-      </div>
+      />
 
-      <h3 style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 700, color: '#FFFFFF' }}>
-        {title}
-      </h3>
-      <p style={{ margin: '0 0 16px', fontSize: '13px', color: 'rgba(245, 240, 233, 0.78)', lineHeight: 1.4 }}>
-        {subtitle}
-      </p>
+      <div style={{ position: 'relative' }}>
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            background: 'rgba(196, 62, 63, 0.22)',
+            border: '1px solid rgba(232, 185, 67, 0.42)',
+            color: '#FDE08D',
+            fontSize: '10.5px',
+            fontWeight: 800,
+            letterSpacing: '0.6px',
+            textTransform: 'uppercase',
+            padding: '5px 11px',
+            borderRadius: '999px',
+            marginBottom: '12px',
+          }}
+        >
+          <span>✨</span>
+          <span>Limited Feb Offer • {couponCode}</span>
+        </div>
 
-      <div style={{ marginBottom: '12px' }}>
-        <label htmlFor="couple-offer-phone" style={labelStyle}>
-          Phone / WhatsApp Number *
-        </label>
-        <div style={inputWrapStyle}>
-          <span
+        <h3
+          style={{
+            margin: '0 0 6px',
+            fontSize: '21px',
+            fontWeight: 800,
+            color: '#FFFFFF',
+            letterSpacing: '-0.2px',
+            lineHeight: 1.2,
+          }}
+        >
+          {title}
+        </h3>
+        <p
+          style={{
+            margin: '0 0 14px',
+            fontSize: '13px',
+            color: 'rgba(245, 240, 233, 0.76)',
+            lineHeight: 1.45,
+          }}
+        >
+          {subtitle}
+        </p>
+
+        <div style={{ display: 'flex', gap: '8px', marginBottom: '18px' }}>
+          <div style={perkPillStyle}>
+            <span>🏷️</span>
+            <span>Extra 20% OFF</span>
+          </div>
+          <div style={perkPillStyle}>
+            <span>🎶</span>
+            <span>1 Free Song</span>
+          </div>
+        </div>
+
+        <div style={{ marginBottom: '13px' }}>
+          <label htmlFor="couple-offer-phone" style={labelStyle}>
+            Phone / WhatsApp Number *
+          </label>
+          <div style={getInputWrapStyle('phone')}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '13px 11px 13px 13px',
+                fontSize: '13.5px',
+                fontWeight: 700,
+                color: '#FDE08D',
+                borderRight: '1px solid rgba(245, 240, 233, 0.14)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🇮🇳</span>
+              <span>+91</span>
+            </span>
+            <input
+              id="couple-offer-phone"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              required
+              placeholder="10-digit WhatsApp number"
+              value={phone}
+              onFocus={() => setFocusedField('phone')}
+              onBlur={() => setFocusedField('')}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              style={inputStyle}
+            />
+          </div>
+        </div>
+
+        <div style={{ marginBottom: '16px' }}>
+          <label htmlFor="couple-offer-date" style={labelStyle}>
+            February Event Date *
+          </label>
+          <div style={getInputWrapStyle('date')}>
+            <input
+              id="couple-offer-date"
+              type="date"
+              min="2027-02-01"
+              max="2027-02-28"
+              required
+              value={eventDate}
+              onFocus={() => setFocusedField('date')}
+              onBlur={() => setFocusedField('')}
+              onChange={(e) => setEventDate(e.target.value)}
+              style={inputStyle}
+            />
+          </div>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
             style={{
-              padding: '12px 10px 12px 12px',
-              fontSize: '13.5px',
+              margin: '0 0 12px',
+              padding: '8px 11px',
+              borderRadius: '8px',
+              background: 'rgba(239, 68, 68, 0.14)',
+              border: '1px solid rgba(239, 68, 68, 0.35)',
+              fontSize: '12px',
+              color: '#FECACA',
               fontWeight: 600,
-              color: '#FDE08D',
-              borderRight: '1px solid rgba(245, 240, 233, 0.14)',
-              whiteSpace: 'nowrap',
             }}
           >
-            +91
-          </span>
-          <input
-            id="couple-offer-phone"
-            type="tel"
-            inputMode="numeric"
-            maxLength={10}
-            required
-            placeholder="Enter 10-digit WhatsApp number"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-            style={inputStyle}
-          />
-        </div>
-      </div>
+            {error}
+          </div>
+        )}
 
-      <div style={{ marginBottom: '14px' }}>
-        <label htmlFor="couple-offer-date" style={labelStyle}>
-          February Event Date *
-        </label>
-        <div style={inputWrapStyle}>
-          <input
-            id="couple-offer-date"
-            type="date"
-            min="2027-02-01"
-            max="2027-02-28"
-            required
-            value={eventDate}
-            onChange={(e) => setEventDate(e.target.value)}
-            style={inputStyle}
-          />
-        </div>
-      </div>
+        <button
+          type="submit"
+          disabled={submitting}
+          style={{
+            width: '100%',
+            background: 'linear-gradient(90deg, #C43E3F 0%, #A93233 100%)',
+            color: '#FFFFFF',
+            border: '1px solid rgba(255, 255, 255, 0.16)',
+            borderRadius: '12px',
+            padding: '13.5px 16px',
+            fontSize: '14.5px',
+            fontWeight: 800,
+            letterSpacing: '0.2px',
+            cursor: submitting ? 'not-allowed' : 'pointer',
+            opacity: submitting ? 0.75 : 1,
+            boxShadow: '0 8px 22px rgba(196, 62, 63, 0.45)',
+          }}
+        >
+          {submitting ? 'Unlocking Offer...' : 'Unlock Feb Couple Offer →'}
+        </button>
 
-      {error && (
-        <p style={{ margin: '0 0 10px', fontSize: '12px', color: '#FCA5A5', fontWeight: 600 }}>
-          {error}
+        <p
+          style={{
+            margin: '10px 0 0',
+            textAlign: 'center',
+            fontSize: '11px',
+            color: 'rgba(245, 240, 233, 0.58)',
+            fontWeight: 500,
+          }}
+        >
+          ⚡ Instant WhatsApp callback • Code {couponCode} applied automatically
         </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={submitting}
-        style={{
-          width: '100%',
-          background: '#C43E3F',
-          color: '#FFFFFF',
-          border: 'none',
-          borderRadius: '10px',
-          padding: '13px 16px',
-          fontSize: '14px',
-          fontWeight: 700,
-          cursor: submitting ? 'not-allowed' : 'pointer',
-          opacity: submitting ? 0.75 : 1,
-          boxShadow: '0 6px 18px rgba(196, 62, 63, 0.4)',
-        }}
-      >
-        {submitting ? 'Claiming Offer...' : 'Claim Feb Couple Offer →'}
-      </button>
+      </div>
     </form>
   );
 }
