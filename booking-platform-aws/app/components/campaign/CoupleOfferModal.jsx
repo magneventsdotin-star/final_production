@@ -48,9 +48,10 @@ export default function CoupleOfferModal() {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '16px',
-        background: 'rgba(15, 10, 12, 0.78)',
-        backdropFilter: 'blur(18px)',
-        WebkitBackdropFilter: 'blur(18px)',
+        backgroundColor: 'rgba(255, 194, 214, 0.75)',
+        backgroundImage: `radial-gradient(circle at 20% 20%, rgba(255, 133, 173, 0.45) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.35) 0%, transparent 50%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M40 58 C40 58 18 43 18 28 C18 20 24 15 31 15 C35 15 38 17 40 20 C42 17 45 15 49 15 C56 15 62 20 62 28 C62 43 40 58 40 58 Z' fill='%23ec4899' fill-opacity='0.14'/%3E%3C/svg%3E")`,
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
         overscrollBehavior: 'contain',
       }}
     >

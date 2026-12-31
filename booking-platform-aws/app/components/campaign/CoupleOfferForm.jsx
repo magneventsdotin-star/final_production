@@ -28,7 +28,7 @@ export default function CoupleOfferForm({
       return;
     }
     if (!eventDate) {
-      setError('Please select your February event date.');
+      setError('Please select your event date.');
       return;
     }
 
@@ -82,14 +82,14 @@ export default function CoupleOfferForm({
 
   const cardStyle = {
     position: 'relative',
-    background: '#FFFFFF',
-    border: '1px solid rgba(158, 42, 75, 0.22)',
-    borderRadius: '20px',
-    padding: '26px 22px 22px',
+    background: 'linear-gradient(165deg, #FFF0F5 0%, #FFE0EB 55%, #FFD1E1 100%)',
+    border: '1.5px solid rgba(219, 39, 119, 0.28)',
+    borderRadius: '22px',
+    padding: '28px 22px 22px',
     maxWidth: '410px',
     width: '100%',
-    color: '#1F171A',
-    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
+    color: '#3B0A20',
+    boxShadow: '0 24px 60px rgba(157, 23, 77, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
     margin: '0 auto',
     overflow: 'hidden',
   };
@@ -100,13 +100,13 @@ export default function CoupleOfferForm({
     alignItems: 'center',
     justifyContent: 'center',
     gap: '6px',
-    background: '#FDF2F4',
-    border: '1px solid rgba(158, 42, 75, 0.22)',
+    background: 'rgba(255, 255, 255, 0.82)',
+    border: '1px solid rgba(219, 39, 119, 0.24)',
     borderRadius: '10px',
     padding: '8px 10px',
     fontSize: '11.5px',
     fontWeight: 700,
-    color: '#9E2A4B',
+    color: '#BE185D',
     whiteSpace: 'nowrap',
   };
 
@@ -122,11 +122,11 @@ export default function CoupleOfferForm({
   const getInputWrapStyle = (field) => ({
     display: 'flex',
     alignItems: 'center',
-    background: '#FBF9FA',
+    background: 'rgba(255, 255, 255, 0.92)',
     border: focusedField === field
-      ? '1.5px solid #9E2A4B'
-      : '1px solid #DFD4D8',
-    boxShadow: focusedField === field ? '0 0 0 3px rgba(158, 42, 75, 0.14)' : 'none',
+      ? '1.5px solid #DB2777'
+      : '1px solid rgba(219, 39, 119, 0.25)',
+    boxShadow: focusedField === field ? '0 0 0 3px rgba(219, 39, 119, 0.16)' : 'none',
     borderRadius: '12px',
     overflow: 'hidden',
     transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
@@ -224,9 +224,37 @@ export default function CoupleOfferForm({
           left: 0,
           right: 0,
           height: '5px',
-          background: 'linear-gradient(90deg, #9E2A4B 0%, #C43E3F 100%)',
+          background: 'linear-gradient(90deg, #EC4899 0%, #DB2777 50%, #BE185D 100%)',
         }}
       />
+      <span
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: '14px',
+          right: '48px',
+          fontSize: '22px',
+          opacity: 0.22,
+          color: '#DB2777',
+          pointerEvents: 'none',
+        }}
+      >
+        ♥
+      </span>
+      <span
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          bottom: '18px',
+          left: '14px',
+          fontSize: '26px',
+          opacity: 0.16,
+          color: '#EC4899',
+          pointerEvents: 'none',
+        }}
+      >
+        💕
+      </span>
 
       <div style={{ position: 'relative' }}>
         <div
@@ -234,9 +262,9 @@ export default function CoupleOfferForm({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
-            background: '#FDF2F4',
-            border: '1px solid rgba(158, 42, 75, 0.28)',
-            color: '#9E2A4B',
+            background: 'rgba(255, 255, 255, 0.85)',
+            border: '1px solid rgba(219, 39, 119, 0.3)',
+            color: '#BE185D',
             fontSize: '10.5px',
             fontWeight: 800,
             letterSpacing: '0.6px',
@@ -323,14 +351,13 @@ export default function CoupleOfferForm({
 
         <div style={{ marginBottom: '16px' }}>
           <label htmlFor="couple-offer-date" style={labelStyle}>
-            February Event Date *
+            Event Date *
           </label>
           <div style={getInputWrapStyle('date')}>
             <input
               id="couple-offer-date"
               type="date"
-              min="2027-02-01"
-              max="2027-02-28"
+              min={new Date().toISOString().split('T')[0]}
               required
               value={eventDate}
               onFocus={() => setFocusedField('date')}

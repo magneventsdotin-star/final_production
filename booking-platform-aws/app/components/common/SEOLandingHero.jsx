@@ -977,21 +977,22 @@ export default function SEOLandingHero({
                     display: 'block',
                     width: '100%',
                     textDecoration: 'none',
-                    background: 'linear-gradient(90deg, #C43E3F 0%, #8C2D2E 100%)',
-                    color: '#FFFFFF',
-                    fontSize: '11.5px',
-                    fontWeight: 700,
+                    background: 'linear-gradient(135deg, #FFE4EC 0%, #FFC2D6 100%)',
+                    color: '#4A0E2E',
+                    fontSize: '12px',
+                    fontWeight: 800,
                     letterSpacing: '0.2px',
                     textAlign: 'center',
-                    padding: '7px 10px',
-                    borderRadius: '10px',
+                    padding: '9px 12px',
+                    borderRadius: '12px',
                     marginBottom: '12px',
-                    border: '1px solid rgba(232, 185, 67, 0.45)',
-                    lineHeight: 1.35,
+                    border: '1.5px solid rgba(219, 39, 119, 0.45)',
+                    boxShadow: '0 6px 18px rgba(236, 72, 153, 0.28)',
+                    lineHeight: 1.4,
                     cursor: 'pointer',
                   }}
                 >
-                  💕 Feb Special Couple Offer: <span style={{ color: '#FDE08D' }}>Extra 20% OFF + 1 Free Song</span> • Code: <span style={{ color: '#FDE08D' }}>COUPLE20</span> →
+                  💕 Feb Special Couple Offer: <span style={{ color: '#BE185D' }}>Extra 20% OFF + 1 Free Song</span> ♥ Code: <span style={{ background: '#DB2777', color: '#FFFFFF', padding: '1px 6px', borderRadius: '6px', fontSize: '11px' }}>COUPLE20</span> →
                 </button>
                 <div className="hero-tok99-top-row">
                   <div className="hero-tok99-price-box">

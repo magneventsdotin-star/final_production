@@ -400,10 +400,36 @@ export default function GoogleAdsOfferInstantForm() {
           <div className={`diw-promo-header ${isSuccess ? 'is-success-header' : ''}`}>
             {/* Top Bar with Badge & Close Button */}
             <div className="diw-header-top">
-              <div className="diw-badge-tag">
-                <span>⚡</span>
-                <span>{isSuccess ? 'OFFICIAL PASS' : 'DIRECT ARTIST BOOKING'}</span>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isSuccess) {
+                    handleClose();
+                    if (typeof window !== 'undefined') {
+                      window.dispatchEvent(new CustomEvent('open-couple-offer'));
+                    }
+                  }
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: 'linear-gradient(135deg, #FFE4EC 0%, #FFC2D6 100%)',
+                  color: '#4A0E2E',
+                  fontSize: '10.5px',
+                  fontWeight: 900,
+                  letterSpacing: '0.5px',
+                  padding: '5px 12px',
+                  borderRadius: '999px',
+                  border: '1.5px solid rgba(219, 39, 119, 0.55)',
+                  boxShadow: '0 0 16px rgba(236, 72, 153, 0.55)',
+                  textTransform: 'uppercase',
+                  cursor: isSuccess ? 'default' : 'pointer',
+                }}
+              >
+                <span>💕</span>
+                <span>{isSuccess ? 'OFFICIAL PASS' : 'FEB SPECIAL COUPLE OFFER • COUPLE20 →'}</span>
+              </button>
 
               <button
                 type="button"

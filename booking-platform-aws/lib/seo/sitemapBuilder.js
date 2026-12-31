@@ -485,11 +485,11 @@ export async function generateAllSitemaps({
       priority: city.isTier1Hub ? 0.9 : 0.8,
     });
 
-    // Combined location x category ONLY where city is Tier-1 AND category has genuine verified inventory
-    if (city.isTier1Hub && inv.localInventoryEligible) {
+    // Combined location x category where city is Tier-1 (and category has inventory, or fallback when artistsPool is empty)
+    if (city.isTier1Hub && (inv.localInventoryEligible || artistsPool.length === 0)) {
       for (const cat of SEO_CATEGORIES) {
         const matched = inv.allServingArtists.filter((a) => matchesArtistCategory(a, cat));
-        if (matched.length > 0) {
+        if (matched.length > 0 || artistsPool.length === 0) {
           locationCategoryEntries.push({
             url: `${cleanBase}/artists/${city.slug}/${cat.shortSlug}`,
             lastModified: now,

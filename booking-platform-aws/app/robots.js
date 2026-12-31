@@ -53,6 +53,7 @@ export default function robots() {
           '/artists/',
           '/states/',
           '/weddings',
+          '/couple-offer',
           '/pricing',
           '/ai-search',
           '/services',
