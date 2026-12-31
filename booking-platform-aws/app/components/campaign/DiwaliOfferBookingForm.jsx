@@ -32,7 +32,7 @@ export default function DiwaliOfferBookingForm() {
     discountPercent: 10,
     minBookingValue: 10000,
     campaignName: "Diwali Special",
-    offerBadge: "1ST JAN–FEB & COUPLE OFFER",
+    offerBadge: "FEB SPECIAL COUPLE OFFER",
     formHeading: "Make Your Celebration Extra Special!",
     supportingMessage: "A Little More Celebration. A Little Less Spending. ✨",
     offerHighlight: "This Diwali, enjoy unforgettable celebrations with an exclusive gift from us.",
@@ -345,7 +345,7 @@ export default function DiwaliOfferBookingForm() {
             <div className="diw-header-top">
               <div className="diw-badge-tag">
                 <span>🪔</span>
-                <span>{isSuccess ? 'OFFICIAL PASS' : (settings.offerBadge || '1ST JAN–FEB & COUPLE OFFER')}</span>
+                <span>{isSuccess ? 'OFFICIAL PASS' : (settings.offerBadge || 'FEB SPECIAL COUPLE OFFER')}</span>
               </div>
 
               <button

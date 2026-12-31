@@ -8,9 +8,9 @@ import '@/app/styles/components/TopOfferAnnouncementStrip.css';
 export default function TopOfferAnnouncementStrip() {
   const [isVisible, setIsVisible] = useState(true);
   const [config, setConfig] = useState({
-    leftText: "🎉 1st Jan, Jan & Feb Special: 30%–70% OFF + Extra Discount on Couple Bookings!",
-    rightText: "Use Code: NEWYEAR27 →",
-    couponCode: "NEWYEAR27",
+    leftText: "💕 Feb Special Couple Offer: Extra 20% OFF + 1 Free Dedicated Song!",
+    rightText: "Use Code: COUPLE20 →",
+    couponCode: "COUPLE20",
     discountPercent: 20,
     minBookingValue: 10000
   });
@@ -23,7 +23,7 @@ export default function TopOfferAnnouncementStrip() {
       .then(data => {
         if (data) {
           if (typeof data.isVisible === 'boolean') setIsVisible(data.isVisible);
-          const couponCode = (data.couponCode && data.couponCode !== 'DIW100' && data.couponCode !== 'XMAS15') ? data.couponCode : 'NEWYEAR27';
+          const couponCode = (data.couponCode && data.couponCode !== 'DIW100' && data.couponCode !== 'XMAS15' && data.couponCode !== 'NEWYEAR27') ? data.couponCode : 'COUPLE20';
           setConfig(prev => ({
             ...prev,
             ...data,
@@ -110,7 +110,7 @@ export default function TopOfferAnnouncementStrip() {
     }
   }, [isVisible]);
 
-  const effectiveCoupon = (config.couponCode && config.couponCode !== 'DIW100' && config.couponCode !== 'XMAS15') ? config.couponCode : 'NEWYEAR27';
+  const effectiveCoupon = (config.couponCode && config.couponCode !== 'DIW100' && config.couponCode !== 'XMAS15' && config.couponCode !== 'NEWYEAR27') ? config.couponCode : 'COUPLE20';
 
   // Click handler: opens dedicated DiwaliOfferBookingForm / offer modal
   const handleClick = () => {
@@ -121,8 +121,8 @@ export default function TopOfferAnnouncementStrip() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           eventName: 'offer_strip_click',
-          campaignId: 'newyear-jan-feb-couple',
-          campaignName: '1st Jan, Jan & Feb + Couple Booking Offer (NEWYEAR27)',
+          campaignId: 'feb-special-couple-offer',
+          campaignName: 'Feb Special Couple Offer (COUPLE20)',
           sessionId: attribution.session_id,
           metadata: {
             couponCode: effectiveCoupon,
@@ -135,7 +135,7 @@ export default function TopOfferAnnouncementStrip() {
 
       if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
         window.gtag('event', 'offer_strip_click', {
-          event_category: 'newyear_couple_campaign',
+          event_category: 'feb_couple_campaign',
           event_label: effectiveCoupon
         });
       }
@@ -160,17 +160,17 @@ export default function TopOfferAnnouncementStrip() {
       className="top-offer-strip-root"
       onClick={handleClick}
       role="banner"
-      aria-label="1st Jan New Year, Jan & Feb and Couple Booking Offer Announcement"
+      aria-label="Feb Special Couple Offer Announcement"
     >
       <div className="top-offer-strip-inner">
-        {/* Left Side: New Year & Couple Offer Highlight */}
+        {/* Left Side: Feb Special Couple Offer Highlight */}
         <div className="top-offer-left">
-          <span className="gift-icon">🎉</span>
+          <span className="gift-icon">💕</span>
           <span className="top-offer-desktop-msg">
-            1st Jan, Jan &amp; Feb Special: <span className="highlight-gold">30%–70% OFF</span> + <span className="highlight-gold">Extra 20% OFF Couple Bookings &amp; 1 Free Dedicated Song</span>!
+            Feb Special Couple Offer: <span className="highlight-gold">Extra 20% OFF + 1 Free Dedicated Song</span> on Live Artists!
           </span>
           <span className="top-offer-mobile-msg">
-            1st Jan–Feb Couples: <span className="highlight-gold">Extra 20% OFF + 1 Free Song</span>
+            Feb Couple Offer: <span className="highlight-gold">Extra 20% OFF + 1 Free Song</span>
           </span>
         </div>
 

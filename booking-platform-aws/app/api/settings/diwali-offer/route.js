@@ -14,17 +14,17 @@ const MEMORY_TTL_MS = 30 * 60 * 1000;
 
 const DEFAULT_SETTINGS = {
   isVisible: true,
-  leftText: "🎉 1st Jan, Jan & Feb Special: 30%–70% OFF + Extra 20% OFF Couple Bookings & 1 Free Dedicated Song!",
-  rightText: "Use Code: NEWYEAR27 →",
-  couponCode: "NEWYEAR27",
+  leftText: "💕 Feb Special Couple Offer: Extra 20% OFF + 1 Free Dedicated Song!",
+  rightText: "Use Code: COUPLE20 →",
+  couponCode: "COUPLE20",
   discountPercent: 20,
   minBookingValue: 10000,
-  campaignName: "1st Jan, Jan & Feb + Couple Booking Offer",
-  formHeading: "1st Jan, Jan & Feb + Couple Booking Offer 🎉💕",
-  supportingMessage: "Lock Your New Year, Jan–Feb Wedding or Couple Date & Get 1 Complimentary Song Dedicated Just for You!",
-  offerHighlight: "Enjoy 30%–70% savings, extra 20% OFF couple bookings (code COUPLE20), plus 1 complimentary dedicated song for the couple.",
-  ctaText: "UNLOCK MY OFFER & LOCK DATE",
-  startDate: "2026-12-31",
+  campaignName: "Feb Special Couple Offer",
+  formHeading: "Feb Special Couple Offer 💕🎶",
+  supportingMessage: "Book for February & Get Extra 20% OFF + 1 Complimentary Dedicated Song!",
+  offerHighlight: "Extra 20% OFF on couple bookings (code COUPLE20) plus 1 complimentary dedicated song just for the couple.",
+  ctaText: "CLAIM FEB COUPLE OFFER",
+  startDate: "2027-01-01",
   expiryDate: "2027-02-28"
 };
 
@@ -41,15 +41,15 @@ export async function GET() {
     }
     const parsedConfig = typeof item.value === 'string' ? JSON.parse(item.value) : item.value;
 
-    // Sanitize any legacy DIW100 / XMAS15 or outdated Christmas/Diwali strings from old DB records
-    if (!parsedConfig.couponCode || parsedConfig.couponCode === 'DIW100' || parsedConfig.couponCode === 'XMAS15') {
-      parsedConfig.couponCode = 'NEWYEAR27';
+    // Sanitize any legacy DIW100 / XMAS15 / NEWYEAR27 or outdated strings from old DB records
+    if (!parsedConfig.couponCode || parsedConfig.couponCode === 'DIW100' || parsedConfig.couponCode === 'XMAS15' || parsedConfig.couponCode === 'NEWYEAR27') {
+      parsedConfig.couponCode = 'COUPLE20';
     }
-    if (parsedConfig.rightText && (parsedConfig.rightText.includes('DIW100') || parsedConfig.rightText.includes('XMAS15'))) {
-      parsedConfig.rightText = 'Use Code: NEWYEAR27 →';
+    if (parsedConfig.rightText && (parsedConfig.rightText.includes('DIW100') || parsedConfig.rightText.includes('XMAS15') || parsedConfig.rightText.includes('NEWYEAR27'))) {
+      parsedConfig.rightText = 'Use Code: COUPLE20 →';
     }
-    if (parsedConfig.leftText && (parsedConfig.leftText.includes('Diwali') || parsedConfig.leftText.includes('Christmas') || parsedConfig.leftText.includes('First Booking'))) {
-      parsedConfig.leftText = '🎉 1st Jan, Jan & Feb Special: 30%–70% OFF + Extra 20% OFF Couple Bookings & 1 Free Dedicated Song!';
+    if (parsedConfig.leftText && (parsedConfig.leftText.includes('Diwali') || parsedConfig.leftText.includes('Christmas') || parsedConfig.leftText.includes('1st Jan') || parsedConfig.leftText.includes('First Booking'))) {
+      parsedConfig.leftText = '💕 Feb Special Couple Offer: Extra 20% OFF + 1 Free Dedicated Song!';
     }
 
     const resultPayload = {
