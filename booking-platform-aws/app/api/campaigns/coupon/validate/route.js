@@ -38,12 +38,26 @@ export async function POST(req) {
         campaign: 'Shaadi Season & Wedding Pre-Booking Offer',
         description: 'Extra 15% OFF on Shaadi season & wedding pre-bookings.'
       },
+      'NEWYEAR27': {
+        code: 'NEWYEAR27',
+        discountPercent: 20,
+        minBookingValue: 10000,
+        campaign: '1st Jan, Jan & Feb New Year Offer',
+        description: 'Extra 20% OFF on 1st Jan, January & February bookings.'
+      },
+      'COUPLE20': {
+        code: 'COUPLE20',
+        discountPercent: 20,
+        minBookingValue: 10000,
+        campaign: 'Couple Booking Special',
+        description: 'Extra 20% OFF + 1 complimentary dedicated song performed exclusively for the couple (weddings, proposals, anniversaries & Valentine season).'
+      },
       'XMAS15': {
         code: 'XMAS15',
         discountPercent: 15,
         minBookingValue: 10000,
-        campaign: 'Christmas & Wedding Pre-Booking Offer',
-        description: 'Extra 15% OFF on Christmas & Wedding pre-bookings.'
+        campaign: 'New Year & Wedding Pre-Booking Offer',
+        description: 'Extra 15% OFF on New Year & Wedding pre-bookings.'
       },
       'DIW100': {
         code: 'DIW100',

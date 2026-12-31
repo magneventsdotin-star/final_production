@@ -786,11 +786,11 @@ export default function HeroSection() {
                   window.dispatchEvent(new CustomEvent('open-contact-modal', { detail: { type: 'booking' } }));
                 }
               }}
-              aria-label="Book Verified Artists - Claim Festive Offer 30%-70% OFF"
+              aria-label="Book Verified Artists - 1st Jan, Jan-Feb & Couple Offer Extra 20% OFF + 1 Free Song"
             >
               <div className="mob-btn-offer-content">
                 <div className="mob-btn-offer-text-group">
-                  <span className="mob-btn-offer-sub">🎄 FESTIVE DEAL • 30%–70% OFF</span>
+                  <span className="mob-btn-offer-sub">🎉 1ST JAN–FEB COUPLES • 20% OFF + 1 FREE SONG</span>
                   <span className="mob-btn-offer-title">Book Verified Artists</span>
                 </div>
                 <div className="mob-btn-offer-pill">

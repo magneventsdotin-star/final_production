@@ -8,10 +8,10 @@ import '@/app/styles/components/TopOfferAnnouncementStrip.css';
 export default function TopOfferAnnouncementStrip() {
   const [isVisible, setIsVisible] = useState(true);
   const [config, setConfig] = useState({
-    leftText: "🎄 Christmas & Wedding Pre-Booking Offer: Get 30%–70% OFF on Live Artists!",
-    rightText: "Use Code: XMAS15 →",
-    couponCode: "XMAS15",
-    discountPercent: 15,
+    leftText: "🎉 1st Jan, Jan & Feb Special: 30%–70% OFF + Extra Discount on Couple Bookings!",
+    rightText: "Use Code: NEWYEAR27 →",
+    couponCode: "NEWYEAR27",
+    discountPercent: 20,
     minBookingValue: 10000
   });
 
@@ -23,7 +23,7 @@ export default function TopOfferAnnouncementStrip() {
       .then(data => {
         if (data) {
           if (typeof data.isVisible === 'boolean') setIsVisible(data.isVisible);
-          const couponCode = (data.couponCode && data.couponCode !== 'DIW100') ? data.couponCode : 'XMAS15';
+          const couponCode = (data.couponCode && data.couponCode !== 'DIW100' && data.couponCode !== 'XMAS15') ? data.couponCode : 'NEWYEAR27';
           setConfig(prev => ({
             ...prev,
             ...data,
@@ -110,7 +110,7 @@ export default function TopOfferAnnouncementStrip() {
     }
   }, [isVisible]);
 
-  const effectiveCoupon = (config.couponCode && config.couponCode !== 'DIW100') ? config.couponCode : 'XMAS15';
+  const effectiveCoupon = (config.couponCode && config.couponCode !== 'DIW100' && config.couponCode !== 'XMAS15') ? config.couponCode : 'NEWYEAR27';
 
   // Click handler: opens dedicated DiwaliOfferBookingForm / offer modal
   const handleClick = () => {
@@ -121,12 +121,12 @@ export default function TopOfferAnnouncementStrip() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           eventName: 'offer_strip_click',
-          campaignId: 'christmas-wedding-prebooking',
-          campaignName: 'Christmas & Wedding Pre-Booking Offer (XMAS15)',
+          campaignId: 'newyear-jan-feb-couple',
+          campaignName: '1st Jan, Jan & Feb + Couple Booking Offer (NEWYEAR27)',
           sessionId: attribution.session_id,
           metadata: {
             couponCode: effectiveCoupon,
-            discountPercent: config.discountPercent || 15
+            discountPercent: config.discountPercent || 20
           },
           attribution
         }),
@@ -135,7 +135,7 @@ export default function TopOfferAnnouncementStrip() {
 
       if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
         window.gtag('event', 'offer_strip_click', {
-          event_category: 'festive_campaign',
+          event_category: 'newyear_couple_campaign',
           event_label: effectiveCoupon
         });
       }
@@ -146,7 +146,7 @@ export default function TopOfferAnnouncementStrip() {
       window.dispatchEvent(new CustomEvent('open-diwali-offer', {
         detail: {
           couponCode: effectiveCoupon,
-          discountPercent: config.discountPercent || 15,
+          discountPercent: config.discountPercent || 20,
           minBookingValue: config.minBookingValue || 10000
         }
       }));
@@ -160,17 +160,17 @@ export default function TopOfferAnnouncementStrip() {
       className="top-offer-strip-root"
       onClick={handleClick}
       role="banner"
-      aria-label="Christmas & Wedding Pre-Booking Offer Announcement"
+      aria-label="1st Jan New Year, Jan & Feb and Couple Booking Offer Announcement"
     >
       <div className="top-offer-strip-inner">
-        {/* Left Side: Festive Icon & Offer Highlight */}
+        {/* Left Side: New Year & Couple Offer Highlight */}
         <div className="top-offer-left">
-          <span className="gift-icon">🎄</span>
+          <span className="gift-icon">🎉</span>
           <span className="top-offer-desktop-msg">
-            Christmas & Wedding Pre-Booking Offer: <span className="highlight-gold">Get 30%–70% OFF</span> on Live Artists!
+            1st Jan, Jan &amp; Feb Special: <span className="highlight-gold">30%–70% OFF</span> + <span className="highlight-gold">Extra 20% OFF Couple Bookings &amp; 1 Free Dedicated Song</span>!
           </span>
           <span className="top-offer-mobile-msg">
-            Christmas & Wedding Offer: <span className="highlight-gold">30%–70% OFF</span>
+            1st Jan–Feb Couples: <span className="highlight-gold">Extra 20% OFF + 1 Free Song</span>
           </span>
         </div>
 

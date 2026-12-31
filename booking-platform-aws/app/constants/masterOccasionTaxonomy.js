@@ -856,10 +856,10 @@ export const MASTER_OCCASIONS = [
     faqs: [{ question: 'What is the ideal vibe for a 1st Jan New Year brunch?', answer: 'Smooth acoustic guitar, sax melodies, and soothing vocal covers of popular English and Hindi hits create a refreshing, joyful start to the new year.' }],
     seoTemplates: {
       titleTemplate: 'Book New Year Day 1 Jan Brunch Singers & Musicians in {City} | Magnevents',
-      metaDescriptionTemplate: 'Book relaxing acoustic duos, saxophonists, and singers for 1st Jan New Year brunch in {City} from {StartingPrice}. Direct artist booking with zero markup.',
+      metaDescriptionTemplate: 'Book acoustic duos, saxophonists & singers for 1st Jan, Jan & Feb events in {City} from {StartingPrice}. Use code NEWYEAR27 for extra 20% OFF + 1 free couple song!',
       h1Template: 'New Year Day 1st Jan Brunch Live Music in {City}'
     },
-    activeMonths: [11, 12, 1],
+    activeMonths: [11, 12, 1, 2],
     peakWindow: { startMonth: 12, startDay: 20, endMonth: 1, endDay: 2 },
     relatedOccasions: ['nye-party', 'christmas-party']
   },
@@ -915,7 +915,7 @@ export const MASTER_OCCASIONS = [
     faqs: [{ question: 'Can a violinist roam between dining tables to play romantic songs for couples?', answer: 'Yes! Roaming wireless acoustic violinists and saxophonists are our #1 requested Valentine’s format for restaurants and cafes in {City}.' }],
     seoTemplates: {
       titleTemplate: 'Book Valentine’s Day Romantic Live Singers & Violinists in {City} | Magnevents',
-      metaDescriptionTemplate: 'Book romantic acoustic singers, violinists, and saxophonists for Valentine’s Day in {City} from {StartingPrice}. 100% Artist Arrival Guarantee.',
+      metaDescriptionTemplate: 'Book romantic singers, violinists & saxophonists for Valentine’s Day in {City} from {StartingPrice}. Extra 20% OFF couple bookings (COUPLE20) + 1 free dedicated song!',
       h1Template: 'Valentine’s Day Romantic Live Music in {City}'
     },
     activeMonths: [1, 2],
