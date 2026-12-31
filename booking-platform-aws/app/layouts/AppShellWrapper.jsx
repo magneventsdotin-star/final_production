@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Nav from '@/app/components/layout/Nav';
 import TopOfferAnnouncementStrip from '@/app/components/layout/TopOfferAnnouncementStrip';
+import CoupleOfferModal from '@/app/components/campaign/CoupleOfferModal';
 import BottomNav from '@/app/components/layout/BottomNav';
 import Footer from '@/app/components/common/Footer';
 import SectionDivider from '@/app/components/common/SectionDivider';
@@ -56,6 +57,7 @@ export function AppShellWrapper({ children }) {
       {!hideChrome && (
         <>
           <BottomNav />
+          <CoupleOfferModal />
         </>
       )}
     </div>

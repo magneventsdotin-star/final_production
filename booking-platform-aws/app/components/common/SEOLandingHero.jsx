@@ -966,10 +966,16 @@ export default function SEOLandingHero({
             <div className="seo-hero-split-right">
               <div ref={formRef} className="hero-tok99-card" id="hero-book-99">
                 <div className="hero-tok99-glow" aria-hidden="true" />
-                <a
-                  href="/couple-offer"
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== 'undefined') {
+                      window.dispatchEvent(new CustomEvent('open-couple-offer'));
+                    }
+                  }}
                   style={{
                     display: 'block',
+                    width: '100%',
                     textDecoration: 'none',
                     background: 'linear-gradient(90deg, #C43E3F 0%, #8C2D2E 100%)',
                     color: '#FFFFFF',
@@ -986,7 +992,7 @@ export default function SEOLandingHero({
                   }}
                 >
                   💕 Feb Special Couple Offer: <span style={{ color: '#FDE08D' }}>Extra 20% OFF + 1 Free Song</span> • Code: <span style={{ color: '#FDE08D' }}>COUPLE20</span> →
-                </a>
+                </button>
                 <div className="hero-tok99-top-row">
                   <div className="hero-tok99-price-box">
                     <span className="hero-tok99-old-price">From</span>

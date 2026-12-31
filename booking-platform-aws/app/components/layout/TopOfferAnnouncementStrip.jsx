@@ -141,9 +141,9 @@ export default function TopOfferAnnouncementStrip() {
       }
     } catch (e) {}
 
-    // Dispatch global event to open dedicated offer form
+    // Dispatch global event to open 2-field Couple Offer popup modal
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('open-diwali-offer', {
+      window.dispatchEvent(new CustomEvent('open-couple-offer', {
         detail: {
           couponCode: effectiveCoupon,
           discountPercent: config.discountPercent || 20,
