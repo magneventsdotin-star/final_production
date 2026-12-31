@@ -163,7 +163,7 @@
 
 .hero-video-book-btn {
   flex: 1.15;
-  background: var(--color-coral, #E45F60);
+  background: #C43E3F;
   color: #ffffff;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -177,14 +177,14 @@
   align-items: center;
   gap: 6px;
   transition: all 0.22s ease;
-  box-shadow: 0 4px 12px rgba(228, 95, 96, 0.3);
+  box-shadow: 0 4px 12px rgba(196, 62, 63, 0.3);
   white-space: nowrap;
 }
 
 .hero-video-book-btn:hover {
-  background: #d64f50;
+  background: #A93233;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(228, 95, 96, 0.45);
+  box-shadow: 0 6px 16px rgba(196, 62, 63, 0.45);
 }
 
 .hero-video-quote-btn {

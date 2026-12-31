@@ -1,6 +1,23 @@
 # Magnevents — Production Monorepo
 
-Production codebase for [magnevents.in](https://www.magnevents.in/), a live artist booking platform for weddings, corporate events, and private parties across India.
+Production codebase for **[magnevents.in](https://www.magnevents.in/)**, a live artist booking platform for weddings, corporate events, and private parties across India.
+
+---
+
+## Table of Contents
+
+- [Architecture Overview](#architecture-overview)
+- [Repository Structure](#repository-structure)
+- [Portals & Core Features](#portals--core-features)
+- [SEO & Programmatic Growth](#seo--programmatic-growth)
+- [Performance & Core Web Vitals](#performance--core-web-vitals)
+- [Analytics & Conversion Tracking](#analytics--conversion-tracking)
+- [CloudFront Caching Strategy](#cloudfront-caching-strategy)
+- [Infrastructure & Deployment](#infrastructure--deployment)
+- [Local Development](#local-development)
+- [Post-Deploy Checklist](#post-deploy-checklist)
+
+---
 
 ## Architecture Overview
 
@@ -17,14 +34,13 @@ flowchart LR
 ```
 
 ### Request Flow
-1. **Edge & Caching:** Incoming traffic hits **Amazon CloudFront (`E2PCEY790W6EEG`)**, which serves cached static assets (`/_next/static/*`, images, media) and forwards dynamic/SSR requests to the EC2 origin.
-2. **Reverse Proxy:** **Nginx** on EC2 terminates origin connections, handles security headers/gzip, and proxies traffic to the Next.js server managed by **PM2**.
-3. **Application Layer:**
-   - **Customer Platform (`booking-platform-aws/`):** Next.js 14 App Router SSR/SSG powering the homepage, city/category SEO landing pages, artist directories, and booking forms.
-   - **Artist Portal (`artist-portal-aws/`):** Onboarding and artist profile management.
-   - **Admin Portal (`admin-portal-aws/`):** Internal operations dashboard for artists, bookings, and email logs.
-4. **Storage & Media:** Production media and deployment tarballs are stored in **Amazon S3 (`magnevents-media-in-051383283274`)**.
-5. **Data Layer:** Schema, migrations, and database utilities live in `database/`, with static/SEO configuration datasets in `data/`.
+1. **Edge & CDN:** All public traffic enters through **Amazon CloudFront (`E2PCEY790W6EEG`)**, serving cached static bundles (`/_next/static/*`), compressed WebP images, and edge-cached HTML pages.
+2. **Reverse Proxy:** **Nginx** on EC2 terminates origin traffic, applies gzip compression and security headers (HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`), and forwards requests to Next.js.
+3. **Application Layer:** Managed by **PM2** (`booking-platform`, running under `PM2_HOME=/root/.pm2`) using Next.js 14 App Router SSR/SSG.
+4. **Media & Storage:** Production media, optimized assets, and deployment artifacts live in **Amazon S3 (`magnevents-media-in-051383283274`)**.
+5. **Data Layer:** Schema, migrations, and helpers live in `database/`; static datasets and SEO configuration live in `data/`.
+
+---
 
 ## Applications
 
@@ -55,25 +71,92 @@ flowchart LR
 
 | Directory | Description |
 | --- | --- |
-| `booking-platform-aws/` | Customer-facing **Next.js 14** web app (SSR, SEO city/category pages, booking flows) |
-| `artist-portal-aws/` | Artist onboarding and profile management portal |
+| `booking-platform-aws/` | Customer-facing **Next.js 14** app (SSR/SSG, SEO city/category pages, artist directories, booking forms) |
+| `artist-portal-aws/` | Artist onboarding, profile editing, and media management portal |
 | `admin-portal-aws/` | Internal admin dashboard for artists, bookings, and email logs |
 | `database/` | Database schema, migrations, and DynamoDB `/api/db` client (`database/connection/db-client.ts`) |
-| `data/` | Static data and SEO configuration assets |
-| `scripts/` | Utility, maintenance, and monitoring scripts |
+| `data/` | Static datasets and programmatic SEO configuration |
+| `scripts/` | Build, maintenance, media optimization, and monitoring scripts |
 | `.github/` | CI/CD workflows (GitHub Actions) |
+
+---
+
+## Portals & Core Features
+
+- **Customer Booking Platform (`booking-platform-aws/`):**
+  - Browse verified singers, live bands, DJs, anchors, and performers by city and event category.
+  - Programmatic city + category landing pages and artist directory views (`/artists`, `/artists/[city]/[category]`).
+  - Lead capture and booking inquiry forms connected to Google Ads conversion tracking.
+- **Artist Portal (`artist-portal-aws/`):**
+  - Self-service onboarding and profile management for artists.
+  - Portfolio image and video uploads backed by S3.
+- **Admin Portal (`admin-portal-aws/`):**
+  - Internal dashboard to review artists, manage bookings, and inspect email delivery logs.
+
+---
+
+## SEO & Programmatic Growth
+
+Magnevents relies heavily on organic search across Indian cities and event categories:
+
+- **Programmatic SEO Landing Pages:**
+  - Dynamic city/category routes such as `/artists/[city]/[category]` and `/dj-in-[city]` (e.g., `/dj-in-delhi-ncr`).
+  - Dedicated seasonal/campaign coverage including **February wedding & couples** search intent pages.
+- **Sitemaps & Discoverability:**
+  - Automated sitemap generation serving all indexable city, category, artist, and content URLs.
+  - Canonical URLs, Open Graph tags, and semantic metadata across pages.
+- **Crawl & Error Monitoring:**
+  - Regular checks of `/var/log/nginx/access.log` on EC2 for Googlebot crawl volume, status-code breakdown (`200`, `301`/`308`, `404`, `5xx`), and hourly crawl rate.
+  - Latest snapshot (Dec 30, 2026): **3,657 total Googlebot hits** (`3,545` `200 OK`, rising to **220–270 hits/hr**).
+  - Known `404` categories monitored for cleanup/redirects: unmapped city/category slugs, retired/typo URLs, stale chunk references after deploys, and bot scanner probes.
+- **Security & Crawler Hygiene:**
+  - Security headers enforced at Nginx (`strict-transport-security`, `x-content-type-options: nosniff`, `x-frame-options: SAMEORIGIN`).
+  - Permissions-Policy cleaned of deprecated/unrecognized features (e.g., `browsing-topics`).
+
+---
+
+## Performance & Core Web Vitals
+
+### Latest Verified Lighthouse Scores (`https://www.magnevents.in/`, Dec 30, 2026)
+
+| Profile | Performance | Accessibility | Best Practices | SEO | FCP | LCP | SI | TBT | CLS | TTFB |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Mobile** | **90** | **95** | **100** | **100** | `1.4s` | `3.5s` | `1.4s` | `120ms` | `0` | `8ms` |
+| **Desktop** | **100** | **95** | **100** | **100** | `0.3s` | `0.7s` | `0.4s` | `0ms` | `0` | `10ms` |
+
+### Key Optimizations Applied
+- **WebP Media Pipeline:** Converted and compressed heavy hero/card/poster assets to WebP (e.g., resized featured cards to match rendered dimensions).
+- **Fonts:** Removed render-blocking `@import` rules for `fonts.googleapis.com` inside CSS files.
+- **Zero Layout Shift (`CLS: 0`):** Reserved dimensions for media and hero sections to keep layout stable on both mobile and desktop.
+- **Edge Compression:** Gzip enabled at Nginx/CloudFront for HTML, CSS, and JS responses.
+
+---
 
 ## Analytics & Conversion Tracking
 
-All tracking tags are loaded with `strategy="lazyOnload"` in `booking-platform-aws/app/layout.jsx` to protect page speed while keeping Google Ads attribution intact:
+All tracking scripts load with `strategy="lazyOnload"` in `booking-platform-aws/app/layout.jsx` to keep page speed high without breaking attribution:
 
-- **Google Tag Manager:** `GTM-KRH84LZ5`
-- **Google Analytics 4:** `G-VBP8HRFLFG`, `G-F1VERBXK87`
-- **Google Ads:** `AW-16657289873` (form-fill conversion tracking & remarketing)
+| Platform | ID | Purpose |
+| --- | --- | --- |
+| Google Tag Manager | `GTM-KRH84LZ5` | Tag orchestration & event triggers |
+| Google Analytics 4 | `G-VBP8HRFLFG` | Primary traffic & engagement analytics |
+| Google Analytics 4 | `G-F1VERBXK87` | Secondary analytics property |
+| Google Ads | `AW-16657289873` | Form-fill conversion tracking & remarketing |
 
-> **Important:** Do **not** remove or block these tags during performance optimizations.
+> **Important:** Do **not** remove, defer past interaction, or block these tags during performance optimizations—form-fill conversions depend on them.
 
-## Local Development
+---
+
+## CloudFront Caching Strategy
+
+- **Static bundles (`/_next/static/*`):** Cached at the CloudFront edge for fast repeat and global loads.
+- **HTML / SEO pages:** Served with `s-maxage=86400, stale-while-revalidate` and `cdn-cache-control: public, s-maxage=86400, stale-while-revalidate=604800` so Googlebot and users receive fast edge responses while staying fresh.
+- **API routes (`/api/*`):** Never edge-cached so forms, bookings, auth, and cron endpoints always hit the live server.
+- **Cache Invalidations:** After deploying UI or static asset updates, invalidate `/*` (or targeted paths such as `/artists`, `/artists/*`, `/`) on distribution `E2PCEY790W6EEG` to prevent old HTML from referencing removed `_next/static/chunks/*` files.
+
+---
+
+## Local Development (All Portals)
 
 ### 1. Customer Booking Platform (`booking-platform-aws`)
 ```bash
@@ -110,14 +193,32 @@ npm run start
 | AWS Region | `ap-south-1` (Mumbai) |
 | EC2 Instance | `i-05a16ae9c6f5118ea` |
 | App Directory (EC2) | `/home/ubuntu/final_production/booking-platform-aws` |
-| PM2 Process | `booking-platform` (runs under `PM2_HOME=/root/.pm2`) |
+| PM2 Process | `booking-platform` (`PM2_HOME=/root/.pm2`) |
 | CloudFront Distribution | `E2PCEY790W6EEG` |
 | S3 Bucket | `s3://magnevents-media-in-051383283274/` |
 
-### Post-Deploy Steps
+### Local Development
+
+```bash
+# Customer-facing booking platform
+cd booking-platform-aws
+npm install
+npm run dev
+```
+
+Production build locally:
+
+```bash
+cd booking-platform-aws
+npm run build
+npm run start
+```
+
+### Post-Deploy Checklist
 1. Restart PM2 on EC2:
    ```bash
    export PM2_HOME=/root/.pm2
    pm2 restart booking-platform --update-env
    ```
-2. Invalidate CloudFront cache (`/*`) so UI and static asset changes go live immediately for all users.
+2. Run a CloudFront invalidation on `E2PCEY790W6EEG` (`/*` or changed routes) so new HTML and JS chunks stay in sync.
+3. Spot-check live pages (`/`, `/artists`, `/dj-in-delhi-ncr`) and confirm HTTP `200` with no missing `_next/static/chunks/*` 404s.

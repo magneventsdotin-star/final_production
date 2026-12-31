@@ -3344,7 +3344,7 @@
 }
 
 .hp-aom-btn {
-  background: var(--color-coral, #E45F60) !important;
+  background: #C43E3F !important;
   color: #fff !important;
   border: none !important;
   padding: 12px 20px !important;
@@ -3353,14 +3353,14 @@
   font-size: 14px !important;
   text-align: center !important;
   transition: all 0.25s ease !important;
-  box-shadow: 0 4px 16px rgba(228, 95, 96, 0.35) !important;
+  box-shadow: 0 4px 16px rgba(196, 62, 63, 0.35) !important;
   cursor: pointer;
 }
 
 .hp-aom-btn:hover {
-  background: #cf4f50 !important;
+  background: #A93233 !important;
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(228, 95, 96, 0.5) !important;
+  box-shadow: 0 8px 24px rgba(196, 62, 63, 0.5) !important;
 }
 
 .hp-aom-profile-btn {

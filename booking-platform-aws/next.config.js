@@ -372,6 +372,32 @@ const nextConfig = {
         destination: '/',
         permanent: true,
       },
+      // 6. Fix Googlebot 404s for removed invitation routes, city typos, and retired blog post
+      {
+        source: '/save-the-date-invitations',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/engagement-invitations',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/city/mumabi',
+        destination: '/city/mumbai',
+        permanent: true,
+      },
+      {
+        source: '/city/all-cities',
+        destination: '/artists',
+        permanent: true,
+      },
+      {
+        source: '/blog-post/reasons-to-hire-live-band-wedding-reception',
+        destination: '/blog-post',
+        permanent: true,
+      },
     ]
   }
 }
