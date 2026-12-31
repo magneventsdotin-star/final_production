@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { bookingService } from '@/app/services/bookingService';
 import { getGoogleAdsAttribution } from '@/app/utils/googleAdsAttribution';
 
 export default function CoupleOfferForm({
@@ -14,6 +15,7 @@ export default function CoupleOfferForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [referenceCode, setReferenceCode] = useState('');
   const [focusedField, setFocusedField] = useState('');
 
   const handleSubmit = async (e) => {
@@ -31,26 +33,34 @@ export default function CoupleOfferForm({
     }
 
     setSubmitting(true);
+    const generatedRef = `MAG-CPL-${Math.floor(100000 + Math.random() * 900000)}`;
+
     try {
       const attribution = getGoogleAdsAttribution();
-      const res = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          client_name: 'Couple Booking Lead',
-          client_phone: digits,
-          event_date: eventDate,
-          event_type: 'Couple Celebration / Wedding',
-          source_form: `[FEB COUPLE OFFER] 2-Field Form (${couponCode})`,
-          notes: `Coupon: ${couponCode} | Offer: Extra 20% OFF + 1 Free Dedicated Song | Date: ${eventDate}`,
-          ...attribution,
-        }),
+      await bookingService.submitInstantRequest({
+        name: 'Couple Booking Lead',
+        phone: digits,
+        eventType: 'Couple Celebration / Wedding',
+        location: 'TBD',
+        date: eventDate,
+        budget: 'Couple Offer (COUPLE20)',
+        type: 'couple_offer_lead',
+        formName: 'CoupleOfferForm',
+        referenceCode: generatedRef,
+        couponCode,
+        discountPercent: 20,
+        campaignId: 'feb-special-couple-offer',
+        campaignName: 'Feb Special Couple Offer (COUPLE20)',
+        message: `Applied Coupon: ${couponCode} (Extra 20% OFF + 1 Free Dedicated Song). February Event Date: ${eventDate}.`,
+        gclid: attribution.gclid,
+        gbraid: attribution.gbraid,
+        wbraid: attribution.wbraid,
+        utm_source: attribution.utm_source || 'direct',
+        utm_medium: attribution.utm_medium,
+        utm_campaign: attribution.utm_campaign || 'feb_couple_offer',
       });
 
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'Could not submit your request. Please try again.');
-      }
+      setReferenceCode(generatedRef);
 
       if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
         window.gtag('event', 'couple_offer_submit', {
@@ -60,9 +70,11 @@ export default function CoupleOfferForm({
       }
 
       setSubmitted(true);
-      if (typeof onSuccess === 'function') onSuccess({ phone: digits, eventDate, couponCode });
+      if (typeof onSuccess === 'function') {
+        onSuccess({ phone: digits, eventDate, couponCode, referenceCode: generatedRef });
+      }
     } catch (err) {
-      setError(err.message || 'Something went wrong. Please try again.');
+      setError(err?.message || 'Could not submit your request. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -70,14 +82,14 @@ export default function CoupleOfferForm({
 
   const cardStyle = {
     position: 'relative',
-    background: 'linear-gradient(165deg, #241317 0%, #160C0F 55%, #11090B 100%)',
-    border: '1px solid rgba(232, 185, 67, 0.38)',
+    background: '#FFFFFF',
+    border: '1px solid rgba(158, 42, 75, 0.22)',
     borderRadius: '20px',
     padding: '26px 22px 22px',
     maxWidth: '410px',
     width: '100%',
-    color: '#F5F0E9',
-    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(196, 62, 63, 0.15) inset',
+    color: '#1F171A',
+    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
     margin: '0 auto',
     overflow: 'hidden',
   };
@@ -88,33 +100,33 @@ export default function CoupleOfferForm({
     alignItems: 'center',
     justifyContent: 'center',
     gap: '6px',
-    background: 'rgba(232, 185, 67, 0.08)',
-    border: '1px solid rgba(232, 185, 67, 0.28)',
+    background: '#FDF2F4',
+    border: '1px solid rgba(158, 42, 75, 0.22)',
     borderRadius: '10px',
     padding: '8px 10px',
     fontSize: '11.5px',
     fontWeight: 700,
-    color: '#FDE08D',
+    color: '#9E2A4B',
     whiteSpace: 'nowrap',
   };
 
   const labelStyle = {
     display: 'block',
     fontSize: '12px',
-    fontWeight: 600,
-    color: 'rgba(245, 240, 233, 0.88)',
+    fontWeight: 700,
+    color: '#3A2A30',
     marginBottom: '6px',
-    letterSpacing: '0.2px',
+    letterSpacing: '0.15px',
   };
 
   const getInputWrapStyle = (field) => ({
     display: 'flex',
     alignItems: 'center',
-    background: 'rgba(255, 255, 255, 0.05)',
+    background: '#FBF9FA',
     border: focusedField === field
-      ? '1px solid rgba(232, 185, 67, 0.75)'
-      : '1px solid rgba(245, 240, 233, 0.18)',
-    boxShadow: focusedField === field ? '0 0 0 3px rgba(232, 185, 67, 0.14)' : 'none',
+      ? '1.5px solid #9E2A4B'
+      : '1px solid #DFD4D8',
+    boxShadow: focusedField === field ? '0 0 0 3px rgba(158, 42, 75, 0.14)' : 'none',
     borderRadius: '12px',
     overflow: 'hidden',
     transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
@@ -125,11 +137,11 @@ export default function CoupleOfferForm({
     background: 'transparent',
     border: 'none',
     outline: 'none',
-    color: '#FFFFFF',
+    color: '#1F171A',
     fontSize: '14.5px',
     fontWeight: 500,
     padding: '13px 14px',
-    colorScheme: 'dark',
+    colorScheme: 'light',
   };
 
   if (submitted) {
@@ -141,8 +153,8 @@ export default function CoupleOfferForm({
             height: '56px',
             margin: '0 auto 14px',
             borderRadius: '999px',
-            background: 'linear-gradient(135deg, rgba(196, 62, 63, 0.35), rgba(232, 185, 67, 0.28))',
-            border: '1px solid rgba(232, 185, 67, 0.5)',
+            background: '#FDF2F4',
+            border: '1.5px solid rgba(158, 42, 75, 0.35)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -151,29 +163,48 @@ export default function CoupleOfferForm({
         >
           💕
         </div>
-        <h3 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 800, color: '#FDE08D' }}>
+        <h3 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 800, color: '#9E2A4B' }}>
           Offer Locked In!
         </h3>
-        <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: 'rgba(245, 240, 233, 0.88)', lineHeight: 1.5 }}>
+        <p style={{ margin: '0 0 12px', fontSize: '13.5px', color: '#4A3A40', lineHeight: 1.5 }}>
           Your <strong>Extra 20% OFF + 1 Free Dedicated Song</strong> ({couponCode}) is reserved for{' '}
-          <strong style={{ color: '#FFFFFF' }}>{eventDate}</strong>. We&apos;ll reach out on WhatsApp at{' '}
-          <strong style={{ color: '#FFFFFF' }}>+91 {phone}</strong>.
+          <strong style={{ color: '#1F171A' }}>{eventDate}</strong>. We&apos;ll reach out on WhatsApp at{' '}
+          <strong style={{ color: '#1F171A' }}>+91 {phone}</strong>.
         </p>
+        {referenceCode && (
+          <div
+            style={{
+              display: 'inline-block',
+              marginBottom: '16px',
+              padding: '5px 12px',
+              borderRadius: '999px',
+              background: '#FDF2F4',
+              border: '1px dashed #9E2A4B',
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#9E2A4B',
+            }}
+          >
+            Ref: {referenceCode}
+          </div>
+        )}
+        <br />
         <button
           type="button"
           onClick={() => {
             setSubmitted(false);
             setPhone('');
             setEventDate('');
+            setReferenceCode('');
           }}
           style={{
-            background: 'rgba(245, 240, 233, 0.08)',
-            color: '#F5F0E9',
-            border: '1px solid rgba(245, 240, 233, 0.24)',
+            background: '#FDF2F4',
+            color: '#9E2A4B',
+            border: '1px solid rgba(158, 42, 75, 0.3)',
             borderRadius: '10px',
             padding: '10px 18px',
             fontSize: '13px',
-            fontWeight: 600,
+            fontWeight: 700,
             cursor: 'pointer',
           }}
         >
@@ -189,13 +220,11 @@ export default function CoupleOfferForm({
         aria-hidden="true"
         style={{
           position: 'absolute',
-          top: '-60px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '240px',
-          height: '120px',
-          background: 'radial-gradient(circle, rgba(196, 62, 63, 0.32) 0%, transparent 72%)',
-          pointerEvents: 'none',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '5px',
+          background: 'linear-gradient(90deg, #9E2A4B 0%, #C43E3F 100%)',
         }}
       />
 
@@ -205,9 +234,9 @@ export default function CoupleOfferForm({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
-            background: 'rgba(196, 62, 63, 0.22)',
-            border: '1px solid rgba(232, 185, 67, 0.42)',
-            color: '#FDE08D',
+            background: '#FDF2F4',
+            border: '1px solid rgba(158, 42, 75, 0.28)',
+            color: '#9E2A4B',
             fontSize: '10.5px',
             fontWeight: 800,
             letterSpacing: '0.6px',
@@ -217,7 +246,7 @@ export default function CoupleOfferForm({
             marginBottom: '12px',
           }}
         >
-          <span>✨</span>
+          <span>💕</span>
           <span>Limited Feb Offer • {couponCode}</span>
         </div>
 
@@ -226,7 +255,7 @@ export default function CoupleOfferForm({
             margin: '0 0 6px',
             fontSize: '21px',
             fontWeight: 800,
-            color: '#FFFFFF',
+            color: '#1F171A',
             letterSpacing: '-0.2px',
             lineHeight: 1.2,
           }}
@@ -237,7 +266,7 @@ export default function CoupleOfferForm({
           style={{
             margin: '0 0 14px',
             fontSize: '13px',
-            color: 'rgba(245, 240, 233, 0.76)',
+            color: '#5E4D53',
             lineHeight: 1.45,
           }}
         >
@@ -268,8 +297,8 @@ export default function CoupleOfferForm({
                 padding: '13px 11px 13px 13px',
                 fontSize: '13.5px',
                 fontWeight: 700,
-                color: '#FDE08D',
-                borderRight: '1px solid rgba(245, 240, 233, 0.14)',
+                color: '#9E2A4B',
+                borderRight: '1px solid #DFD4D8',
                 whiteSpace: 'nowrap',
               }}
             >
@@ -319,10 +348,10 @@ export default function CoupleOfferForm({
               margin: '0 0 12px',
               padding: '8px 11px',
               borderRadius: '8px',
-              background: 'rgba(239, 68, 68, 0.14)',
-              border: '1px solid rgba(239, 68, 68, 0.35)',
+              background: '#FEF2F2',
+              border: '1px solid #FECACA',
               fontSize: '12px',
-              color: '#FECACA',
+              color: '#B91C1C',
               fontWeight: 600,
             }}
           >
@@ -335,9 +364,9 @@ export default function CoupleOfferForm({
           disabled={submitting}
           style={{
             width: '100%',
-            background: 'linear-gradient(90deg, #C43E3F 0%, #A93233 100%)',
+            background: 'linear-gradient(90deg, #9E2A4B 0%, #C43E3F 100%)',
             color: '#FFFFFF',
-            border: '1px solid rgba(255, 255, 255, 0.16)',
+            border: 'none',
             borderRadius: '12px',
             padding: '13.5px 16px',
             fontSize: '14.5px',
@@ -345,7 +374,7 @@ export default function CoupleOfferForm({
             letterSpacing: '0.2px',
             cursor: submitting ? 'not-allowed' : 'pointer',
             opacity: submitting ? 0.75 : 1,
-            boxShadow: '0 8px 22px rgba(196, 62, 63, 0.45)',
+            boxShadow: '0 8px 20px rgba(158, 42, 75, 0.35)',
           }}
         >
           {submitting ? 'Unlocking Offer...' : 'Unlock Feb Couple Offer →'}
@@ -356,7 +385,7 @@ export default function CoupleOfferForm({
             margin: '10px 0 0',
             textAlign: 'center',
             fontSize: '11px',
-            color: 'rgba(245, 240, 233, 0.58)',
+            color: '#7A686F',
             fontWeight: 500,
           }}
         >
