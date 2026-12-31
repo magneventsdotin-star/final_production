@@ -10,6 +10,7 @@ import {
   filterVerifiedArtistsForCity,
 } from '@/lib/seo/indianCitiesRegistry';
 import { SEO_CATEGORIES, getSeoCategoryBySlug, matchesArtistCategory } from '@/lib/seo/seoCategoriesRegistry';
+import { buildHighCtrTitle, buildHighCtrDescription, extractMinPrice } from '@/lib/seo/metadataBuilder';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -27,9 +28,11 @@ export async function generateMetadata({ params }) {
   const city = getEnrichedCityBySlug(rawSlug);
   if (city) {
     const canonical = `${baseUrl}/artists/${city.slug}`;
+    const title = buildHighCtrTitle({ categoryName: 'Live Artists', cityName: city.name, minPrice: '₹5,999' });
+    const description = buildHighCtrDescription({ categoryName: 'live singers, DJs & bands', cityName: city.name });
     return {
-      title: city.seoTitle,
-      description: city.seoDescription,
+      title,
+      description,
       alternates: { canonical },
       robots: {
         index: true,
@@ -37,16 +40,16 @@ export async function generateMetadata({ params }) {
         googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
       },
       openGraph: {
-        title: city.seoTitle,
-        description: city.seoDescription,
+        title,
+        description,
         url: canonical,
         type: 'website',
         images: ['/og-image.jpg'],
       },
       twitter: {
         card: 'summary_large_image',
-        title: city.seoTitle,
-        description: city.seoDescription,
+        title,
+        description,
       },
     };
   }
@@ -54,9 +57,12 @@ export async function generateMetadata({ params }) {
   const category = getSeoCategoryBySlug(rawSlug);
   if (category) {
     const canonical = `${baseUrl}/artists/${category.slug}`;
+    const minPrice = extractMinPrice(category.priceRange);
+    const title = buildHighCtrTitle({ categoryName: category.name, minPrice });
+    const description = buildHighCtrDescription({ categoryName: category.name });
     return {
-      title: category.seoTitle,
-      description: category.seoDescription,
+      title,
+      description,
       alternates: { canonical },
       robots: {
         index: true,
@@ -64,16 +70,16 @@ export async function generateMetadata({ params }) {
         googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
       },
       openGraph: {
-        title: category.seoTitle,
-        description: category.seoDescription,
+        title,
+        description,
         url: canonical,
         type: 'website',
         images: ['/og-image.jpg'],
       },
       twitter: {
         card: 'summary_large_image',
-        title: category.seoTitle,
-        description: category.seoDescription,
+        title,
+        description,
       },
     };
   }

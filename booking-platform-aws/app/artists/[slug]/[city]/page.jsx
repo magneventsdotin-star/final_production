@@ -5,6 +5,7 @@ import { getLiveArtistsPool } from '@/app/utils/fetchTopArtists';
 import { STATE_REGIONAL_CONTEXT } from '@/app/utils/seoTemplates';
 import { getEnrichedCityBySlug, filterVerifiedArtistsForCity } from '@/lib/seo/indianCitiesRegistry';
 import { getSeoCategoryBySlug, matchesArtistCategory, SEO_CATEGORIES } from '@/lib/seo/seoCategoriesRegistry';
+import { buildHighCtrTitle, buildHighCtrDescription, extractMinPrice } from '@/lib/seo/metadataBuilder';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -39,8 +40,9 @@ export async function generateMetadata({ params }) {
     const cityInv = filterVerifiedArtistsForCity(city, pool);
     const matched = cityInv.allServingArtists.filter((a) => matchesArtistCategory(a, category));
     const isIndexable = city.isTier1Hub && matched.length > 0;
-    const title = `Book ${category.name} in ${city.name} | ${city.state} | Magnevents`;
-    const description = `Hire verified ${category.name.toLowerCase()} in ${city.name}, ${city.state}. Direct pricing (${category.priceRange}) with 0% agency commission & 100% Artist Arrival Guarantee.`;
+    const minPrice = extractMinPrice(category.priceRange);
+    const title = buildHighCtrTitle({ categoryName: category.name, cityName: city.name, minPrice });
+    const description = buildHighCtrDescription({ categoryName: category.name, cityName: city.name });
     const canonical = `${baseUrl}/artists/${city.slug}/${category.shortSlug}`;
 
     return {

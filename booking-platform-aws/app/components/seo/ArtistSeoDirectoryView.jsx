@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import CityHeroBookingForm from '@/app/components/city/CityHeroBookingForm';
+import SeoFaqSection from '@/app/components/seo/SeoFaqSection';
+import RelatedLinksSection from '@/app/components/seo/RelatedLinksSection';
 import '@/app/seo-pages.css';
 
 export default function ArtistSeoDirectoryView({
@@ -448,6 +450,17 @@ export default function ArtistSeoDirectoryView({
           </div>
         </section>
       )}
+      <SeoFaqSection
+        cityName={cityName}
+        categoryName={badge || 'Live Artists'}
+        priceRange="₹5,999–₹45,000"
+      />
+      <RelatedLinksSection
+        cityName={cityName}
+        citySlug={String(cityName || 'delhi').toLowerCase().replace(/\s+/g, '-')}
+        categoryName="Singers"
+        categorySlug="singers"
+      />
     </main>
   );
 }

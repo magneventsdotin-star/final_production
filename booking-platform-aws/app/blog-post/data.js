@@ -185,5 +185,125 @@ Looking to host a mesmerizing evening? We have curated the finest Sufi artists i
 **Recommendation:** A versatile Live Band that can play a mix of Sufi, retro Bollywood, and modern hits.
 
 Booking 4 different artists sounds like a logistical nightmare, right? That's where we come in. At Magnevents, you can book all your wedding entertainment under one roof. [Explore verified artists & instant quotes!](/artists)`
+  },
+  {
+    id: 'd10',
+    slug: 'cost-to-book-live-singer-for-house-party-india',
+    title: "How Much Does It Cost to Book a Live Singer for a House Party in India?",
+    subtitle: "2027 Transparent Pricing Guide with 0% Agency Commission",
+    img: "/assets/home/profile/featured-harshit-jeqa.webp",
+    content: `Planning an intimate house party or terrace jam? Hiring a live acoustic singer instantly elevates the vibe. On Magnevents, verified house party singers start from ₹5,999 with 0% agency commission.\n\n### Price Breakdown\n- **Solo Acoustic Guitarist/Singer:** ₹5,999 – ₹14,999\n- **Acoustic Duo (Vocals + Percussion/Guitar):** ₹15,000 – ₹25,000\n- **3-Piece Unplugged Band:** ₹25,000 – ₹45,000\n\n[Browse verified house party singers near you](/artists/delhi/singers) or [check our Feb Couple Offer](/couple-offer).`
+  },
+  {
+    id: 'd11',
+    slug: 'best-sufi-singers-for-wedding-sangeet-delhi-ncr',
+    title: "Best Sufi Singers for Wedding & Sangeet Nights in Delhi NCR",
+    subtitle: "Create a Soulful Qawwali & Sufi Mehfil Experience",
+    img: "/assets/home/profile/featured-aatir-ws6f.webp",
+    content: `A Sufi night is one of the most memorable highlights of any Delhi NCR wedding. Whether it's a farmhouse in Chattarpur or a ballroom in Gurugram, a live Sufi ensemble brings unmatched energy.\n\n### What to Expect\n- Classic Nusrat Fateh Ali Khan & Bollywood Sufi hits\n- Harmonium, tabla, dholak, and lead vocals\n\n[Explore verified Sufi Singers in Delhi NCR](/artists/delhi/sufi-singers).`
+  },
+  {
+    id: 'd12',
+    slug: 'hire-live-band-vs-dj-for-corporate-events',
+    title: "Live Band vs DJ for Corporate Events: Which Should You Hire?",
+    subtitle: "How to Choose the Right Entertainment for Annual Days & Galas",
+    img: "/assets/home/profile/featured-ive.jpeg",
+    content: `Choosing between a live band and a DJ for your corporate event depends on your audience and venue.\n\n- **Hire a Live Band** for awards nights, gala dinners, and client mixers where visual stage presence matters.\n- **Hire a DJ** for after-parties and high-energy dance floors.\n\n[Compare verified Live Bands](/artists/mumbai/live-bands) and [Corporate DJs](/artists/mumbai/djs) directly on Magnevents.`
+  },
+  {
+    id: 'd13',
+    slug: 'top-acoustic-singers-for-private-parties-mumbai',
+    title: "Top Acoustic Singers for Private Parties & Rooftop Events in Mumbai",
+    subtitle: "Unplugged Bollywood, Indie & Retro Hits for Intimate Gatherings",
+    img: "/assets/home/profile/featured-nilesh-d7c2.jpg",
+    content: `From Bandra rooftops to South Mumbai lounges, unplugged acoustic singers are the top choice for private birthday parties and anniversaries.\n\n[Book verified Acoustic Singers in Mumbai](/artists/mumbai/singers) with transparent pricing and 0% middleman fees.`
+  },
+  {
+    id: 'd14',
+    slug: 'how-to-book-bollywood-singer-for-wedding-reception',
+    title: "How to Book a Bollywood Singer for Your Wedding Reception (0% Fee)",
+    subtitle: "Step-by-Step Direct Booking Without Agency Markups",
+    img: "/assets/home/profile/featured-vipul-4gra.webp",
+    content: `Traditional event agencies charge 20–35% commission on top of artist fees. On Magnevents, you watch real performance videos, compare direct quotes, and book verified Bollywood singers with our 100% Artist Arrival Guarantee.\n\n[Explore Wedding Singers across India](/weddings).`
+  },
+  {
+    id: 'd15',
+    slug: 'best-haldi-mehendi-singers-folk-artists-jaipur',
+    title: "Best Haldi & Mehendi Singers and Folk Artists in Jaipur",
+    subtitle: "Traditional Rajasthani Folk, Dholki & Daytime Acoustic Vibes",
+    img: "/posters/haldi_mehendi_original.webp",
+    content: `Destination weddings in Jaipur come alive with traditional folk singers, dholki artists, and upbeat Bollywood acoustic duos for daytime Haldi and Mehendi ceremonies.\n\n[Book verified Wedding Singers in Jaipur](/artists/jaipur/wedding-singers).`
+  },
+  {
+    id: 'd16',
+    slug: 'standup-comedian-booking-guide-corporate-gala',
+    title: "Stand-Up Comedian Booking Guide for Corporate Galas & Annual Days",
+    subtitle: "Clean Corporate Humor That Engages Every Team",
+    img: "/assets/home/profile/aom-harshit-jeqa.webp",
+    content: `Looking to break the ice at your company's annual day or offsite? Verified corporate stand-up comedians deliver clean, relatable sets tailored to your industry.\n\n[Browse verified Comedians & Anchors](/artists/bengaluru/anchors).`
+  },
+  {
+    id: 'd17',
+    slug: 'best-djs-for-birthday-pool-parties-bengaluru',
+    title: "Best DJs for Birthday & Pool Parties in Bengaluru",
+    subtitle: "House, Bollywood, Commercial & Techno Sets with Pro Sound",
+    img: "/posters/club_dj_original.webp",
+    content: `Whether you're hosting a terrace birthday bash in Indiranagar or a villa pool party in Whitefield, booking a verified DJ with sound gear is effortless on Magnevents.\n\n[Book verified DJs in Bengaluru](/artists/bengaluru/djs).`
+  },
+  {
+    id: 'd18',
+    slug: 'hire-ghazal-singer-for-intimate-mehfil-pune',
+    title: "Hire a Ghazal Singer for an Intimate Mehfil in Pune",
+    subtitle: "Soulful Classical & Semi-Classical Evenings for Family Milestones",
+    img: "/posters/ghazal_sufi_original.webp",
+    content: `For milestone anniversaries, housewarmings, and intimate family dinners in Pune, nothing matches the elegance of a live Ghazal mehfil.\n\n[Explore verified Singers in Pune](/artists/pune/singers).`
+  },
+  {
+    id: 'd19',
+    slug: 'february-couple-celebration-live-music-ideas',
+    title: "Romantic Live Music Ideas for Couple Celebrations & Anniversaries",
+    subtitle: "Unlock Extra 20% OFF + 1 Free Dedicated Song with COUPLE20",
+    img: "/posters/wedding_band_original.webp",
+    content: `Surprise your partner with a private acoustic serenade, a soulful saxophonist, or a romantic Bollywood duo. Use code **COUPLE20** on Magnevents to get **Extra 20% OFF + 1 Free Dedicated Song**.\n\n[Claim your Couple Offer now](/couple-offer).`
+  },
+  {
+    id: 'd20',
+    slug: 'valentine-week-surprise-live-singer-at-home',
+    title: "Valentine's Week Surprise: Book a Live Acoustic Singer at Home",
+    subtitle: "Private Balcony & Living Room Serenades Starting ₹5,999",
+    img: "/assets/home/profile/featured-harshit-jeqa.webp",
+    content: `Make Valentine's Week unforgettable with a private acoustic guitarist and singer performing your partner's favorite songs right in your living room or terrace.\n\nUse code **COUPLE20** for **Extra 20% OFF + 1 Free Dedicated Song**. [Book your Valentine's surprise now](/couple-offer).`
+  },
+  {
+    id: 'd21',
+    slug: 'romantic-rooftop-proposal-live-violinist-saxophonist',
+    title: "Planning a Rooftop Proposal? Hire a Live Violinist or Saxophonist",
+    subtitle: "Create a Cinematic Proposal Moment with Live Instrumental Music",
+    img: "/posters/ghazal_sufi_original.webp",
+    content: `Nothing sets the mood for a dream proposal like a live violinist or saxophonist playing your special song as you pop the question.\n\n[Explore Couple Offer & Book Directly with 0% Fee](/couple-offer).`
+  },
+  {
+    id: 'd22',
+    slug: 'february-anniversary-dinner-live-music-delhi-mumbai',
+    title: "Best Live Music Ideas for February Anniversary Dinners in Delhi & Mumbai",
+    subtitle: "Intimate Jazz, Acoustic & Sufi Duos for Two",
+    img: "/assets/home/profile/featured-nilesh-d7c2.jpg",
+    content: `Celebrating your anniversary this February? Book a verified acoustic duo or Sufi singer for a private candlelight dinner at home or a boutique venue.\n\n[Claim Extra 20% OFF with COUPLE20](/couple-offer).`
+  },
+  {
+    id: 'd23',
+    slug: 'couples-roka-engagement-live-entertainment-guide',
+    title: "Couple's Roka & Engagement Night: Live Entertainment Ideas",
+    subtitle: "Warm, Romantic Music Without Overpowering Family Conversations",
+    img: "/posters/haldi_mehendi_original.webp",
+    content: `For a Roka or intimate engagement ceremony, an unplugged acoustic duo or soft Bollywood singer keeps the atmosphere warm, romantic, and celebratory.\n\n[Lock your date with COUPLE20](/couple-offer).`
+  },
+  {
+    id: 'd24',
+    slug: 'dedicated-love-song-surprise-for-partner-india',
+    title: "How to Surprise Your Partner with a Live Dedicated Song Performance",
+    subtitle: "Get 1 Free Dedicated Song + Extra 20% OFF This February",
+    img: "/assets/home/profile/featured-ridam-mj6p.webp",
+    content: `Whether it's your first date song or a wedding classic, Magnevents lets you request a custom dedicated song with your booking—free with code **COUPLE20**.\n\n[Unlock your Feb Couple Offer now](/couple-offer).`
   }
 ];
