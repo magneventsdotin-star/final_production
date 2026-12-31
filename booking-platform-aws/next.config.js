@@ -242,6 +242,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Fallback old jpg/jpeg/png profile images (from DynamoDB) to .webp
+      {
+        source: '/assets/home/profile/:slug.:ext(jpg|jpeg|JPG|png|PNG)',
+        destination: '/assets/home/profile/:slug.webp',
+        permanent: true,
+      },
       // 1. Canonicalize apex magnevents.in to www.magnevents.in
       {
         source: '/:path*',
